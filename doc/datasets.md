@@ -139,7 +139,7 @@ The download page does not provide the images directly. It provides **`RAISE_1k.
 - `Keywords`: the scene category.
 
 ### Download
-The TIFFs are downloaded with [`src/download_raise.py`](../src/download_raise.py) (~22 GB). The command is in [setup.md](setup.md#33-raise-1k-22-gb-real-images-for-synthbuster).
+The TIFFs are downloaded with [`src/datasets-managed/download_raise.py`](../src/datasets-managed/download_raise.py) (~22 GB). The command is in [setup.md](setup.md#33-raise-1k-22-gb-real-images-for-synthbuster).
 
 - The script can be interrupted and run again: complete files are skipped, and unfinished downloads are kept as `*.part` until they finish.
 - The server allows only ~0.4 MB/s per connection, so the script downloads several files in parallel.

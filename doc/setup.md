@@ -78,9 +78,9 @@ rm synthbuster.zip
 ### 3.3 RAISE-1k (~22 GB, real images for Synthbuster)
 
 1. On http://loki.disi.unitn.it/RAISE/download.html, download the CSV of the **RAISE-1k** subset and save it as `data/RAISE_1k.csv`.
-2. Download the 1,000 TIFF images listed in the CSV with [src/download_raise.py](../src/download_raise.py):
+2. Download the 1,000 TIFF images listed in the CSV with [src/datasets-managed/download_raise.py](../src/datasets-managed/download_raise.py):
    ```bash
-   python src/download_raise.py --csv data/RAISE_1k.csv --out data/raise --workers 10
+   python src/datasets-managed/download_raise.py --csv data/RAISE_1k.csv --out data/raise --workers 10
    ```
    The download takes a few hours, because the server is slow (~0.4 MB/s per connection). If it stops, run the same command again: images already downloaded are skipped.
 

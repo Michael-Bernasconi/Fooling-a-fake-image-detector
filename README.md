@@ -55,7 +55,13 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 ```
 .
 ├── src/                  # Python code
-│   └── download_raise.py #   downloads the RAISE-1k TIFF images
+│   ├── common/           #   shared code used by all the experiments
+│   │   ├── metrics.py    #     PSNR, WPSNR, ASR, AUC / ROC
+│   │   └── transforms.py #     post-attack transformations: JPEG, blur, resize, noise
+│   ├── attacks/          #   FGSM and PGD (from scratch)
+│   ├── detectors/        #   small CNN, ResNet-18, UnivFD
+│   └── datasets-managed/ #   dataset download and preparation
+│       └── download_raise.py  # downloads the RAISE-1k TIFF images
 ├── data/                 # NOT versioned: datasets, filled locally (see doc/setup.md)
 ├── doc/                  # Documentation
 │   ├── setup.md          #   Python environment + dataset download
