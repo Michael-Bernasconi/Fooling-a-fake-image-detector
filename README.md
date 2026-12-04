@@ -24,7 +24,7 @@
 
 ### About
 
-Project for the course *Deepfake Detection and Multimedia Data Security* (University of Trento): adversarial attacks on fake-image detectors.
+Project for the course *Deepfake Detection and Multimedia Security* (University of Trento): adversarial attacks on fake-image detectors.
 
 **Authors:**
 - Michael Bernasconi

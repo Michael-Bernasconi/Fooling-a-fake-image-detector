@@ -25,7 +25,7 @@
 \setbeamerfont{title}{family=\sffamily}
 \usepackage{booktabs}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,calc}
+\usetikzlibrary{positioning,arrows.meta,calc,shadows}
 \usepackage{xcolor}
 
 % Indigo palette
@@ -47,16 +47,13 @@
 \newcommand{\reflink}[2]{\href{#1}{\textcolor{accent}{#2}}}
 \newcommand{\takeaway}[1]{\begin{center}\colorbox{accent!10}{\parbox{0.92\textwidth}{\centering\small #1}}\end{center}}
 
-% A small "image" of 8x8 pixels in indigo shades, bottom-left corner at (#1,#2), pixel size #3.
-% #4 = 0: clean image; #4 = 1: the same image plus a small random perturbation (the adversarial noise).
-\newcommand{\pixeltile}[4]{%
-  \foreach \i in {0,...,7} {
-    \foreach \j in {0,...,7} {
-      \pgfmathtruncatemacro{\s}{max(5,min(95,50+40*sin(38*\i+21*\j)*cos(27*\j-14*\i)+#4*14*rand))}
-      \fill[white!\s!accentdark] ({#1+\i*#3},{#2+\j*#3}) rectangle ++(#3,#3);
-    }
-  }
-  \draw[white,line width=1pt] (#1,#2) rectangle ++({8*#3},{8*#3});
+% Corner brackets (a "detection box") around node #2, colour #1
+\newcommand{\detbox}[2]{%
+  \draw[#1,line width=1.6pt,line cap=round]
+    ($(#2.south west)+(-0.12,0.35)$) -- ($(#2.south west)+(-0.12,-0.12)$) -- ($(#2.south west)+(0.35,-0.12)$)
+    ($(#2.north east)+(0.12,-0.35)$) -- ($(#2.north east)+(0.12,0.12)$) -- ($(#2.north east)+(-0.35,0.12)$)
+    ($(#2.north west)+(-0.12,-0.35)$) -- ($(#2.north west)+(-0.12,0.12)$) -- ($(#2.north west)+(0.35,0.12)$)
+    ($(#2.south east)+(0.12,0.35)$) -- ($(#2.south east)+(0.12,-0.12)$) -- ($(#2.south east)+(-0.35,-0.12)$);
 }
 
 \title{Fooling a Fake-Image Detector}
@@ -67,7 +64,7 @@
 
 \begin{document}
 
-% Title slide: custom layout. Right panel: a fake image + a tiny perturbation (||delta||_inf <= eps) = classified as real
+% Title slide: custom layout. Right panel: a generated image (flagged FAKE) + a tiny perturbation (||delta||_inf <= 8/255) = the same-looking image, classified REAL
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
 \begin{scope}[shift={(current page.south west)}]
@@ -86,17 +83,30 @@
         \fill[white,opacity=\o] ({10.4+0.31*\i},{0.31*\j}) rectangle ++(0.27,0.27);
       }
     }
-    % fake image
-    \pgfmathsetseed{42}
-    \pixeltile{12.75}{5.75}{0.2}{0}
-    \node[fill=bad,text=white,font=\scriptsize\bfseries,rounded corners=2pt,inner sep=3pt,anchor=west] at (14.5,7.3) {FAKE};
-    % perturbation
-    \node[white,font=\small] at (13.55,4.95) {$+\;\delta,\ \ \|\delta\|_\infty \le \varepsilon$};
-    \draw[white,line width=1.2pt,-{Stealth[length=6pt]}] (13.55,4.6) -- (13.55,4.05);
-    % attacked image: the same image plus a small perturbation
-    \pixeltile{12.75}{2.3}{0.2}{1}
-    \node[fill=good,text=white,font=\scriptsize\bfseries,rounded corners=2pt,inner sep=3pt,anchor=west] at (14.5,3.85) {REAL};
   \end{scope}
+  % fake image (DALL-E 3, from Synthbuster) + delta = attacked image.
+  % figures/ is built by make_title_figure.py (this folder) from data/synthbuster/dalle3/r00679daet.png
+  \node[inner sep=0pt,draw=white,line width=1.2pt,drop shadow={opacity=0.55,shadow xshift=3pt,shadow yshift=-3pt},anchor=south west] (fake) at (11.1,5.95)
+    {\includegraphics[width=2.6cm]{figures/title_fake.png}};
+  \detbox{bad}{fake}
+  \node[fill=bad,text=white,font=\scriptsize\bfseries,rounded corners=2pt,inner sep=3pt,anchor=north east,drop shadow={opacity=0.4}] at ($(fake.north east)+(0.05,-0.15)$) {FAKE};
+  \node[white,font=\tiny,anchor=north west,opacity=0.85] at ($(fake.south west)+(0,-0.15)$) {generated (DALL$\cdot$E 3)};
+  % perturbation
+  \node[inner sep=0pt,draw=white,line width=1pt,drop shadow={opacity=0.5},anchor=west] (delta) at (14.3,4.9)
+    {\includegraphics[width=1.3cm]{figures/title_delta.png}};
+  \node[white,font=\tiny,anchor=north,align=center] at ($(delta.south)+(0,-0.08)$) {$\delta$ (shown $\times 16$)};
+  \node[circle,fill=white,text=accentdark,font=\bfseries,inner sep=0pt,minimum size=0.48cm,drop shadow={opacity=0.4}] (plus) at (13.25,4.9) {$+$};
+  \draw[white,line width=1.2pt,-{Stealth[length=5pt]}] (delta.west) -- (plus.east);
+  \draw[white,line width=1.2pt,-{Stealth[length=5pt]}] (13.25,5.85) -- (plus.north);
+  \node[white,font=\scriptsize,anchor=east] at ($(plus.west)+(-0.12,0)$) {$\|\delta\|_\infty \le 8/255$};
+  % attacked image
+  \node[inner sep=0pt,draw=white,line width=1.2pt,drop shadow={opacity=0.55,shadow xshift=3pt,shadow yshift=-3pt},anchor=north west] (adv) at (12.75,3.55)
+    {\includegraphics[width=2.6cm]{figures/title_adv.png}};
+  \draw[white,line width=1.2pt,-{Stealth[length=5pt]}] (plus.south) -- (13.25,3.65);
+  \detbox{good}{adv}
+  \node[fill=good,text=white,font=\scriptsize\bfseries,rounded corners=2pt,inner sep=3pt,anchor=north east,drop shadow={opacity=0.4}] at ($(adv.north east)+(0.05,-0.15)$) {REAL};
+  \node[white,font=\tiny,anchor=north east,opacity=0.85] at ($(adv.south east)+(0,-0.12)$) {same image to the eye, opposite verdict};
+  \node[white,font=\fontsize{4}{5}\selectfont,anchor=south east,opacity=0.6] at (15.9,0.05) {Image: Synthbuster (Q.~Bammey), CC BY-NC-SA 4.0};
   % --- left side: small geometric accents
   \foreach \k in {0,...,5} \fill[accent,opacity={1-0.15*\k}] ({1.05+0.3*\k},0.22) -- ({1.25+0.3*\k},0.22) -- ({1.15+0.3*\k},0.40) -- cycle;
   % --- text
