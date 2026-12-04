@@ -62,7 +62,8 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 │   │   ├── metrics.py          #     PSNR, WPSNR, ASR, AUC / ROC
 │   │   └── transforms.py       #     post-attack transformations: JPEG, blur, resize, noise
 │   ├── detectors/              #   small CNN, ResNet-18, UnivFD
-│   └── datasets-managed/       #   dataset download and preparation
+│   └── datasets_managed/       #   dataset download and preparation
+│       ├── cifake.py           #     CIFAKE loader: train / val / test
 │       └── download_raise.py   #     downloads the RAISE-1k TIFF images
 ├── data/                       # NOT versioned: datasets, filled locally (see doc/markdown/setup.md)
 ├── doc/
@@ -73,6 +74,7 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 │   │   ├── fgsm.md, pgd.md     #     one page per source file: attacks
 │   │   ├── metrics.md          #     metrics
 │   │   ├── transforms.md       #     post-attack transformations
+│   │   ├── cifake.md           #     CIFAKE loader
 │   │   └── download_raise.md   #     RAISE-1k download
 │   ├── report/                 #   report (LaTeX + PDF)
 │   └── presentation/           #   slides (LaTeX + PDF)
@@ -104,6 +106,7 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/).
   - [pgd.md](doc/markdown/pgd.md): PGD
   - [metrics.md](doc/markdown/metrics.md): PSNR, WPSNR, ASR, AUC / ROC
   - [transforms.md](doc/markdown/transforms.md): post-attack transformations (JPEG, blur, resize, noise)
+  - [cifake.md](doc/markdown/cifake.md): CIFAKE loader (train / val / test)
   - [download_raise.md](doc/markdown/download_raise.md): RAISE-1k download
 - **Project**
   - [todo.md](doc/markdown/todo.md): task list

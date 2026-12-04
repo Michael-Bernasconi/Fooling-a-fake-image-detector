@@ -2,7 +2,7 @@
 """Download the RAISE-1k TIFF images listed in RAISE_1k.csv.
 
 Usage:
-    python src/datasets-managed/download_raise.py [--csv data/RAISE_1k.csv] [--out data/raise] [--workers 4]
+    python src/datasets_managed/download_raise.py [--csv data/RAISE_1k.csv] [--out data/raise] [--workers 4]
 
 Resumable: files already downloaded with the expected size are skipped;
 partial downloads are written to *.part and renamed only when complete.

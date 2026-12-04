@@ -1,8 +1,8 @@
-# `src/datasets-managed/download_raise.py`
+# `src/datasets_managed/download_raise.py`
 
 Downloads the **1,000 TIFF images of RAISE-1k**, the real images paired with Synthbuster, from the list in `RAISE_1k.csv`.
 
-Source: [src/datasets-managed/download_raise.py](../../src/datasets-managed/download_raise.py) · dataset description: [datasets.md](datasets.md#3-raise-1k-real-images-for-synthbuster) · setup: [setup.md](setup.md#33-raise-1k-22-gb-real-images-for-synthbuster)
+Source: [src/datasets_managed/download_raise.py](../../src/datasets_managed/download_raise.py) · dataset description: [datasets.md](datasets.md#3-raise-1k-real-images-for-synthbuster) · setup: [setup.md](setup.md#33-raise-1k-22-gb-real-images-for-synthbuster)
 
 ## Why a script
 
@@ -13,7 +13,7 @@ The RAISE download page does not give a single archive. It gives a CSV with one 
 Run it from the root of the repository:
 
 ```bash
-python src/datasets-managed/download_raise.py --csv data/RAISE_1k.csv --out data/raise --workers 10
+python src/datasets_managed/download_raise.py --csv data/RAISE_1k.csv --out data/raise --workers 10
 ```
 
 | Option | Default | Meaning |
