@@ -1,6 +1,6 @@
 # Datasets
 
-This project uses two datasets, both listed in the course project sheet (`doc/Projects.pdf`). Synthbuster contains only fake images, so its real counterpart, **RAISE-1k**, is used as a third source (section 3).
+This project uses two datasets, both listed in the course project sheet. Synthbuster contains only fake images, so its real counterpart, **RAISE-1k**, is used as a third source (section 3).
 
 | | CIFAKE | Synthbuster (fake) | RAISE-1k (real, for Synthbuster) |
 |---|---|---|---|
