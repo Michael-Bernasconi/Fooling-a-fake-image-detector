@@ -10,7 +10,7 @@
 - [x] Set up the Python environment (PyTorch, torchvision, Pillow, numpy, scikit-learn, matplotlib)
 
 ## 1. Data
-- [ ] Load CIFAKE in PyTorch (train / validation / test)
+- [x] Load CIFAKE in PyTorch (train / validation / test) (`src/datasets_managed/cifake.py`)
 - [ ] Prepare Synthbuster + RAISE: crop or resize to the same size, convert to RGB
 - [ ] Balance real and fake (1,000 RAISE vs 9,000 Synthbuster)
 - [ ] Split train/test by image ID
