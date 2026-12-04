@@ -1,6 +1,10 @@
 # Fooling-a-fake-image-detector
 
 ### Report and presentation
+
+[![Open the report](https://img.shields.io/badge/Open_the-Report_%28PDF%29-red?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](doc/report/Michael-Bernasconi-267681-Report.pdf)
+[![Open the presentation](https://img.shields.io/badge/Open_the-Presentation_%28PDF%29-3949AB?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](doc/presentation/Michael-Bernasconi-267681-Presentation.pdf)
+
 ---
 
 ### Technologies

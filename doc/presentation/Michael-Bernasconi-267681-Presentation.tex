@@ -1,0 +1,129 @@
+% !TEX program = xelatex
+% Compile with XeLaTeX (latexmk reads .latexmkrc in this folder): the Ubuntu fonts need fontspec
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{metropolis}
+\usepackage{amsmath}
+% Ubuntu everywhere: text, monospace (Ubuntu Mono) and, in the formulas, letters, digits, Greek and the
+% common operators. Only the symbols that Ubuntu does not have (big sum, arrows, nabla, norms)
+% come from the sans-serif math font TeX Gyre DejaVu Math.
+% fonts/ holds static instances of the Ubuntu fonts (Ubuntu Font Licence, fonts/LICENCE.txt).
+\usefonttheme{professionalfonts}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\defaultfontfeatures{Path=fonts/, Extension=.ttf}
+\setsansfont{Ubuntu}[UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setmainfont{Ubuntu}[UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setmonofont{UbuntuMono}[UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setmathfont{texgyredejavu-math.otf}[Path=, Extension=]
+\setmathfont{Ubuntu-Regular}[range={up/{Latin,latin,num,Greek,greek},"2B,"3D,"28,"29,"5B,"5D,"2F,"7C,"2212,"D7,"2264,"2265,"2248,"221E,"3C,"3E,"2C,"3A,"3B,"21,"2026,"2032}]
+\setmathfont{Ubuntu-Italic}[range={it/{Latin,latin}}]
+\setmathfont{Ubuntu-Regular}[range={it/{Greek,greek}}]
+\setmathfont{Ubuntu-Bold}[range={bfup/{Latin,latin,num,Greek,greek}}]
+\setmathrm{Ubuntu}[UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setoperatorfont\mathrm
+\renewcommand{\familydefault}{\sfdefault}
+\setbeamerfont{title}{family=\sffamily}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{xcolor}
+
+% Indigo palette
+\definecolor{accent}{HTML}{3949AB}      % indigo
+\definecolor{accentdark}{HTML}{1A237E}  % deep indigo
+\definecolor{accentlight}{HTML}{7986CB} % light indigo
+\definecolor{good}{HTML}{2E7D32}        % "real"
+\definecolor{bad}{HTML}{C62828}         % "fake"
+\setbeamercolor{palette primary}{bg=accent,fg=white}       % frame titles, standout slide
+\setbeamercolor{frametitle}{bg=accentdark,fg=white}
+\setbeamercolor{progress bar}{fg=accent,bg=accent!20}
+\setbeamercolor{title separator}{fg=accent}
+\setbeamercolor{structure}{fg=accentdark}                  % bullets, description labels
+\setbeamercolor{section in toc}{fg=accentdark}
+\setbeamercolor{alerted text}{fg=bad}
+\setbeamercolor{background canvas}{bg=white}
+
+\newcommand{\repourl}{https://github.com/Michael-Bernasconi/Fooling-a-fake-image-detector}
+\newcommand{\reflink}[2]{\href{#1}{\textcolor{accent}{#2}}}
+\newcommand{\takeaway}[1]{\begin{center}\colorbox{accent!10}{\parbox{0.92\textwidth}{\centering\small #1}}\end{center}}
+
+% A small "image" of 8x8 pixels in indigo shades, bottom-left corner at (#1,#2), pixel size #3.
+% #4 = 0: clean image; #4 = 1: the same image plus a small random perturbation (the adversarial noise).
+\newcommand{\pixeltile}[4]{%
+  \foreach \i in {0,...,7} {
+    \foreach \j in {0,...,7} {
+      \pgfmathtruncatemacro{\s}{max(5,min(95,50+40*sin(38*\i+21*\j)*cos(27*\j-14*\i)+#4*14*rand))}
+      \fill[white!\s!accentdark] ({#1+\i*#3},{#2+\j*#3}) rectangle ++(#3,#3);
+    }
+  }
+  \draw[white,line width=1pt] (#1,#2) rectangle ++({8*#3},{8*#3});
+}
+
+\title{Fooling a Fake-Image Detector}
+\subtitle{FGSM and PGD attacks on a small CNN, ResNet-18 and UnivFD}
+\author{Michael Bernasconi}
+\institute{Deepfake Detection and Multimedia Security --- DISI, University of Trento}
+\date{}
+
+\begin{document}
+
+% Title slide: custom layout. Right panel: a fake image + a tiny perturbation (||delta||_inf <= eps) = classified as real
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\begin{scope}[shift={(current page.south west)}]
+  % --- right panel: slanted indigo shapes
+  \fill[accentlight!45] (9.55,9) -- (10.15,9) -- (11.55,0) -- (10.95,0) -- cycle;
+  \fill[accent] (10.4,9) -- (16,9) -- (16,0) -- (11.8,0) -- cycle;
+  \fill[accentdark] (13.4,0) -- (16,0) -- (16,3.6) -- cycle;
+  \fill[accentdark!80!black,opacity=0.35] (16,9) -- (16,6.3) -- (13.9,9) -- cycle;
+  \begin{scope}
+    \clip (10.4,9) -- (16,9) -- (16,0) -- (11.8,0) -- cycle;
+    % background: faint pixel noise
+    \pgfmathsetseed{7}
+    \foreach \i in {0,...,17} {
+      \foreach \j in {0,...,28} {
+        \pgfmathsetmacro{\o}{0.13*abs(rand)}
+        \fill[white,opacity=\o] ({10.4+0.31*\i},{0.31*\j}) rectangle ++(0.27,0.27);
+      }
+    }
+    % fake image
+    \pgfmathsetseed{42}
+    \pixeltile{12.75}{5.75}{0.2}{0}
+    \node[fill=bad,text=white,font=\scriptsize\bfseries,rounded corners=2pt,inner sep=3pt,anchor=west] at (14.5,7.3) {FAKE};
+    % perturbation
+    \node[white,font=\small] at (13.55,4.95) {$+\;\delta,\ \ \|\delta\|_\infty \le \varepsilon$};
+    \draw[white,line width=1.2pt,-{Stealth[length=6pt]}] (13.55,4.6) -- (13.55,4.05);
+    % attacked image: the same image plus a small perturbation
+    \pixeltile{12.75}{2.3}{0.2}{1}
+    \node[fill=good,text=white,font=\scriptsize\bfseries,rounded corners=2pt,inner sep=3pt,anchor=west] at (14.5,3.85) {REAL};
+  \end{scope}
+  % --- left side: small geometric accents
+  \foreach \k in {0,...,5} \fill[accent,opacity={1-0.15*\k}] ({1.05+0.3*\k},0.22) -- ({1.25+0.3*\k},0.22) -- ({1.15+0.3*\k},0.40) -- cycle;
+  % --- text
+  \node[anchor=north west,text width=8.2cm,inner sep=0pt] at (1.05,8.0) {%
+    {\usebeamercolor[fg]{title}\fontsize{20}{24}\selectfont\bfseries Fooling a\\ Fake-Image Detector\par}
+    \vspace{6pt}
+    {\color{accent}\small FGSM and PGD attacks on a small CNN,\\ ResNet-18 and UnivFD\par}
+    \vspace{4pt}
+    {\color{accent}\rule{4cm}{1.2pt}\par}
+    \vspace{14pt}
+    {\small\begin{tabular}[t]{@{}l@{}}
+    \textbf{Michael Bernasconi}\\[1pt]
+    {\scriptsize Student ID: 267681}\\[-2pt]
+    {\scriptsize michael.bernasconi@studenti.unitn.it}
+    \end{tabular}\par}
+    \vspace{10pt}
+    {\scriptsize\renewcommand{\arraystretch}{1.1}%
+    \begin{tabular}{@{}l@{\hspace{0.8em}}l@{}}
+    \textbf{GitHub} & \color{accent}\href{\repourl}{\texttt{Michael-Bernasconi/Fooling-a-fake-image-detector}}\\
+    \textbf{Report} & \color{accent}\href{\repourl/blob/main/doc/report/Michael-Bernasconi-267681-Report.pdf}{\texttt{doc/report/Michael-Bernasconi-267681-Report.pdf}}
+    \end{tabular}\par}
+    \vspace{10pt}
+    {\scriptsize\color{black!65}Deepfake Detection and Multimedia Security\\[-1pt]
+    DISI, University of Trento\par}
+  };
+\end{scope}
+\end{tikzpicture}
+\end{frame}
+
+\end{document}

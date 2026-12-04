@@ -9,3 +9,16 @@ bozzamail.txt
 # python
 .venv/
 __pycache__/
+
+# LaTeX build files (report and presentation): regenerated at every compile.
+# The PDFs stay versioned: the README links them.
+/doc/**/*.aux
+/doc/**/*.fdb_latexmk
+/doc/**/*.fls
+/doc/**/*.log
+/doc/**/*.out
+/doc/**/*.toc
+/doc/**/*.nav
+/doc/**/*.snm
+/doc/**/*.xdv
+/doc/**/*.synctex.gz

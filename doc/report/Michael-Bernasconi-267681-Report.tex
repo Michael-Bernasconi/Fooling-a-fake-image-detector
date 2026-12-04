@@ -1,0 +1,53 @@
+\documentclass[conference,onecolumn]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=blue}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{etoolbox}
+\usepackage[hmargin=2.5cm]{geometry} % side margins (text width = page width - 5 cm)
+
+\setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{6pt plus 1.0pt minus 1.5pt}
+\setlength{\floatsep}{6pt plus 1.0pt minus 1.5pt}
+\setlength{\intextsep}{6pt plus 1.0pt minus 1.5pt}
+
+% Link to a file or folder of the repository, written as its path (\repolink) or with a text (\repolinkas)
+\newcommand{\repourl}{https://github.com/Michael-Bernasconi/Fooling-a-fake-image-detector}
+\newcommand{\repolinkas}[2]{\href{\repourl/tree/main/#1}{\textcolor{blue}{#2}}}
+\newcommand{\repolink}[1]{\href{\repourl/tree/main/#1}{\textcolor{blue}{\nolinkurl{#1}}}}
+
+\begin{document}
+\pagestyle{plain} % page number centred at the bottom of every page
+
+\title{Fooling a Fake-Image Detector\\
+{\normalsize\normalfont FGSM and PGD attacks on a small CNN, ResNet-18 and UnivFD}\\[4pt]
+{\normalsize\normalfont\itshape Deepfake Detection and Multimedia Security}\\
+{\normalsize\normalfont\itshape Department of Information Engineering and Computer Science, University of Trento}\\
+{\normalsize\normalfont\url{https://github.com/Michael-Bernasconi/Fooling-a-fake-image-detector}}\\
+{\normalsize\normalfont \href{\repourl/blob/main/doc/presentation/Michael-Bernasconi-267681-Presentation.pdf}{\textcolor{blue}{Presentation (PDF)}}}}
+
+\author{
+\IEEEauthorblockN{Michael Bernasconi}
+\IEEEauthorblockA{\textit{Student ID: 267681}\\
+\textit{michael.bernasconi@studenti.unitn.it}}
+}
+
+\maketitle
+\thispagestyle{plain} % IEEEtran removes the number from the first page: put it back
+
+% From here on every section starts on a new page
+\pretocmd{\section}{\clearpage}{}{}
+
+% Chapters (to be added in chapters/):
+% \input{chapters/00-front-matter}   % AI statement, abstract, index terms
+% \input{chapters/01-introduction}
+% ...
+
+\end{document}
