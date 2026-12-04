@@ -5,3 +5,7 @@ data/*
 doc/paper
 doc/Projects.pdf
 bozzamail.txt
+
+# python
+.venv/
+__pycache__/

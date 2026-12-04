@@ -1,20 +1,93 @@
 # Fooling-a-fake-image-detector
-Implement FGSM and PGD from scratch and attack three real-vs-fake detectors (small CNN, ResNet-18, UnivFD). Measure how much budget ε is needed to make a fake look real (ASR, AUC, PSNR), whether the attack transfers across detectors, and whether it survives JPEG compression
 
+### Report and presentation
+---
 
-## Reference papers
+### Technologies
 
-| # | Paper | arXiv |
-|---|-------|-------|
-| 1 | Goodfellow et al., *Explaining and Harnessing Adversarial Examples* (ICLR 2015) — FGSM | [1412.6572](https://arxiv.org/abs/1412.6572) |
-| 2 | Madry et al., *Towards Deep Learning Models Resistant to Adversarial Attacks* (ICLR 2018) — PGD | [1706.06083](https://arxiv.org/abs/1706.06083) |
-| 3 | Carlini & Farid, *Evading Deepfake-Image Detectors with White- and Black-Box Attacks* (CVPRW 2020) | [2004.00622](https://arxiv.org/abs/2004.00622) |
-| 4 | Ojha et al., *Towards Universal Fake Image Detectors that Generalize Across Generative Models* (CVPR 2023) — UnivFD | [2302.10174](https://arxiv.org/abs/2302.10174) |
+![Python](https://img.shields.io/badge/Python_3.12-3776AB?style=flat&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white)
+![torchvision](https://img.shields.io/badge/torchvision-EE4C2C?style=flat&logo=pytorch&logoColor=white)
+![CUDA](https://img.shields.io/badge/CUDA-76B900?style=flat&logo=nvidia&logoColor=white)
+![CLIP](https://img.shields.io/badge/CLIP-ViT--L%2F14-412991?style=flat)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logo=numpy&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat&logo=scikitlearn&logoColor=white)
+![Pillow](https://img.shields.io/badge/Pillow-image_I%2FO-lightgrey?style=flat)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=flat)
+![Bash](https://img.shields.io/badge/Bash-4EAA25?style=flat&logo=gnubash&logoColor=white)
 
-## Datasets
+---
 
-1. **CIFAKE** — Real and AI-Generated Synthetic Images: https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images
-2. **Synthbuster** — Towards Detection of Diffusion Model Generated Images: https://zenodo.org/records/10066460
-3. **RAISE-1k** — real images paired with Synthbuster: http://loki.disi.unitn.it/RAISE/download.html (download with `src/download_raise.py`)
+### About
 
-Full description: [doc/datasets.md](doc/datasets.md)
+Project for the course *Deepfake Detection and Multimedia Security* (University of Trento): adversarial attacks on fake-image detectors.
+
+**Authors:**
+- Michael Bernasconi
+
+## Objective
+
+The goal of the project is to **implement FGSM and PGD from scratch** and use them to attack three real-vs-fake image detectors, so that a **fake image is classified as real**. We measure:
+
+- **how much budget ε is needed** to make a fake look real: attack success rate (ASR), AUC of the detector and PSNR of the attacked image, for ε ∈ {1, 2, 4, 8}/255;
+- **whether the attack transfers**: an attack crafted on one detector is tested on the other two;
+- **whether the attack survives JPEG compression** of the attacked image.
+
+### Detectors
+
+| Detector | Architecture | Training | Data |
+|---|---|---|---|
+| Small CNN | written by us | trained by us | CIFAKE |
+| ResNet-18 | `torchvision` | trained by us | CIFAKE |
+| UnivFD | CLIP ViT-L/14 + linear head (Ojha et al.) | pretrained weights of the authors | Synthbuster + RAISE-1k |
+
+### Attacks
+
+- **FGSM** (Goodfellow et al.): one step of size ε in the direction of the sign of the gradient.
+- **PGD** (Madry et al.): many small FGSM steps, each followed by a projection back into the L∞ ball of radius ε.
+
+## Repository structure
+
+```
+.
+├── src/                  # Python code
+│   └── download_raise.py #   downloads the RAISE-1k TIFF images
+├── data/                 # NOT versioned: datasets, filled locally (see doc/setup.md)
+├── doc/                  # Documentation
+│   ├── setup.md          #   Python environment + dataset download
+│   ├── datasets.md       #   description of CIFAKE, Synthbuster, RAISE-1k
+│   ├── todo.md           #   task list
+│   ├── report/           #   report
+│   └── presentation/     #   slides
+├── requirements.txt      # Python dependencies
+└── README.md
+```
+
+## Data
+
+| Dataset | Content | Resolution | Size | Used for |
+|---|---|---|---|---|
+| [CIFAKE](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images) | 60k real (CIFAR-10) + 60k fake (Stable Diffusion 1.4) | 32×32 | ~470 MB | small CNN, ResNet-18 |
+| [Synthbuster](https://zenodo.org/records/10066460) | 9,000 fake, 9 generators | 256×256 to 2688×1536 | ~13 GB | UnivFD (fake) |
+| [RAISE-1k](http://loki.disi.unitn.it/RAISE/download.html) | 1,000 real camera photos | up to 4928×3264 | ~22 GB | UnivFD (real) |
+
+- **How to download:** [doc/setup.md](doc/setup.md#3-datasets)
+- **Details and notes:** [doc/datasets.md](doc/datasets.md)
+
+## Documentation
+
+- **How to run**
+  - [setup.md](doc/setup.md): Python environment (venv) and dataset download
+- **Data**
+  - [datasets.md](doc/datasets.md): how the datasets were built, content, notes for the experiments
+- **Project**
+  - [todo.md](doc/todo.md): task list
+
+## References
+
+| # | Paper | Used for | Link |
+|---|---|---|---|
+| 1 | Goodfellow, Shlens, Szegedy, *Explaining and Harnessing Adversarial Examples*, ICLR 2015 | FGSM | [arXiv:1412.6572](https://arxiv.org/abs/1412.6572) |
+| 2 | Madry et al., *Towards Deep Learning Models Resistant to Adversarial Attacks*, ICLR 2018 | PGD | [arXiv:1706.06083](https://arxiv.org/abs/1706.06083) |
+| 3 | Carlini, Farid, *Evading Deepfake-Image Detectors with White- and Black-Box Attacks*, CVPRW 2020 | attacks on fake-image detectors | [arXiv:2004.00622](https://arxiv.org/abs/2004.00622) |
+| 4 | Ojha, Li, Lee, *Towards Universal Fake Image Detectors that Generalize Across Generative Models*, CVPR 2023 | UnivFD | [arXiv:2302.10174](https://arxiv.org/abs/2302.10174) |

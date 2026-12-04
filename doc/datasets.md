@@ -2,6 +2,8 @@
 
 This project uses two datasets, both listed in the course project sheet. Synthbuster contains only fake images, so its real counterpart, **RAISE-1k**, is used as a third source (section 3).
 
+How to download them: [setup.md](setup.md#3-datasets).
+
 | | CIFAKE | Synthbuster (fake) | RAISE-1k (real, for Synthbuster) |
 |---|---|---|---|
 | Content | 60k real + 60k fake | 9,000 fake (9 generators × 1,000) | 1,000 real photos |
@@ -137,15 +139,10 @@ The download page does not provide the images directly. It provides **`RAISE_1k.
 - `Keywords`: the scene category.
 
 ### Download
-The TIFFs are downloaded with [`src/download_raise.py`](../src/download_raise.py):
-
-```bash
-python src/download_raise.py --csv data/RAISE_1k.csv --out data/raise --workers 10
-```
+The TIFFs are downloaded with [`src/download_raise.py`](../src/download_raise.py) (~22 GB). The command is in [setup.md](setup.md#33-raise-1k-22-gb-real-images-for-synthbuster).
 
 - The script can be interrupted and run again: complete files are skipped, and unfinished downloads are kept as `*.part` until they finish.
 - The server allows only ~0.4 MB/s per connection, so the script downloads several files in parallel.
-- The full download is ~20 GB.
 
 ### Content (from the CSV and the local copy)
 
