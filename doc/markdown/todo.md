@@ -5,7 +5,7 @@
 - [x] Download CIFAKE
 - [x] Download Synthbuster
 - [x] Download RAISE-1k
-- [x] Write `doc/datasets.md`
+- [x] Write `doc/markdown/datasets.md`
 - [x] Email the professors and wait for the answer to the 3 questions
 - [x] Set up the Python environment (PyTorch, torchvision, Pillow, numpy, scikit-learn, matplotlib)
 
@@ -22,10 +22,13 @@
 - [ ] Check that all 3 work well on clean images (accuracy, AUC)
 - [ ] Save the trained models
 
-## 3. Attacks (from scratch)
-- [ ] Implement FGSM
-- [ ] Implement PGD
-- [ ] Check that they work (the ASR must increase with ε)
+## 3. Attacks (from scratch) and evaluation tools
+- [x] Implement FGSM (`src/attacks/fgsm.py`)
+- [x] Implement PGD (`src/attacks/pgd.py`)
+- [x] Check that they work (the ASR must increase with ε): sanity test on a throwaway CNN trained on a CIFAKE subset
+- [x] Metrics: PSNR, WPSNR, ASR, AUC / ROC (`src/common/metrics.py`)
+- [x] Post-attack transforms: JPEG, blur, resize, noise, 8-bit quantization (`src/common/transforms.py`)
+- [x] Document every source file (`doc/markdown/`)
 
 ## 4. Experiments
 - [ ] **ε budget:** for ε = 1, 2, 4, 8 /255, measure ASR, AUC and PSNR on each detector

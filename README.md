@@ -54,22 +54,29 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 
 ```
 .
-├── src/                  # Python code
-│   ├── common/           #   shared code used by all the experiments
-│   │   ├── metrics.py    #     PSNR, WPSNR, ASR, AUC / ROC
-│   │   └── transforms.py #     post-attack transformations: JPEG, blur, resize, noise
-│   ├── attacks/          #   FGSM and PGD (from scratch)
-│   ├── detectors/        #   small CNN, ResNet-18, UnivFD
-│   └── datasets-managed/ #   dataset download and preparation
-│       └── download_raise.py  # downloads the RAISE-1k TIFF images
-├── data/                 # NOT versioned: datasets, filled locally (see doc/setup.md)
-├── doc/                  # Documentation
-│   ├── setup.md          #   Python environment + dataset download
-│   ├── datasets.md       #   description of CIFAKE, Synthbuster, RAISE-1k
-│   ├── todo.md           #   task list
-│   ├── report/           #   report
-│   └── presentation/     #   slides
-├── requirements.txt      # Python dependencies
+├── src/                        # Python code
+│   ├── attacks/                #   FGSM and PGD (from scratch)
+│   │   ├── fgsm.py
+│   │   └── pgd.py
+│   ├── common/                 #   shared code used by all the experiments
+│   │   ├── metrics.py          #     PSNR, WPSNR, ASR, AUC / ROC
+│   │   └── transforms.py       #     post-attack transformations: JPEG, blur, resize, noise
+│   ├── detectors/              #   small CNN, ResNet-18, UnivFD
+│   └── datasets-managed/       #   dataset download and preparation
+│       └── download_raise.py   #     downloads the RAISE-1k TIFF images
+├── data/                       # NOT versioned: datasets, filled locally (see doc/markdown/setup.md)
+├── doc/
+│   ├── markdown/               #   all the Markdown documentation
+│   │   ├── setup.md            #     Python environment + dataset download
+│   │   ├── datasets.md         #     description of CIFAKE, Synthbuster, RAISE-1k
+│   │   ├── todo.md             #     task list
+│   │   ├── fgsm.md, pgd.md     #     one page per source file: attacks
+│   │   ├── metrics.md          #     metrics
+│   │   ├── transforms.md       #     post-attack transformations
+│   │   └── download_raise.md   #     RAISE-1k download
+│   ├── report/                 #   report (LaTeX + PDF)
+│   └── presentation/           #   slides (LaTeX + PDF)
+├── requirements.txt            # Python dependencies
 └── README.md
 ```
 
@@ -81,17 +88,25 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 | [Synthbuster](https://zenodo.org/records/10066460) | 9,000 fake, 9 generators | 256×256 to 2688×1536 | ~13 GB | UnivFD (fake) |
 | [RAISE-1k](http://loki.disi.unitn.it/RAISE/download.html) | 1,000 real camera photos | up to 4928×3264 | ~22 GB | UnivFD (real) |
 
-- **How to download:** [doc/setup.md](doc/setup.md#3-datasets)
-- **Details and notes:** [doc/datasets.md](doc/datasets.md)
+- **How to download:** [doc/markdown/setup.md](doc/markdown/setup.md#3-datasets)
+- **Details and notes:** [doc/markdown/datasets.md](doc/markdown/datasets.md)
 
 ## Documentation
 
+All the Markdown documentation is in [`doc/markdown/`](doc/markdown/).
+
 - **How to run**
-  - [setup.md](doc/setup.md): Python environment (venv) and dataset download
+  - [setup.md](doc/markdown/setup.md): Python environment (venv) and dataset download
 - **Data**
-  - [datasets.md](doc/datasets.md): how the datasets were built, content, notes for the experiments
+  - [datasets.md](doc/markdown/datasets.md): how the datasets were built, content, notes for the experiments
+- **Code** (one page per source file)
+  - [fgsm.md](doc/markdown/fgsm.md): FGSM
+  - [pgd.md](doc/markdown/pgd.md): PGD
+  - [metrics.md](doc/markdown/metrics.md): PSNR, WPSNR, ASR, AUC / ROC
+  - [transforms.md](doc/markdown/transforms.md): post-attack transformations (JPEG, blur, resize, noise)
+  - [download_raise.md](doc/markdown/download_raise.md): RAISE-1k download
 - **Project**
-  - [todo.md](doc/todo.md): task list
+  - [todo.md](doc/markdown/todo.md): task list
 
 ## References
 

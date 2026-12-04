@@ -22,7 +22,7 @@ cd Fooling-a-fake-image-detector
 
 ## 2. Python environment (venv)
 
-Create the virtual environment in `.venv/` (not versioned) and install the libraries listed in [requirements.txt](../requirements.txt):
+Create the virtual environment in `.venv/` (not versioned) and install the libraries listed in [requirements.txt](../../requirements.txt):
 
 ```bash
 python3 -m venv .venv
@@ -78,7 +78,7 @@ rm synthbuster.zip
 ### 3.3 RAISE-1k (~22 GB, real images for Synthbuster)
 
 1. On http://loki.disi.unitn.it/RAISE/download.html, download the CSV of the **RAISE-1k** subset and save it as `data/RAISE_1k.csv`.
-2. Download the 1,000 TIFF images listed in the CSV with [src/datasets-managed/download_raise.py](../src/datasets-managed/download_raise.py):
+2. Download the 1,000 TIFF images listed in the CSV with [src/datasets-managed/download_raise.py](../../src/datasets-managed/download_raise.py):
    ```bash
    python src/datasets-managed/download_raise.py --csv data/RAISE_1k.csv --out data/raise --workers 10
    ```
