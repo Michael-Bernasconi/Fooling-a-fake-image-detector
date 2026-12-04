@@ -5,6 +5,16 @@ Reference: Goodfellow, Shlens, Szegedy, *Explaining and Harnessing Adversarial E
 
 Source: [src/attacks/fgsm.py](../../src/attacks/fgsm.py) · used by [pgd.py](pgd.md)
 
+## Goal
+
+**Make a fake image look real to a detector, by changing it so little that a person cannot see the difference.**
+
+- The detector looks at an image and answers "real" or "fake".
+- FGSM computes, for every pixel, in which direction to change it so that the detector leans towards "real". Then it changes every pixel by a tiny amount ε in that direction, all in **one single step**.
+- ε is the budget of the attack. With ε = 4/255, no pixel changes by more than 4 levels out of 255, which is practically invisible.
+
+It is the simplest and fastest attack of the project, and the starting point of PGD.
+
 ## Idea
 
 The attack takes **one step** of size ε in the direction of the sign of the gradient of the loss with respect to the **input pixels**:

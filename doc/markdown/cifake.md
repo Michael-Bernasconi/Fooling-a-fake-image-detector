@@ -4,6 +4,21 @@ Loader of **CIFAKE**: train / validation / test splits as PyTorch datasets and d
 
 Source: [src/datasets_managed/cifake.py](../../src/datasets_managed/cifake.py) · dataset description: [datasets.md](datasets.md#1-cifake-real-and-ai-generated-synthetic-images) · download: [setup.md](setup.md#31-cifake-470-mb)
 
+## Goal
+
+**Give the CIFAKE images to the detectors, ready to use, for training and for the attacks.**
+
+- Two of the three detectors (small CNN and ResNet-18) must be **trained by us**, which needs thousands of real and fake images with the right label.
+- This file reads the 120,000 images from the folders and splits them into three groups, each with its own job:
+
+| Group | Images | Job |
+|---|---|---|
+| **Train** | 90,000 | the detector **learns** from these |
+| **Validation** | 10,000 | checks during training that the detector is really learning, not just memorising |
+| **Test** | 20,000 | measures how good the detector is on images it has **never seen**. These are also the images we **attack**. |
+
+The test images are kept separate because a detector evaluated on the images it learned from looks better than it is, like a student who saw the exam questions in advance.
+
 ## Conventions
 
 Same as the rest of the project:

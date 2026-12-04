@@ -5,6 +5,16 @@ Reference: Madry et al., *Towards Deep Learning Models Resistant to Adversarial 
 
 Source: [src/attacks/pgd.py](../../src/attacks/pgd.py) · uses `target_loss` and `input_gradient` from [fgsm.py](fgsm.md)
 
+## Goal
+
+**The same goal as FGSM (a fake image classified as real, with an invisible change), but with a stronger attack.**
+
+- FGSM takes one big step. PGD takes **many small steps** (10 by default).
+- After every step, PGD looks again at what the detector does and recomputes the best direction, so it finds better changes than FGSM.
+- After every step, the image is also brought back within ±ε of the original. However many steps PGD takes, the change stays as small as with FGSM.
+
+It is the main attack of the project: when FGSM fails, PGD often succeeds.
+
 ## Idea
 
 PGD repeats FGSM many times with a small step α, starting from a random point inside the ε-ball. After every step the image is **projected** back:

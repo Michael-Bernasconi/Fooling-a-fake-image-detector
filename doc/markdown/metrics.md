@@ -4,6 +4,20 @@ Evaluation metrics: **PSNR**, **WPSNR**, **attack success rate (ASR)**, **AUC / 
 
 Source: [src/common/metrics.py](../../src/common/metrics.py)
 
+## Goal
+
+**Turn the results of the attacks into the numbers of the report.**
+
+After an attack we need to answer three questions, and this file has one metric for each:
+
+| Question | Metric |
+|---|---|
+| Did the attack work? How many fake images are now classified as real? | **ASR** (attack success rate): 0.77 = 77% of the fakes fooled the detector |
+| Can the detector still tell real and fake images apart? | **AUC**: 1.0 = always, 0.5 = like flipping a coin |
+| Can a person see that the image was changed? | **PSNR** and **WPSNR**, in dB: the higher, the less visible (above ~40 dB it is practically invisible) |
+
+WPSNR is the PSNR weighted the way the human eye sees, from the DDMS watermarking lab.
+
 ## Conventions
 
 Shared by the whole project:

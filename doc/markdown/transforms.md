@@ -4,6 +4,16 @@ Transformations applied to the images **after** the attack, for the robustness t
 
 Source: [src/common/transforms.py](../../src/common/transforms.py)
 
+## Goal
+
+**Check whether the attack still works after what happens to an image in real life.**
+
+- An attacked image is rarely left untouched. It is saved, uploaded to a social network, sent on a messaging app, and almost always **recompressed as JPEG**, sometimes resized.
+- The perturbation of FGSM/PGD is tiny and fragile, and these operations can erase it.
+- This file applies them to the attacked images, so that we can measure the attack again afterwards: *does the detector still say "real", or does it go back to "fake"?*
+
+In the first test, JPEG at quality 75 lowered the success of PGD from 77% to 33%: the attack is fragile outside the lab.
+
 ## Role in the project
 
 In this project **the attack is FGSM / PGD**. These transformations model what can happen to an attacked image afterwards: saving, sharing on social networks, re-encoding.

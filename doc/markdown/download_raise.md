@@ -4,6 +4,14 @@ Downloads the **1,000 TIFF images of RAISE-1k**, the real images paired with Syn
 
 Source: [src/datasets_managed/download_raise.py](../../src/datasets_managed/download_raise.py) · dataset description: [datasets.md](datasets.md#3-raise-1k-real-images-for-synthbuster) · setup: [setup.md](setup.md#33-raise-1k-22-gb-real-images-for-synthbuster)
 
+## Goal
+
+**Download the real photos needed to pair with the fake images of Synthbuster.**
+
+- Synthbuster contains only fake images. To test a detector we also need real ones, and the right ones are the 1,000 photos of RAISE-1k: the fake images of Synthbuster were generated from descriptions of these same photos.
+- The RAISE site does not give one archive to download. It gives a list (a CSV) with one link per photo, so this script reads the list and downloads all 1,000 photos (~22 GB).
+- The server is slow. The script downloads 10 photos at a time, and if it stops it can be run again: it continues from where it stopped.
+
 ## Why a script
 
 The RAISE download page does not give a single archive. It gives a CSV with one row per photo and the links to its NEF (RAW) and TIFF files. The script reads the `File` (image ID) and `TIFF` (URL) columns and downloads every TIFF. That is ~22 GB in total.
