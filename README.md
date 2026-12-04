@@ -29,6 +29,10 @@ Project for the course *Deepfake Detection and Multimedia Data Security* (Univer
 **Authors:**
 - Michael Bernasconi
 
+## AI statement
+
+In this project I used an AI assistant (Claude, by Anthropic) for three purposes: (i) support in writing and debugging the code; (ii) writing the documentation; (iii) grammatical correction of the report. The design choices, the experiments and the analysis of the results are my own, and I reviewed the output of the assistant.
+
 ## Objective
 
 The goal of the project is to **implement FGSM and PGD from scratch** and use them to attack three real-vs-fake image detectors, so that a **fake image is classified as real**. We measure:
