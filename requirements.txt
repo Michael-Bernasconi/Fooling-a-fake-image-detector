@@ -4,4 +4,4 @@ pillow
 numpy
 scikit-learn
 matplotlib
-tqdm
+tqd
