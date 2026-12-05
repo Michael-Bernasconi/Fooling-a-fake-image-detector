@@ -70,7 +70,8 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 │   └── datasets_managed/       #   dataset download and preparation
 │       ├── cifake.py           #     CIFAKE loader: train / val / test
 │       ├── download_raise.py   #     downloads the RAISE-1k TIFF images
-│       └── convert_raise.py    #     converts RAISE-1k TIFF -> PNG (lossless)
+│       ├── convert_raise.py    #     converts RAISE-1k TIFF -> PNG (lossless)
+│       └── prepare_crops.py    #     224x224 center crops of RAISE + Synthbuster, with index.csv
 ├── data/                       # NOT versioned: datasets, filled locally (see doc/markdown/setup.md)
 ├── doc/
 │   ├── markdown/               #   all the Markdown documentation
@@ -83,7 +84,8 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 │   │   ├── transforms.md       #     post-attack transformations
 │   │   ├── cifake.md           #     CIFAKE loader
 │   │   ├── download_raise.md   #     RAISE-1k download
-│   │   └── convert_raise.md    #     RAISE-1k TIFF -> PNG
+│   │   ├── convert_raise.md    #     RAISE-1k TIFF -> PNG
+│   │   └── prepare_crops.md    #     224x224 crops of RAISE + Synthbuster
 │   ├── report/                 #   report (LaTeX + PDF)
 │   └── presentation/           #   slides (LaTeX + PDF)
 ├── requirements.txt            # Python dependencies
@@ -118,6 +120,7 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/).
   - [cifake.md](doc/markdown/cifake.md): CIFAKE loader (train / val / test)
   - [download_raise.md](doc/markdown/download_raise.md): RAISE-1k download
   - [convert_raise.md](doc/markdown/convert_raise.md): RAISE-1k conversion from TIFF to PNG
+  - [prepare_crops.md](doc/markdown/prepare_crops.md): 224×224 center crops of RAISE + Synthbuster (common evaluation set)
 - **Project**
   - [todo.md](doc/markdown/todo.md): task list
 

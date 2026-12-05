@@ -12,10 +12,11 @@
 ## 1. Data
 - [x] Load CIFAKE in PyTorch (train / validation / test) (`src/datasets_managed/cifake.py`)
 - [x] Convert RAISE to **PNG starting from the original TIFF files** (`src/datasets_managed/convert_raise.py` → `data/raise_png/`, 999 images: `r0bf7f938t` is truncated on the RAISE server and excluded), so that real and fake images have the same format (otherwise the detector could learn the file format instead of the content)
-- [ ] Synthbuster + RAISE: fix **one common input resolution** (e.g. 224×224 crop), convert to RGB. **Do not resize before the attack**: the perturbation must always be computed on the same 224×224 image
-- [ ] Mark the Firefly images (already JPEG-compressed even if saved as `.png`): keep them in the other experiments, exclude them from the JPEG test
+- [x] Synthbuster + RAISE: fix **one common input resolution** (224×224 center crop), convert to RGB (`src/datasets_managed/prepare_crops.py` → `data/crops224/`: 999 real + 9 × 1,000 fake). **Do not resize before the attack**: the perturbation must always be computed on the same 224×224 image
+- [x] Mark the Firefly images (already JPEG-compressed even if saved as `.png`) — `jpeg_source` column of `data/crops224/index.csv`: keep them in the other experiments, exclude them from the JPEG test
 - [ ] Balance real and fake for the AUC: evaluate **per generator** (999 RAISE vs the 1,000 fakes of each Synthbuster generator), plus the average over generators
-- [ ] Save the 224×224 crops once (PNG) so every experiment uses exactly the same images
+- [x] Save the 224×224 crops once (PNG) so every experiment uses exactly the same images (done by `prepare_crops.py`)
+- [ ] PyTorch loader for the crops (images in [0, 1], filter by `source` / `jpeg_source`)
 - [ ] Document the new data files (`doc/markdown/`)
 
 ## 2. Detectors
