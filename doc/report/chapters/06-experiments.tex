@@ -1,0 +1,89 @@
+% !TEX root = ../Michael-Bernasconi-267681-Report.tex
+\section{Experiments}
+\label{sec:experiments}
+
+We run three experiments, one for each question of the introduction: the $\varepsilon$ budget, the transfer and the robustness to JPEG. First, we measure every detector on clean images, that is, images that are not attacked. In this section we explain how each experiment is built. The results are in Section~\ref{sec:results}.
+
+% ---------------------------------------------------------------------------
+\subsection{Which data for which detector}
+\label{sec:experiments-data}
+
+The CNN and ResNet-18 learn to recognise fake images on CIFAKE. The Synthbuster and RAISE images are very different: they are larger, they show other scenes and they come from other generators. On these images, therefore, the two detectors will probably make many mistakes, even without any attack.
+
+Attacking a detector that is already wrong on its own makes no sense: we could not tell whether the error comes from the attack or from the detector. This is why:
+\begin{itemize}
+  \item the CNN and ResNet-18 are measured and attacked on CIFAKE, where they work well;
+  \item UnivFD is measured and attacked on the Synthbuster and RAISE crops;
+  \item the crops are used by the CNN and ResNet-18 for one experiment only: building an attack that is then tried on UnivFD (transfer). For this, the three detectors must be able to take the same images.
+\end{itemize}
+Table~\ref{tab:experiments} summarises, for every experiment, which detector is used and on which data.
+
+\begin{table}[H]
+\centering
+\caption{On which data each experiment is run.}
+\label{tab:experiments}
+\begin{tabular}{lll}
+\toprule
+Experiment & Detector & Data \\
+\midrule
+Performance on clean images    & CNN, ResNet-18 & CIFAKE (test) \\
+                               & UnivFD         & Synthbuster + RAISE crops \\
+\addlinespace
+$\varepsilon$ budget (white-box attack) & CNN, ResNet-18 & CIFAKE (test) \\
+                               & UnivFD         & Synthbuster + RAISE crops \\
+\addlinespace
+Transfer                       & CNN $\leftrightarrow$ ResNet-18 & CIFAKE (test) \\
+                               & CNN $\rightarrow$ UnivFD, ResNet-18 $\rightarrow$ UnivFD & Synthbuster + RAISE crops \\
+\addlinespace
+Robustness to JPEG             & CNN, ResNet-18 & CIFAKE (test) \\
+                               & UnivFD         & Synthbuster + RAISE crops, without Firefly \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Common rules}
+\label{sec:experiments-rules}
+
+Some rules hold for all the experiments.
+\begin{itemize}
+  \item Only fake images are attacked. The attack tries to make them classified as real.
+  \item An attack counts as successful only if, before the attack, the detector recognised the image as fake. An image that the detector already got wrong says nothing about the attack.
+  \item On the crops, the AUC is computed one generator at a time. There are 9 times more fake images than real ones, so we compare 999 real images with the 1,000 fake images of one generator. Then we report the average over the 9 generators.
+  \item Before measuring, the attacked images are saved with 8 bits per channel, like a normal PNG image. A very small change, such as $\varepsilon = 1/255$, could disappear in this step.
+  \item \todo{Attack settings: PGD steps and step size, decision threshold (0.5 on the probability of fake), seed.}
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\subsection{$\varepsilon$ budget}
+\label{sec:experiments-eps}
+
+This experiment answers the first question: how large must the change be. We attack every detector with FGSM and with PGD, for $\varepsilon = 1, 2, 4, 8$ out of 255. For every value we measure:
+\begin{itemize}
+  \item how many fake images are taken for real (ASR);
+  \item how well the detector still separates real and fake images (AUC);
+  \item how similar the attacked image is to the original (PSNR).
+\end{itemize}
+The attack is white-box: the attacker knows the detector it attacks.
+
+% ---------------------------------------------------------------------------
+\subsection{Transfer}
+\label{sec:experiments-transfer}
+
+This experiment answers the second question: does an attack built on one detector also fool the others? We build the attack on one detector, called the source. Then we give the attacked images to another detector, called the target, and we measure the ASR.
+\begin{itemize}
+  \item Between the CNN and ResNet-18, the transfer is measured on CIFAKE, in both directions.
+  \item Towards UnivFD, the transfer is measured on the crops. The CNN and ResNet-18 take the $224\times224$ crop and resize it inside the model. So the attacked image is the same one that UnivFD receives. Only the fake images that UnivFD recognised before the attack count.
+\end{itemize}
+The results form a source $\rightarrow$ target table. The white-box attack is on the diagonal. A weak transfer is still a useful result, and we comment on it in Section~\ref{sec:discussion}.
+
+% ---------------------------------------------------------------------------
+\subsection{Robustness to JPEG}
+\label{sec:experiments-jpeg}
+
+This experiment answers the third question: does the attack survive JPEG compression? We compress the attacked images to JPEG, with quality 95, 75 and 50. Then we measure the ASR again.
+\begin{itemize}
+  \item We also compress the clean images. In this way we see how much JPEG alone changes the behaviour of the detector, without any attack.
+  \item On the crops we exclude the Firefly images: they were already JPEG-compressed, so ours would be a second compression. 8,000 fake crops and 999 real ones remain. Firefly stays in all the other experiments.
+  \item CIFAKE is already JPEG too. On CIFAKE, therefore, our compression is always the second one.
+\end{itemize}

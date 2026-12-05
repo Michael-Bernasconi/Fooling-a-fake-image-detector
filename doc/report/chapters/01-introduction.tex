@@ -1,0 +1,35 @@
+% !TEX root = ../Michael-Bernasconi-267681-Report.tex
+\section{Introduction}
+\label{sec:introduction}
+
+% ---------------------------------------------------------------------------
+\subsection{Context}
+
+Today, generative models create very realistic images. Often a person cannot tell them apart from a real photo. This is why fake-image detectors exist: neural networks that look at an image and say whether it is real or generated.
+
+A detector, however, is a neural network too. Neural networks have a well-known weak point: adversarial attacks~\cite{goodfellow}. An adversarial attack changes an image in an almost invisible way, but enough to make the network wrong. Carlini and Farid~\cite{carlini} showed that this also holds for fake-image detectors. A small change is enough, and a fake image is classified as real.
+
+% ---------------------------------------------------------------------------
+\subsection{Goal}
+
+The goal of the project is to check how easy it is to fool a fake-image detector. We answer three questions.
+\begin{enumerate}
+  \item How large must the change be to fool the detector?
+  \item Does an attack built on one detector also fool the others? This is the transfer problem.
+  \item Does the attack survive JPEG compression? Images shared online are often compressed.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\subsection{What we do}
+
+\begin{itemize}
+  \item We implement two attacks from scratch: FGSM~\cite{goodfellow} and PGD~\cite{madry}. FGSM changes the image in a single step. PGD changes it in many small steps, and it is stronger.
+  \item We attack three detectors. We train two of them on CIFAKE~\cite{cifake}: a small CNN and a ResNet-18. The third is UnivFD~\cite{ojha}, already trained by its authors.
+  \item We evaluate UnivFD on fake images from Synthbuster~\cite{synthbuster} and real photos from RAISE-1k~\cite{raise}.
+\end{itemize}
+\todo{Main results in one or two sentences, after the experiments.}
+
+% ---------------------------------------------------------------------------
+\subsection{Structure of the report}
+
+Section~\ref{sec:datasets} describes the datasets and how we prepared them. Section~\ref{sec:detectors} describes the three detectors. Section~\ref{sec:attacks} describes the FGSM and PGD attacks. Section~\ref{sec:metrics} defines the metrics. Section~\ref{sec:experiments} describes the experiments, and Section~\ref{sec:results} reports their results. Section~\ref{sec:discussion} discusses them. Section~\ref{sec:conclusions} concludes and lists the limitations of the work.

@@ -1,5 +1,8 @@
 \documentclass[conference,onecolumn]{IEEEtran}
 \IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
@@ -23,6 +26,9 @@
 \newcommand{\repolinkas}[2]{\href{\repourl/tree/main/#1}{\textcolor{blue}{#2}}}
 \newcommand{\repolink}[1]{\href{\repourl/tree/main/#1}{\textcolor{blue}{\nolinkurl{#1}}}}
 
+% Red note for parts still to write: remove all of them before submitting
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
 \begin{document}
 \pagestyle{plain} % page number centred at the bottom of every page
 
@@ -44,11 +50,19 @@
 
 % From here on every section starts on a new page
 \pretocmd{\section}{\clearpage}{}{}
+\setcounter{tocdepth}{2} % table of contents: sections and subsections only
 
-% Chapters (to be added in chapters/):
-% \input{chapters/00-front-matter}   % AI statement, abstract, index terms
-% \input{chapters/01-introduction}
-% ...
+% Chapters (in chapters/):
+\input{chapters/00-front-matter}   % AI statement, abstract, index terms, table of contents
+\input{chapters/01-introduction}
+\input{chapters/02-datasets}
+\input{chapters/03-detectors}
+\input{chapters/04-attacks}
+\input{chapters/05-metrics}
+\input{chapters/06-experiments}
+\input{chapters/07-results}
+\input{chapters/08-discussion}
+\input{chapters/09-conclusions}
 \input{chapters/references}
 
 \end{document}

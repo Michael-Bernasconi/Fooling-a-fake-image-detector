@@ -63,20 +63,103 @@ Always pass `clean_scores` to the ASR: only fake images correctly detected befor
 - [ ] Save a few example images: original / attacked / difference
 
 ## 5. Report (`doc/report/`)
-- [ ] Front matter: abstract, index terms, AI-use statement (`chapters/00-front-matter`)
-- [ ] Introduction and objective
-- [ ] Datasets (mention: RAISE converted to PNG from TIFF; 999 real images, `r0bf7f938t` corrupt on the server; Firefly excluded only from the JPEG test)
-- [ ] Detectors (resize + normalization inside the model, ResNet-18 fine-tuned from ImageNet)
-- [ ] Attacks: FGSM and PGD (ε-ball + [0, 1] checks, comparison with torchattacks)
-- [ ] Metrics: ASR (on correctly detected fakes only), AUC, PSNR
-- [ ] Results: plots and tables
-- [ ] Discussion: what works, what does not, and why (domain shift CIFAKE → Synthbuster, transfer strength)
-- [ ] Conclusions and limitations
-- [x] References
+In English, IEEE paper style: simple short sentences, no bold. One file per chapter in `doc/report/chapters/`.
+Parts still to write are red `\todo{...}` notes: remove all of them before submitting (search for `\todo`).
+
+### 0. Front matter (`00-front-matter.tex`)
+- [x] AI statement (re-read it and adapt it to how AI was really used)
+- [WIP] Abstract: goal, method, detectors, datasets, the 3 questions
+- [ ] Abstract: main results (`\todo`)
+- [WIP] Index terms
+- [x] Table of contents
+
+### I. Introduction (`01-introduction.tex`)
+- [WIP] A. Context
+- [WIP] B. Goal (the 3 questions)
+- [WIP] C. What we do
+- [ ] C. What we do: main results in one or two sentences (`\todo`)
+- [WIP] D. Structure of the report
+
+### II. Datasets (`02-datasets.tex`)
+- [x] A. What they are for (+ Table I: the three datasets)
+- [x] B. CIFAKE: 1) content, 2) preparation (`cifake.py`), 3) limitations
+- [x] C. Synthbuster and RAISE-1k: 1) Synthbuster, 2) RAISE-1k
+- [x] D. Preparation of Synthbuster and RAISE-1k (+ Table II: steps and Python files): 1) download RAISE, 2) convert RAISE to PNG, 3) cut the crops, 4) load the crops, 5) result (+ Table III), 6) limitations
+
+### III. Detectors (`03-detectors.tex`)
+- [ ] A. Common conventions: input in [0, 1], resize and normalization inside the model, one logit (> 0 = fake)
+- [ ] B. Small CNN: architecture, training on CIFAKE, internal resize 224 → 32
+- [ ] C. ResNet-18: ImageNet weights, 2-class last layer, fine-tuning on CIFAKE at ≥ 64×64, ImageNet normalization inside the model
+- [ ] D. UnivFD: frozen CLIP ViT-L/14 + linear layer, authors' weights, CLIP normalization inside the model
+- [ ] E. Performance on clean images (accuracy, AUC), also CNN / ResNet-18 on the crops (domain shift)
+- [ ] Python files used
+
+### IV. Attacks (`04-attacks.tex`)
+- [ ] A. Idea: targeted attack (fake → real), constraint ‖x_adv − x‖∞ ≤ ε, pixels in [0, 1]
+- [ ] B. FGSM: formula, one step
+- [ ] C. PGD: random start, steps and step size, projection, best iterate
+- [ ] D. Checks: ε-ball and [0, 1] after every step, comparison with torchattacks (table of `compare_torchattacks.py`)
+- [ ] Python files: `fgsm.py`, `pgd.py`, `compare_torchattacks.py`
+
+### V. Metrics (`05-metrics.tex`)
+- [ ] A. ASR (only on fakes detected before the attack)
+- [ ] B. AUC and ROC
+- [ ] C. PSNR (and WPSNR)
+- [ ] D. Post-attack transformations: JPEG, 8-bit quantization
+- [ ] Python files: `metrics.py`, `transforms.py`
+
+### VI. Experiments (`06-experiments.tex`)
+- [WIP] A. Which data for which detector (+ Table IV: experiment → detector → data)
+- [WIP] B. Common rules
+- [ ] B. Common rules: attack settings (PGD steps and step size, threshold, seed) (`\todo`)
+- [WIP] C. ε budget
+- [WIP] D. Transfer
+- [WIP] E. Robustness to JPEG
+
+### VII. Results (`07-results.tex`)
+- [ ] A. Performance on clean images
+- [ ] B. ε budget: plots of ASR, AUC, PSNR vs ε, FGSM and PGD
+- [ ] C. Transfer: source → target table
+- [ ] D. JPEG: ASR vs quality, compared with clean images
+- [ ] E. Example images: original / attacked / difference
+
+### VIII. Discussion (`08-discussion.tex`)
+- [ ] What works, what does not, and why
+- [ ] FGSM vs PGD
+- [ ] Transfer strength, domain shift CIFAKE → Synthbuster
+- [ ] Effect of JPEG on the perturbation
+
+### IX. Conclusions and limitations (`09-conclusions.tex`)
+- [ ] Short answer to the 3 questions
+- [ ] Limitations (datasets, detectors, attacks)
+- [ ] Future work
+
+### References (`references.tex`)
+- [x] The 4 papers given by the professor (FGSM, PGD, Carlini & Farid, UnivFD)
+- [x] The datasets: CIFAKE, CIFAR-10, Synthbuster, RAISE
+- [ ] Decide whether to keep CIFAR-10
+- [ ] Check the details of CIFAKE (IEEE Access, vol. 12, 2024) and Synthbuster (IEEE OJSP, 2023)
 
 ## 6. Presentation (`doc/presentation/`)
-- [ ] Prepare the slides: problem → method → results → conclusions
-- [ ] Add plots and example images
+Same order as the report: problem → method → results → conclusions. In English.
+- [x] Title slide (with the FAKE + δ = REAL figure, `make_title_figure.py`)
+- [ ] Outline
+- [ ] Problem: fake-image detectors and adversarial attacks
+- [ ] Goal: the 3 questions (ε budget, transfer, JPEG)
+- [ ] Datasets: what each one is for (CIFAKE / Synthbuster + RAISE)
+- [ ] Data preparation: TIFF → PNG, 224×224 center crops, no resize (one diagram of the 4 steps)
+- [ ] Detectors: small CNN, ResNet-18, UnivFD (resize and normalization inside the model)
+- [ ] Attacks: FGSM and PGD (formulas, ε-ball), checks and comparison with torchattacks
+- [ ] Metrics: ASR, AUC, PSNR
+- [ ] Experiments: which data for which detector (table)
+- [ ] Results: ε budget (plot)
+- [ ] Results: transfer (source → target table)
+- [ ] Results: JPEG (plot)
+- [ ] Example images: original / attacked / difference
+- [ ] Discussion
+- [ ] Conclusions and limitations
+- [x] References: the 4 papers given by the professor
+- [ ] References: add the datasets (CIFAKE, Synthbuster, RAISE), as in the report
 - [ ] Rehearse the talk and time it
 
 ## 7. Submission

@@ -1,0 +1,12 @@
+% !TEX root = ../Michael-Bernasconi-267681-Report.tex
+\section{Detectors}
+\label{sec:detectors}
+
+\todo{To be written after preparing the detectors. Planned content:}
+\begin{itemize}
+  \item \todo{common conventions: input in $[0,1]$, resizing and normalisation inside the model, output = one logit (positive = fake);}
+  \item \todo{small CNN: architecture, training on CIFAKE, internal resize from $224\times224$ to $32\times32$;}
+  \item \todo{ResNet-18: ImageNet weights, last layer with 2 classes, fine-tuning on CIFAKE with images of at least $64\times64$, ImageNet normalisation inside the model;}
+  \item \todo{UnivFD: frozen CLIP ViT-L/14 + linear layer, weights of the authors, CLIP normalisation inside the model;}
+  \item \todo{performance on clean images (accuracy, AUC) and Python files used.}
+\end{itemize}
