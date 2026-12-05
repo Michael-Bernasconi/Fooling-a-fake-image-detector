@@ -61,14 +61,16 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 ├── src/                        # Python code
 │   ├── attacks/                #   FGSM and PGD (from scratch)
 │   │   ├── fgsm.py
-│   │   └── pgd.py
+│   │   ├── pgd.py
+│   │   └── compare_torchattacks.py  # check: our FGSM/PGD vs torchattacks
 │   ├── common/                 #   shared code used by all the experiments
 │   │   ├── metrics.py          #     PSNR, WPSNR, ASR, AUC / ROC
 │   │   └── transforms.py       #     post-attack transformations: JPEG, blur, resize, noise
 │   ├── detectors/              #   small CNN, ResNet-18, UnivFD
 │   └── datasets_managed/       #   dataset download and preparation
 │       ├── cifake.py           #     CIFAKE loader: train / val / test
-│       └── download_raise.py   #     downloads the RAISE-1k TIFF images
+│       ├── download_raise.py   #     downloads the RAISE-1k TIFF images
+│       └── convert_raise.py    #     converts RAISE-1k TIFF -> PNG (lossless)
 ├── data/                       # NOT versioned: datasets, filled locally (see doc/markdown/setup.md)
 ├── doc/
 │   ├── markdown/               #   all the Markdown documentation
@@ -76,10 +78,12 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 │   │   ├── datasets.md         #     description of CIFAKE, Synthbuster, RAISE-1k
 │   │   ├── todo.md             #     task list
 │   │   ├── fgsm.md, pgd.md     #     one page per source file: attacks
+│   │   ├── compare_torchattacks.md  #  comparison with torchattacks
 │   │   ├── metrics.md          #     metrics
 │   │   ├── transforms.md       #     post-attack transformations
 │   │   ├── cifake.md           #     CIFAKE loader
-│   │   └── download_raise.md   #     RAISE-1k download
+│   │   ├── download_raise.md   #     RAISE-1k download
+│   │   └── convert_raise.md    #     RAISE-1k TIFF -> PNG
 │   ├── report/                 #   report (LaTeX + PDF)
 │   └── presentation/           #   slides (LaTeX + PDF)
 ├── requirements.txt            # Python dependencies
@@ -108,10 +112,12 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/).
 - **Code** (one page per source file)
   - [fgsm.md](doc/markdown/fgsm.md): FGSM
   - [pgd.md](doc/markdown/pgd.md): PGD
+  - [compare_torchattacks.md](doc/markdown/compare_torchattacks.md): comparison of our FGSM / PGD with torchattacks
   - [metrics.md](doc/markdown/metrics.md): PSNR, WPSNR, ASR, AUC / ROC
   - [transforms.md](doc/markdown/transforms.md): post-attack transformations (JPEG, blur, resize, noise)
   - [cifake.md](doc/markdown/cifake.md): CIFAKE loader (train / val / test)
   - [download_raise.md](doc/markdown/download_raise.md): RAISE-1k download
+  - [convert_raise.md](doc/markdown/convert_raise.md): RAISE-1k conversion from TIFF to PNG
 - **Project**
   - [todo.md](doc/markdown/todo.md): task list
 
