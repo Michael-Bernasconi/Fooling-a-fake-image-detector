@@ -13,11 +13,32 @@ Conventions (same as src/common/metrics.py):
 - the model takes images in [0, 1] (any normalisation is done inside the model)
   and returns one logit per image, shape (N,) or (N, 1): logit > 0 means FAKE;
 - labels: REAL = 0, FAKE = 1.
+
+Every attack checks its own output with check_constraints(): after every step the
+image must stay inside the eps-ball around x and inside [0, 1]. A violation raises
+an error instead of silently producing a wrong result.
 """
 import torch
 import torch.nn.functional as F
 
 REAL, FAKE = 0, 1
+
+
+def check_constraints(x_adv, x, eps, tol=1e-6):
+    """Raise ValueError unless |x_adv - x|_inf <= eps and x_adv is in [0, 1].
+
+    tol absorbs float32 rounding (e.g. (x - eps) - x can be eps + 1e-8).
+    Explicit raise instead of `assert`, so the check is not removed by `python -O`.
+    Returns the largest perturbation found (a float), for logging.
+    """
+    x_adv, x = x_adv.detach(), x.detach()
+    linf = (x_adv - x).abs().max().item() if x_adv.numel() else 0.0
+    lo, hi = x_adv.min().item(), x_adv.max().item()
+    if linf > eps + tol:
+        raise ValueError(f"eps-ball violated: |x_adv - x|_inf = {linf:.8f} > eps = {eps:.8f}")
+    if lo < -tol or hi > 1 + tol:
+        raise ValueError(f"[0, 1] violated: x_adv in [{lo:.8f}, {hi:.8f}]")
+    return linf
 
 
 def target_loss(model, x, target):
@@ -35,7 +56,7 @@ def input_gradient(model, x, target):
     return grad
 
 
-def fgsm(model, x, eps, target=REAL):
+def fgsm(model, x, eps, target=REAL, check=True):
     """FGSM attack.
 
     Args:
@@ -43,6 +64,7 @@ def fgsm(model, x, eps, target=REAL):
         x: images to attack, (N, 3, H, W) in [0, 1].
         eps: L-infinity budget in [0, 1] units (e.g. 4/255): no pixel changes by more than eps.
         target: label the attacker wants the detector to output (default REAL).
+        check: verify the eps-ball and [0, 1] constraints after the step (check_constraints).
     Returns:
         attacked images, same shape as x, in [0, 1], with |x_adv - x| <= eps.
     """
@@ -51,5 +73,7 @@ def fgsm(model, x, eps, target=REAL):
     grad = input_gradient(model, x, target)
     # step AGAINST the gradient: the loss towards the target label decreases
     x_adv = (x.detach() - eps * grad.sign()).clamp(0, 1)
+    if check:
+        check_constraints(x_adv, x, eps)
     model.train(was_training)
     return x_adv.detach()

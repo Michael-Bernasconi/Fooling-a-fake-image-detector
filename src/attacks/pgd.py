@@ -10,10 +10,12 @@ inside the eps-ball. After every step the image is PROJECTED back:
     x_{t+1} = Proj( x_t - alpha * sign( grad_x L(f(x_t), y_target) ) )
 
 Same conventions as fgsm.py (images in [0, 1], one logit per image, REAL = 0, FAKE = 1).
+After the random start and after every step, check_constraints() verifies that the
+iterate is inside the eps-ball and inside [0, 1].
 """
 import torch
 
-from .fgsm import REAL, input_gradient, target_loss
+from .fgsm import REAL, check_constraints, input_gradient, target_loss
 
 
 def project(x_adv, x, eps):
@@ -22,7 +24,8 @@ def project(x_adv, x, eps):
     return x_adv.clamp(0, 1)                                # valid pixel values
 
 
-def pgd(model, x, eps, steps=10, alpha=None, target=REAL, random_start=True, seed=None):
+def pgd(model, x, eps, steps=10, alpha=None, target=REAL, random_start=True, seed=None,
+        keep_best=True, check=True):
     """PGD attack (L-infinity, targeted).
 
     Args:
@@ -35,10 +38,13 @@ def pgd(model, x, eps, steps=10, alpha=None, target=REAL, random_start=True, see
         target: label the attacker wants the detector to output (default REAL).
         random_start: start from a random point of the ball (as in Madry et al.).
         seed: seed of the random start, for reproducible results.
+        keep_best: if True, return for every image the iterate with the LOWEST loss
+            towards the target (not necessarily the last one); if False, return the
+            last iterate, as torchattacks does (used to compare the two implementations).
+        check: verify the eps-ball and [0, 1] constraints after the random start and
+            after every step (check_constraints).
     Returns:
         attacked images, same shape as x, in [0, 1], with |x_adv - x| <= eps.
-        For every image the iterate with the LOWEST loss towards the target is returned
-        (not necessarily the last one).
     """
     if alpha is None:
         alpha = 2.5 * eps / steps
@@ -54,15 +60,22 @@ def pgd(model, x, eps, steps=10, alpha=None, target=REAL, random_start=True, see
         x_adv = project(x + noise, x, eps)
     else:
         x_adv = x.clone()
+    if check:
+        check_constraints(x_adv, x, eps)
 
     # keep, for every image, the best iterate seen so far
-    with torch.no_grad():
-        best_loss = target_loss(model, x_adv, target)
-    best_adv = x_adv.clone()
+    if keep_best:
+        with torch.no_grad():
+            best_loss = target_loss(model, x_adv, target)
+        best_adv = x_adv.clone()
 
     for _ in range(steps):
         grad = input_gradient(model, x_adv, target)
         x_adv = project(x_adv - alpha * grad.sign(), x, eps)
+        if check:
+            check_constraints(x_adv, x, eps)
+        if not keep_best:
+            continue
         with torch.no_grad():
             loss = target_loss(model, x_adv, target)
             improved = loss < best_loss
@@ -70,4 +83,4 @@ def pgd(model, x, eps, steps=10, alpha=None, target=REAL, random_start=True, see
             best_adv[improved] = x_adv[improved]
 
     model.train(was_training)
-    return best_adv.detach()
+    return (best_adv if keep_best else x_adv).detach()

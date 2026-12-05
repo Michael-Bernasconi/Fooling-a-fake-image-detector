@@ -38,11 +38,12 @@ Shared by the whole project:
 | Name | Signature | What it does |
 |---|---|---|
 | `REAL`, `FAKE` | constants `0`, `1` | class labels |
+| `check_constraints` | `check_constraints(x_adv, x, eps, tol=1e-6) -> float` | raises `ValueError` if $\|x_{adv} - x\|_\infty > \varepsilon$ or a pixel is outside [0, 1]; returns the largest perturbation found. Also used by PGD. |
 | `target_loss` | `target_loss(model, x, target) -> (N,)` | BCE between `model(x)` and the target label, one value per image (`reduction="none"`) |
 | `input_gradient` | `input_gradient(model, x, target) -> (N, 3, H, W)` | gradient of the target loss with respect to the **input** (not the weights). The losses are summed, so every image gets the gradient of its own loss. |
-| `fgsm` | `fgsm(model, x, eps, target=REAL) -> (N, 3, H, W)` | the attack: one signed-gradient step against the gradient, then `clamp(0, 1)` |
+| `fgsm` | `fgsm(model, x, eps, target=REAL, check=True) -> (N, 3, H, W)` | the attack: one signed-gradient step against the gradient, then `clamp(0, 1)`, then `check_constraints` |
 
-### `fgsm(model, x, eps, target=REAL)`
+### `fgsm(model, x, eps, target=REAL, check=True)`
 
 | Argument | Meaning |
 |---|---|
@@ -50,8 +51,18 @@ Shared by the whole project:
 | `x` | images to attack, `(N, 3, H, W)` in [0, 1] |
 | `eps` | L∞ budget in [0, 1] units, e.g. `4/255` |
 | `target` | label the attacker wants, default `REAL` |
+| `check` | default `True`: after the step, verify the constraints with `check_constraints` |
 
 **Returns** the attacked images, detached, in [0, 1], with $|x_{adv} - x| \le \varepsilon$ for every pixel.
+
+## Constraint check
+
+As the professor advised, the attack verifies its own output after the step:
+
+- $\|x_{adv} - x\|_\infty \le \varepsilon$: no pixel moved by more than ε;
+- $x_{adv} \in [0, 1]$: every pixel is a valid value.
+
+If one of the two is violated, `check_constraints` raises a `ValueError` with the value found, so a wrong attack stops immediately instead of producing wrong results. The tolerance `tol = 1e-6` absorbs float32 rounding: $(x - \varepsilon) - x$ can give $\varepsilon + 10^{-8}$. The check uses an explicit `raise`, not `assert`, so `python -O` cannot disable it.
 
 ## Example
 
@@ -67,3 +78,5 @@ The attack was checked on a throwaway CNN trained for 3 epochs on 10,000 CIFAKE 
 
 - the maximum perturbation is exactly ε and every pixel stays in [0, 1];
 - the ASR increases with ε: 0.09, 0.19, 0.40 and 0.66 for ε = 1, 2, 4 and 8 /255.
+
+The comparison with the `torchattacks` library is done by [compare_torchattacks.py](compare_torchattacks.md).

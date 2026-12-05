@@ -33,7 +33,7 @@ The conventions (images in [0, 1], one logit per image, REAL = 0, FAKE = 1) are 
 | Name | Signature | What it does |
 |---|---|---|
 | `project` | `project(x_adv, x, eps) -> tensor` | projection onto $\{z : \|z - x\|_\infty \le \varepsilon\} \cap [0,1]^n$: first `min/max` with `x ± eps`, then `clamp(0, 1)` |
-| `pgd` | `pgd(model, x, eps, steps=10, alpha=None, target=REAL, random_start=True, seed=None)` | the attack |
+| `pgd` | `pgd(model, x, eps, steps=10, alpha=None, target=REAL, random_start=True, seed=None, keep_best=True, check=True)` | the attack |
 
 ### `pgd(...)`
 
@@ -47,8 +47,19 @@ The conventions (images in [0, 1], one logit per image, REAL = 0, FAKE = 1) are 
 | `target` | `REAL` | label the attacker wants |
 | `random_start` | `True` | start from a uniform random point of the ball, as in Madry et al. |
 | `seed` | `None` | seed of the random start, for reproducible results |
+| `keep_best` | `True` | return, for every image, the iterate with the lowest loss. `False` returns the last iterate, as `torchattacks` does: it is used only to compare the two implementations. |
+| `check` | `True` | after the random start and after **every** step, verify the constraints with `check_constraints` (see [fgsm.md](fgsm.md#constraint-check)) |
 
-**Returns**, for every image, the iterate with the **lowest loss towards the target** seen during the attack (not necessarily the last one). The images are detached, in [0, 1], with $|x_{adv} - x| \le \varepsilon$.
+**Returns**, for every image, the iterate with the **lowest loss towards the target** seen during the attack (not necessarily the last one), or the last iterate if `keep_best=False`. The images are detached, in [0, 1], with $|x_{adv} - x| \le \varepsilon$.
+
+## Constraint check
+
+As the professor advised, the constraints are verified **after every step**, not only at the end:
+
+- after the random start;
+- after every one of the `steps` iterations, right after the projection.
+
+At each of these points `check_constraints` (from [fgsm.py](fgsm.md#constraint-check)) checks that $\|x_t - x\|_\infty \le \varepsilon$ and $x_t \in [0, 1]$, and raises a `ValueError` if one is violated. So a bug in the projection is caught at the step where it happens.
 
 ## Example
 
@@ -72,3 +83,5 @@ The attack was checked on the same throwaway CNN as FGSM (500 fake CIFAKE test i
 - The constraint always holds: the maximum perturbation is exactly ε and every pixel stays in [0, 1].
 - PGD is at least as strong as FGSM, and clearly stronger at large ε.
 - With 50 and 100 steps the ASR at 8/255 stays at 0.78–0.80, so 10 steps are already enough on this model.
+
+The comparison with the `torchattacks` library is done by [compare_torchattacks.py](compare_torchattacks.md).
