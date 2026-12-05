@@ -2,7 +2,7 @@
 
 Converts the **1,000 RAISE-1k TIFF images to PNG**, losslessly and at full resolution.
 
-Source: [src/datasets_managed/convert_raise.py](../../src/datasets_managed/convert_raise.py) · download step: [download_raise.md](download_raise.md) · dataset description: [datasets.md](datasets.md#3-raise-1k-real-images-for-synthbuster)
+Source: [src/datasets_managed/convert_raise.py](../../../src/datasets_managed/convert_raise.py) · download step: [download_raise.md](download_raise.md) · dataset description: [datasets.md](datasets.md#3-raise-1k-real-images-for-synthbuster)
 
 ## Goal
 

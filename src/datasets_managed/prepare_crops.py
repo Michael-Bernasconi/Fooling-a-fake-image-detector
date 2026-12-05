@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the common evaluation set: one 224x224 center crop of every RAISE and Synthbuster image.
 
-Why (agreed with the professor, see doc/markdown/question.md):
+Why (agreed with the professor, see doc/markdown/project/question.md):
 - all three detectors are attacked and evaluated on the SAME images, at ONE input resolution;
 - the images are CROPPED, never resized: resizing removes the high-frequency traces
   (camera noise, generator artifacts). The small CNN and ResNet-18 resize the crop

@@ -2,7 +2,7 @@
 
 Compares our **FGSM and PGD**, written from scratch, with the same attacks of the **`torchattacks`** library.
 
-Source: [src/attacks/compare_torchattacks.py](../../src/attacks/compare_torchattacks.py) · attacks: [fgsm.md](fgsm.md), [pgd.md](pgd.md) · ASR: [metrics.md](metrics.md)
+Source: [src/attacks/compare_torchattacks.py](../../../src/attacks/compare_torchattacks.py) · attacks: [fgsm.md](fgsm.md), [pgd.md](pgd.md) · ASR: [metrics.md](../evaluation/metrics.md)
 
 ## Goal
 

@@ -71,21 +71,16 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 │       ├── cifake.py           #     CIFAKE loader: train / val / test
 │       ├── download_raise.py   #     downloads the RAISE-1k TIFF images
 │       ├── convert_raise.py    #     converts RAISE-1k TIFF -> PNG (lossless)
-│       └── prepare_crops.py    #     224x224 center crops of RAISE + Synthbuster, with index.csv
-├── data/                       # NOT versioned: datasets, filled locally (see doc/markdown/setup.md)
+│       ├── prepare_crops.py    #     224x224 center crops of RAISE + Synthbuster, with index.csv
+│       └── crops.py            #     loader of the crops, with filters (generator, label, JPEG source)
+├── data/                       # NOT versioned: datasets, filled locally (see doc/markdown/project/setup.md)
 ├── doc/
-│   ├── markdown/               #   all the Markdown documentation
-│   │   ├── setup.md            #     Python environment + dataset download
-│   │   ├── datasets.md         #     description of CIFAKE, Synthbuster, RAISE-1k
-│   │   ├── todo.md             #     task list
-│   │   ├── fgsm.md, pgd.md     #     one page per source file: attacks
-│   │   ├── compare_torchattacks.md  #  comparison with torchattacks
-│   │   ├── metrics.md          #     metrics
-│   │   ├── transforms.md       #     post-attack transformations
-│   │   ├── cifake.md           #     CIFAKE loader
-│   │   ├── download_raise.md   #     RAISE-1k download
-│   │   ├── convert_raise.md    #     RAISE-1k TIFF -> PNG
-│   │   └── prepare_crops.md    #     224x224 crops of RAISE + Synthbuster
+│   ├── markdown/               #   all the Markdown documentation, one page per source file
+│   │   ├── project/            #     setup.md (environment + downloads), todo.md (task list)
+│   │   ├── data/               #     datasets.md, download_raise.md, convert_raise.md,
+│   │   │                       #     prepare_crops.md, cifake.md, crops.md
+│   │   ├── attacks/            #     fgsm.md, pgd.md, compare_torchattacks.md
+│   │   └── evaluation/         #     metrics.md, transforms.md
 │   ├── report/                 #   report (LaTeX + PDF)
 │   └── presentation/           #   slides (LaTeX + PDF)
 ├── requirements.txt            # Python dependencies
@@ -100,29 +95,30 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 | [Synthbuster](https://zenodo.org/records/10066460) | 9,000 fake, 9 generators | 256×256 to 2688×1536 | ~13 GB | UnivFD (fake) |
 | [RAISE-1k](http://loki.disi.unitn.it/RAISE/download.html) | 1,000 real camera photos | up to 4928×3264 | ~22 GB | UnivFD (real) |
 
-- **How to download:** [doc/markdown/setup.md](doc/markdown/setup.md#3-datasets)
-- **Details and notes:** [doc/markdown/datasets.md](doc/markdown/datasets.md)
+- **How to download:** [doc/markdown/project/setup.md](doc/markdown/project/setup.md#3-datasets)
+- **Details and notes:** [doc/markdown/data/datasets.md](doc/markdown/data/datasets.md)
 
 ## Documentation
 
-All the Markdown documentation is in [`doc/markdown/`](doc/markdown/).
+All the Markdown documentation is in [`doc/markdown/`](doc/markdown/), split into the same groups as the code.
 
-- **How to run**
-  - [setup.md](doc/markdown/setup.md): Python environment (venv) and dataset download
-- **Data**
-  - [datasets.md](doc/markdown/datasets.md): how the datasets were built, content, notes for the experiments
-- **Code** (one page per source file)
-  - [fgsm.md](doc/markdown/fgsm.md): FGSM
-  - [pgd.md](doc/markdown/pgd.md): PGD
-  - [compare_torchattacks.md](doc/markdown/compare_torchattacks.md): comparison of our FGSM / PGD with torchattacks
-  - [metrics.md](doc/markdown/metrics.md): PSNR, WPSNR, ASR, AUC / ROC
-  - [transforms.md](doc/markdown/transforms.md): post-attack transformations (JPEG, blur, resize, noise)
-  - [cifake.md](doc/markdown/cifake.md): CIFAKE loader (train / val / test)
-  - [download_raise.md](doc/markdown/download_raise.md): RAISE-1k download
-  - [convert_raise.md](doc/markdown/convert_raise.md): RAISE-1k conversion from TIFF to PNG
-  - [prepare_crops.md](doc/markdown/prepare_crops.md): 224×224 center crops of RAISE + Synthbuster (common evaluation set)
-- **Project**
-  - [todo.md](doc/markdown/todo.md): task list
+- **Project** ([`project/`](doc/markdown/project/))
+  - [setup.md](doc/markdown/project/setup.md): Python environment (venv) and dataset download
+  - [todo.md](doc/markdown/project/todo.md): task list
+- **Data** ([`data/`](doc/markdown/data/))
+  - [datasets.md](doc/markdown/data/datasets.md): how the datasets were built, content, notes for the experiments
+  - [download_raise.md](doc/markdown/data/download_raise.md): RAISE-1k download
+  - [convert_raise.md](doc/markdown/data/convert_raise.md): RAISE-1k conversion from TIFF to PNG
+  - [prepare_crops.md](doc/markdown/data/prepare_crops.md): 224×224 center crops of RAISE + Synthbuster (common evaluation set)
+  - [cifake.md](doc/markdown/data/cifake.md): CIFAKE loader (train / val / test)
+  - [crops.md](doc/markdown/data/crops.md): loader of the crops, with filters by generator, label and JPEG source
+- **Attacks** ([`attacks/`](doc/markdown/attacks/))
+  - [fgsm.md](doc/markdown/attacks/fgsm.md): FGSM
+  - [pgd.md](doc/markdown/attacks/pgd.md): PGD
+  - [compare_torchattacks.md](doc/markdown/attacks/compare_torchattacks.md): comparison of our FGSM / PGD with torchattacks
+- **Evaluation** ([`evaluation/`](doc/markdown/evaluation/))
+  - [metrics.md](doc/markdown/evaluation/metrics.md): PSNR, WPSNR, ASR, AUC / ROC
+  - [transforms.md](doc/markdown/evaluation/transforms.md): post-attack transformations (JPEG, blur, resize, noise)
 
 ## References
 

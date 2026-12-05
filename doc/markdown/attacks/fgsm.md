@@ -3,7 +3,7 @@
 **FGSM** (Fast Gradient Sign Method), implemented from scratch.
 Reference: Goodfellow, Shlens, Szegedy, *Explaining and Harnessing Adversarial Examples*, ICLR 2015 ([arXiv:1412.6572](https://arxiv.org/abs/1412.6572)).
 
-Source: [src/attacks/fgsm.py](../../src/attacks/fgsm.py) · used by [pgd.py](pgd.md)
+Source: [src/attacks/fgsm.py](../../../src/attacks/fgsm.py) · used by [pgd.py](pgd.md)
 
 ## Goal
 

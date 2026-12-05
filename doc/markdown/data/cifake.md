@@ -2,7 +2,7 @@
 
 Loader of **CIFAKE**: train / validation / test splits as PyTorch datasets and data loaders.
 
-Source: [src/datasets_managed/cifake.py](../../src/datasets_managed/cifake.py) · dataset description: [datasets.md](datasets.md#1-cifake-real-and-ai-generated-synthetic-images) · download: [setup.md](setup.md#31-cifake-470-mb)
+Source: [src/datasets_managed/cifake.py](../../../src/datasets_managed/cifake.py) · dataset description: [datasets.md](datasets.md#1-cifake-real-and-ai-generated-synthetic-images) · download: [setup.md](../project/setup.md#31-cifake-470-mb)
 
 ## Goal
 

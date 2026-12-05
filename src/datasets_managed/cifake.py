@@ -1,6 +1,6 @@
 """CIFAKE loader: train / validation / test splits as PyTorch datasets and data loaders.
 
-Layout on disk (see doc/markdown/setup.md):
+Layout on disk (see doc/markdown/project/setup.md):
     data/archive/{train,test}/{REAL,FAKE}/*.jpg     32x32 RGB JPEG
 
 Conventions (same as src/common/metrics.py):
@@ -54,7 +54,7 @@ def load_split(split, root=DEFAULT_ROOT, cache_dir=DEFAULT_CACHE, workers=8):
         files += [os.path.join(split, cls, n) for n in names]
         labels += [label] * len(names)
     if not files:
-        raise FileNotFoundError(f"no images in {os.path.join(root, split)}: see doc/markdown/setup.md")
+        raise FileNotFoundError(f"no images in {os.path.join(root, split)}: see doc/markdown/project/setup.md")
 
     with ThreadPoolExecutor(workers) as ex:
         arrays = list(ex.map(_read_rgb, (os.path.join(root, f) for f in files), chunksize=256))

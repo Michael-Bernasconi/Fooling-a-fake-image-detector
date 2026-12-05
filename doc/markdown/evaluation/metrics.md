@@ -2,7 +2,7 @@
 
 Evaluation metrics: **PSNR**, **WPSNR**, **attack success rate (ASR)**, **AUC / ROC**.
 
-Source: [src/common/metrics.py](../../src/common/metrics.py)
+Source: [src/common/metrics.py](../../../src/common/metrics.py)
 
 ## Goal
 

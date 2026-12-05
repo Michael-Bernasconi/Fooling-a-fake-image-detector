@@ -2,7 +2,7 @@
 
 This project uses two datasets, both listed in the course project sheet. Synthbuster contains only fake images, so its real counterpart, **RAISE-1k**, is used as a third source (section 3).
 
-How to download them: [setup.md](setup.md#3-datasets).
+How to download them: [setup.md](../project/setup.md#3-datasets).
 
 | | CIFAKE | Synthbuster (fake) | RAISE-1k (real, for Synthbuster) |
 |---|---|---|---|
@@ -118,7 +118,7 @@ Synthbuster contains **only fake images**. The authors recommend comparing them 
 - **DALL·E 3 is RGBA.** Convert to RGB (`img.convert("RGB")`) before giving it to a detector.
 - **Resolution is a shortcut:** each generator has its own fixed set of sizes, for example GLIDE always 256×256 and SD 1.x always 512×512. A detector could learn image size instead of generation artifacts. Resize or crop all images, real and fake, the same way before feeding them to a detector.
 - **Extra files in `dalle2/`:** `generate.py`, `files.txt` and `prompts.txt` are the author's generation script and its inputs. They are not images: load only `*.png`. Do not run the script. It contains a hard-coded API key belonging to the author, so never commit it (`data/` is already in `.gitignore`).
-- **Transfer between detectors** (decided with the professor, see [question.md](question.md)): all three detectors take the same 224×224 crops of Synthbuster and RAISE. The images are **not** resized before the attack: the small CNN and ResNet-18 resize them **inside** the model, so the perturbation is always computed on the same image.
+- **Transfer between detectors** (decided with the professor, see [question.md](../project/question.md)): all three detectors take the same 224×224 crops of Synthbuster and RAISE. The images are **not** resized before the attack: the small CNN and ResNet-18 resize them **inside** the model, so the perturbation is always computed on the same image.
 - **Class imbalance:** there are 9,000 fake images and 999 usable real ones (see section 3). Evaluate one generator at a time (999 real vs 1,000 fake), or report metrics that do not depend on class balance (AUC).
 
 ---
@@ -139,7 +139,7 @@ The download page does not provide the images directly. It provides **`RAISE_1k.
 - `Keywords`: the scene category.
 
 ### Download
-The TIFFs are downloaded with [`src/datasets_managed/download_raise.py`](../../src/datasets_managed/download_raise.py) (~22 GB). The command is in [setup.md](setup.md#33-raise-1k-22-gb-real-images-for-synthbuster).
+The TIFFs are downloaded with [`src/datasets_managed/download_raise.py`](../../../src/datasets_managed/download_raise.py) (~22 GB). The command is in [setup.md](../project/setup.md#33-raise-1k-22-gb-real-images-for-synthbuster).
 
 - The script can be interrupted and run again: complete files are skipped, and unfinished downloads are kept as `*.part` until they finish.
 - The server allows only ~0.4 MB/s per connection, so the script downloads several files in parallel.

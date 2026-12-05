@@ -3,7 +3,7 @@
 **PGD** (Projected Gradient Descent, L∞), implemented from scratch.
 Reference: Madry et al., *Towards Deep Learning Models Resistant to Adversarial Attacks*, ICLR 2018 ([arXiv:1706.06083](https://arxiv.org/abs/1706.06083)).
 
-Source: [src/attacks/pgd.py](../../src/attacks/pgd.py) · uses `target_loss` and `input_gradient` from [fgsm.py](fgsm.md)
+Source: [src/attacks/pgd.py](../../../src/attacks/pgd.py) · uses `target_loss` and `input_gradient` from [fgsm.py](fgsm.md)
 
 ## Goal
 

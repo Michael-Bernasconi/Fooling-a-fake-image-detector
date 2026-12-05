@@ -2,7 +2,7 @@
 
 Builds the **common evaluation set**: one **224×224 center crop** of every RAISE and Synthbuster image, saved as PNG and organised in folders, with an index CSV.
 
-Source: [src/datasets_managed/prepare_crops.py](../../src/datasets_managed/prepare_crops.py) · previous step: [convert_raise.md](convert_raise.md) · datasets: [datasets.md](datasets.md) · professor's answers: [question.md](question.md)
+Source: [src/datasets_managed/prepare_crops.py](../../../src/datasets_managed/prepare_crops.py) · previous step: [convert_raise.md](convert_raise.md) · datasets: [datasets.md](datasets.md) · professor's answers: [question.md](../project/question.md)
 
 ## Goal
 
