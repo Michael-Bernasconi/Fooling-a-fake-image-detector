@@ -27,7 +27,7 @@ All models take images in **[0, 1]** as input: resizing and normalization live *
 - [ ] Measure how CNN and ResNet-18 do on Synthbuster + RAISE (they will probably be poor: domain shift — comment it in the report)
 - [ ] Save the trained models
 - [x] Add `torchattacks` to `requirements.txt`
-- [ ] Add CLIP (for UnivFD) to `requirements.txt`
+- [x] Add CLIP (for UnivFD) to `requirements.txt`
 - [ ] Document the detector files (new folder `doc/markdown/detectors/`)
 
 ## 3. Attacks (from scratch) and evaluation tools
