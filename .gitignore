@@ -22,3 +22,4 @@ __pycache__/
 /doc/**/*.snm
 /doc/**/*.xdv
 /doc/**/*.synctex.gz
+/doc/markdown/question.md
