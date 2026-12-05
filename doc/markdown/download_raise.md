@@ -49,3 +49,5 @@ python src/datasets_managed/download_raise.py --csv data/RAISE_1k.csv --out data
 ## Check
 
 On 2026-12-03 all 1,000 images were downloaded (22 GB), with no failures, no leftover `.part` files and no missing IDs compared with the CSV.
+
+On 2026-12-05 the PNG conversion found that **`r0bf7f938t.TIF` is truncated on the RAISE server**: its size matches the server's `Content-Length`, but the image data ends early. The size check of this script cannot detect it. See [convert_raise.md](convert_raise.md#check).

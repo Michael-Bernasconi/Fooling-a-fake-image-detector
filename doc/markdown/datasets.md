@@ -118,8 +118,8 @@ Synthbuster contains **only fake images**. The authors recommend comparing them 
 - **DALL·E 3 is RGBA.** Convert to RGB (`img.convert("RGB")`) before giving it to a detector.
 - **Resolution is a shortcut:** each generator has its own fixed set of sizes, for example GLIDE always 256×256 and SD 1.x always 512×512. A detector could learn image size instead of generation artifacts. Resize or crop all images, real and fake, the same way before feeding them to a detector.
 - **Extra files in `dalle2/`:** `generate.py`, `files.txt` and `prompts.txt` are the author's generation script and its inputs. They are not images: load only `*.png`. Do not run the script. It contains a hard-coded API key belonging to the author, so never commit it (`data/` is already in `.gitignore`).
-- **Transfer between detectors:** to compare all three detectors on the same images, Synthbuster and RAISE images can be resized to 32×32 for the small CNN and ResNet-18, or CIFAKE can be upsampled to 224×224 for UnivFD. The report must state which option is used.
-- **Class imbalance:** there are 9,000 fake images and 1,000 real ones. Either sample the fake images per generator to balance the classes, or report metrics that do not depend on class balance (AUC).
+- **Transfer between detectors** (decided with the professor, see [question.md](question.md)): all three detectors take the same 224×224 crops of Synthbuster and RAISE. The images are **not** resized before the attack: the small CNN and ResNet-18 resize them **inside** the model, so the perturbation is always computed on the same image.
+- **Class imbalance:** there are 9,000 fake images and 999 usable real ones (see section 3). Evaluate one generator at a time (999 real vs 1,000 fake), or report metrics that do not depend on class balance (AUC).
 
 ---
 
@@ -149,7 +149,8 @@ The TIFFs are downloaded with [`src/datasets_managed/download_raise.py`](../../s
 ```
 data/
 ├── RAISE_1k.csv
-└── raise/<ID>.TIF      # 1,000 files, ~20 GB
+├── raise/<ID>.TIF      # 1,000 files, ~20 GB (one is corrupt, see below)
+└── raise_png/<ID>.png  # 999 files, lossless PNG copies (src/datasets_managed/convert_raise.py)
 ```
 
 | Camera | Images | Resolution (W×H) | RAW format |
@@ -176,6 +177,8 @@ data/
 
 ### Notes for this project
 - **Much larger than the fake images.** RAISE photos are about 16 megapixels, while the fake images are mostly 0.25–4 megapixels. A detector can tell them apart by resolution or by scale-dependent statistics, such as noise level and sharpness. Before training or evaluating, bring real and fake images to the same size in the same way. Taking **center or random crops** (for example 224×224 for UnivFD) avoids resampling and keeps camera noise intact. Resizing both classes is the alternative, but resizing removes high-frequency traces. State in the report which option is used.
+- **One corrupt file: `r0bf7f938t`.** Its TIFF is truncated on the RAISE server itself (the image data ends early), so it cannot be decoded and downloading it again does not help. It is left out: the real class has **999 images**. Details in [convert_raise.md](convert_raise.md#check).
+- **Same format as the fake images:** the TIFFs are converted to lossless PNG in `data/raise_png/`, as the professor advised, so a detector cannot tell the classes apart by file format. All the experiments read the PNG copies.
 - **Lossless input:** RAISE TIFFs and 8 of the 9 Synthbuster generators are lossless, so the JPEG robustness experiment can apply exactly one compression at a known quality to both classes. The exception is Firefly, see section 2.
-- **Class imbalance:** there are 1,000 real images and 9,000 fake ones. Use one generator at a time (1,000 vs 1,000), sample the fake images to balance the classes, or report metrics that do not depend on balance (AUC).
+- **Class imbalance:** there are 999 usable real images and 9,000 fake ones. Use one generator at a time (999 vs 1,000), sample the fake images to balance the classes, or report metrics that do not depend on balance (AUC).
 - **Train/test split:** split by **image ID**, so a real photo and the fake images derived from it are always in the same split. Otherwise the test set contains images whose content the detector has already seen during training.
