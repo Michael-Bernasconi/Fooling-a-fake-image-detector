@@ -70,7 +70,7 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 │   └── datasets_managed/       #   dataset download and preparation
 │       ├── cifake.py           #     CIFAKE loader: train / val / test
 │       ├── download_raise.py   #     downloads the RAISE-1k TIFF images
-│       ├── convert_raise.py    #     converts RAISE-1k TIFF -> PNG (lossless)
+│       ├── convert_raise.py    #     converts RAISE-1k TIFF -> sRGB PNG
 │       ├── prepare_crops.py    #     224x224 center crops of RAISE + Synthbuster, with index.csv
 │       └── crops.py            #     loader of the crops, with filters (generator, label, JPEG source)
 ├── data/                       # NOT versioned: datasets, filled locally (see doc/markdown/project/setup.md)
@@ -108,7 +108,7 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/), split int
 - **Data** ([`data/`](doc/markdown/data/))
   - [datasets.md](doc/markdown/data/datasets.md): how the datasets were built, content, notes for the experiments
   - [download_raise.md](doc/markdown/data/download_raise.md): RAISE-1k download
-  - [convert_raise.md](doc/markdown/data/convert_raise.md): RAISE-1k conversion from TIFF to PNG
+  - [convert_raise.md](doc/markdown/data/convert_raise.md): RAISE-1k conversion from TIFF to sRGB PNG
   - [prepare_crops.md](doc/markdown/data/prepare_crops.md): 224×224 center crops of RAISE + Synthbuster (common evaluation set)
   - [cifake.md](doc/markdown/data/cifake.md): CIFAKE loader (train / val / test)
   - [crops.md](doc/markdown/data/crops.md): loader of the crops, with filters by generator, label and JPEG source

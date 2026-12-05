@@ -92,7 +92,7 @@ For the JPEG test this gives 8,000 fakes and 999 reals.
 
 ## Check
 
-On 2026-12-05 `python -m src.datasets_managed.crops` built the cache: 9,999 crops decoded in about 3 s and loaded in 5.1 s, 1.51 GB as uint8.
+On 2026-12-05 `python -m src.datasets_managed.crops` built the cache: 9,999 crops decoded in about 3 s and loaded in about 5 s, 1.51 GB as uint8. It was run again after the crops were rebuilt with the sRGB conversion, with the same counts.
 
 - Every count matches the expected table above: 999 real crops and 1,000 per generator. The JPEG filter removes only Firefly, and `paired_only` removes only one fake per generator.
 - JPEG test: 8,000 fakes and 999 reals.

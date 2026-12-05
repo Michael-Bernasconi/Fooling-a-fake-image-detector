@@ -101,7 +101,7 @@ Typical uses: `source` selects one generator at a time (999 real vs 1,000 fake),
 
 ## Check
 
-On 2026-12-05 the script ran with `--workers 4 --verify` in about 3 minutes: **9,999 crops, no failures**, every saved PNG checked against its crop.
+On 2026-12-05 the script ran with `--workers 4 --verify` in about 3 minutes: **9,999 crops, no failures**, every saved PNG checked against its crop. It was run again the same day, with the same result, after `convert_raise.py` started converting the Adobe RGB photos to sRGB ([convert_raise.md](convert_raise.md#check)).
 
 | Folder | Crops | JPEG source | RGBA source | No real pair |
 |---|---|---|---|---|

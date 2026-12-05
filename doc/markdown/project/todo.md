@@ -11,7 +11,7 @@
 
 ## 1. Data
 - [x] Load CIFAKE in PyTorch (train / validation / test) (`src/datasets_managed/cifake.py`)
-- [x] Convert RAISE to **PNG starting from the original TIFF files** (`src/datasets_managed/convert_raise.py` → `data/raise_png/`, 999 images: `r0bf7f938t` is truncated on the RAISE server and excluded), so that real and fake images have the same format (otherwise the detector could learn the file format instead of the content)
+- [x] Convert RAISE to **PNG starting from the original TIFF files** (`src/datasets_managed/convert_raise.py` → `data/raise_png/`, 999 images: `r0bf7f938t` is truncated on the RAISE server and excluded; the 256 Adobe RGB photos are converted to sRGB, like the fake images), so that real and fake images have the same format (otherwise the detector could learn the file format instead of the content)
 - [x] Synthbuster + RAISE: fix **one common input resolution** (224×224 center crop), convert to RGB (`src/datasets_managed/prepare_crops.py` → `data/crops224/`: 999 real + 9 × 1,000 fake). **Do not resize before the attack**: the perturbation must always be computed on the same 224×224 image
 - [x] Mark the Firefly images (already JPEG-compressed even if saved as `.png`) — `jpeg_source` column of `data/crops224/index.csv`: keep them in the other experiments, exclude them from the JPEG test
 - [x] Save the 224×224 crops once (PNG) so every experiment uses exactly the same images (done by `prepare_crops.py`)
@@ -84,7 +84,9 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 - [x] A. What they are for (+ Table I: the three datasets)
 - [x] B. CIFAKE: 1) content, 2) preparation (`cifake.py`), 3) limitations
 - [x] C. Synthbuster and RAISE-1k: 1) Synthbuster, 2) RAISE-1k
-- [x] D. Preparation of Synthbuster and RAISE-1k (+ Table II: steps and Python files): 1) download RAISE, 2) convert RAISE to PNG, 3) cut the crops, 4) load the crops, 5) result (+ Table III), 6) limitations
+- [x] D. Preparation of Synthbuster: 1) download the ZIP from Zenodo (MD5 check), 2) no conversion (DALL·E 3 and Firefly handled in the crop step)
+- [x] E. Preparation of RAISE-1k: 1) download the photos (`download_raise.py`), 2) convert to sRGB PNG (`convert_raise.py`, corrupt file, Adobe RGB → sRGB)
+- [x] F. The common evaluation set (+ Table II: all the steps, with the dataset of each step): 1) cut the crops, 2) load the crops, 3) result (+ Table III), 4) limitations
 
 ### III. Detectors (`03-detectors.tex`)
 - [ ] A. Common conventions: input in [0, 1], resize and normalization inside the model, one logit (> 0 = fake)

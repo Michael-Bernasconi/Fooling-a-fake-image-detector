@@ -160,7 +160,7 @@ data/
 | Nikon D40 | 8 | 3008×2000 | Compressed RAW, 12-bit |
 
 - **TIFF format:** RGB, 8 bits per channel, LZW (lossless) compression. These images have never been JPEG-compressed.
-- **Colour space** recorded by the camera: sRGB for 744 images, Adobe RGB for 256.
+- **Colour space** recorded by the camera, and embedded as an ICC profile in every TIFF: sRGB for 744 images, Adobe RGB for 256. The fake images are sRGB, so `convert_raise.py` converts the Adobe RGB photos to sRGB (see [convert_raise.md](convert_raise.md)).
 - **Scene categories** (`Keywords`, an image can have several):
 
   | Category | Images |
@@ -178,7 +178,7 @@ data/
 ### Notes for this project
 - **Much larger than the fake images.** RAISE photos are about 16 megapixels, while the fake images are mostly 0.25–4 megapixels. A detector can tell them apart by resolution or by scale-dependent statistics, such as noise level and sharpness. Before training or evaluating, bring real and fake images to the same size in the same way. Taking **center or random crops** (for example 224×224 for UnivFD) avoids resampling and keeps camera noise intact. Resizing both classes is the alternative, but resizing removes high-frequency traces. State in the report which option is used.
 - **One corrupt file: `r0bf7f938t`.** Its TIFF is truncated on the RAISE server itself (the image data ends early), so it cannot be decoded and downloading it again does not help. It is left out: the real class has **999 images**. Details in [convert_raise.md](convert_raise.md#check).
-- **Same format as the fake images:** the TIFFs are converted to lossless PNG in `data/raise_png/`, as the professor advised, so a detector cannot tell the classes apart by file format. All the experiments read the PNG copies.
+- **Same format and colours as the fake images:** the TIFFs are converted to PNG in `data/raise_png/`, as the professor advised, so a detector cannot tell the classes apart by file format. The 256 Adobe RGB photos are also converted to sRGB, so a detector cannot tell them apart by their faded colours. All the experiments read the PNG copies.
 - **Lossless input:** RAISE TIFFs and 8 of the 9 Synthbuster generators are lossless, so the JPEG robustness experiment can apply exactly one compression at a known quality to both classes. The exception is Firefly, see section 2.
 - **Class imbalance:** there are 999 usable real images and 9,000 fake ones. Use one generator at a time (999 vs 1,000), sample the fake images to balance the classes, or report metrics that do not depend on balance (AUC).
 - **Train/test split:** split by **image ID**, so a real photo and the fake images derived from it are always in the same split. Otherwise the test set contains images whose content the detector has already seen during training.

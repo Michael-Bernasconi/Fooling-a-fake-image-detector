@@ -13,6 +13,14 @@ The three datasets form two groups of images.
   \item CIFAKE contains small images, of $32\times32$ pixels, real and fake. It is used for the two detectors that we train ourselves: the small CNN and ResNet-18.
   \item Synthbuster contains only fake images. RAISE-1k contains the real photos from which those images were generated. From these two datasets we build a set of $224\times224$ crops, real and fake. It is used mainly for UnivFD. All three detectors can take it as input, so we call it the \emph{common evaluation set}.
 \end{itemize}
+CIFAKE is not part of the common evaluation set, for three reasons.
+\begin{itemize}
+  \item UnivFD works with images of $224\times224$ pixels. The CIFAKE images have $32\times32$ pixels. To give them to UnivFD, we would have to enlarge them 7 times, and they would become blurry.
+  \item The fake CIFAKE images were shrunk and compressed to JPEG. So they have lost most of the traces left by the generator.
+  \item The fake CIFAKE images come from a single generator. Synthbuster has 9.
+\end{itemize}
+Synthbuster and RAISE do not have these problems: the images are large, almost all of them were never JPEG-compressed, and there are 9 generators. The CNN and ResNet-18 take the $224\times224$ crop and shrink it themselves, inside the model.
+
 Table~\ref{tab:datasets} summarises the three datasets. Which detector uses which data, and why, is explained in Section~\ref{sec:experiments}.
 
 \begin{table}[H]
@@ -50,7 +58,7 @@ The result is the following:
 \begin{itemize}
   \item train: 90,000 images (45,000 real, 45,000 fake), used to learn the weights;
   \item validation: 10,000 images, used to choose the model during training;
-  \item test: 20,000 images, never used for training. The detectors are measured and attacked on these images.
+  \item test: 20,000 images, never used for training. The CNN and ResNet-18 are measured and attacked on these images.
 \end{itemize}
 
 Some choices need an explanation.
@@ -66,56 +74,85 @@ CIFAKE is easy to use, but it has three weak points.
 \begin{itemize}
   \item The images are very small. Reducing them from 512 to 32 pixels removes most of the fine traces left by the generators.
   \item The images are already JPEG, in both classes. In the JPEG test, therefore, our compression is the second one.
-  \item The real and the fake images come from different sources. A detector could learn the source, not the generation traces.
+  \item The real and the fake images do not differ only in being real or generated. The real ones are photos taken from the internet for CIFAR-10. The fake ones were created by Stable Diffusion at 512 pixels and then reduced with another method. A detector could therefore learn these secondary differences, for example the reduction method or the style of the photos, instead of the generation traces. In that case it would work well on CIFAKE, but badly on images from other sources.
 \end{itemize}
 
 % ---------------------------------------------------------------------------
 \subsection{Synthbuster and RAISE-1k}
 
 \subsubsection{Synthbuster}
-Synthbuster contains 9,000 fake images: 1,000 for each of 9 generators (DALL$\cdot$E~2, DALL$\cdot$E~3, Adobe Firefly, GLIDE, Midjourney~v5, Stable Diffusion 1.3, 1.4, 2 and XL). The images were generated from text descriptions of the RAISE-1k photos. Each file has the name of the RAISE photo it comes from. So every fake image can be paired with a real one. According to the authors, no compression and no resizing were applied. While checking the files, we found two exceptions.
+Synthbuster contains 9,000 fake images: 1,000 for each of 9 generators (DALL$\cdot$E~2, DALL$\cdot$E~3, Adobe Firefly, GLIDE, Midjourney~v5, Stable Diffusion 1.3, 1.4, 2 and XL). The images were generated from text descriptions of the RAISE-1k photos. Each file has the name of the RAISE photo it comes from. So every fake image can be paired with a real one. According to the authors, no compression and no resizing were applied. The files carry no colour profile, so they are read as sRGB, the standard colour space. While checking the files, we found two exceptions.
 \begin{itemize}
   \item The Firefly files have a \texttt{.png} extension, but they are JPEG images (quality 95).
   \item The DALL$\cdot$E 3 images are RGBA, that is, they have a fourth (alpha) channel.
 \end{itemize}
 
 \subsubsection{RAISE-1k}
-RAISE-1k contains 1,000 real photos, taken with three Nikon cameras. They are stored as uncompressed TIFF files, developed from the RAW files. They have never been JPEG-compressed. Synthbuster has no real images, so its authors recommend RAISE-1k as the real class.
+RAISE-1k contains 1,000 real photos, taken with three Nikon cameras. They are stored as TIFF files, developed from the RAW files, with a lossless compression. They have never been JPEG-compressed. Each file contains its colour profile: 744 photos are in sRGB, 256 in Adobe RGB, because the camera was set that way. Synthbuster has no real images, so its authors recommend RAISE-1k as the real class.
 
 % ---------------------------------------------------------------------------
-\subsection{Preparation of Synthbuster and RAISE-1k}
+\subsection{Preparation of Synthbuster}
+\label{sec:datasets-synthbuster}
+
+Synthbuster needs little preparation.
+
+\subsubsection{Download the images}
+Synthbuster is downloaded as a single ZIP archive from Zenodo, of about 12~GB. After the download, we check the MD5 code given by the authors, to be sure that the archive is intact. Then we extract it: this gives one folder per generator. No script is needed.
+
+\subsubsection{No conversion}
+The images are already PNG. So no conversion is needed: the RAISE photos will be converted to the same format (Section~\ref{sec:datasets-raise}). The two exceptions seen above are handled in the next step, the crop step:
+\begin{itemize}
+  \item the DALL$\cdot$E 3 images are converted from RGBA to RGB;
+  \item the Firefly images stay in the set, but they are marked as already JPEG-compressed.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\subsection{Preparation of RAISE-1k}
+\label{sec:datasets-raise}
+
+RAISE-1k needs two more steps before it can be used together with Synthbuster.
+
+\subsubsection{Download the photos}
+The RAISE website does not offer a single archive. It offers a CSV file, with one link per photo. The file \repolink{src/datasets_managed/download_raise.py} reads the CSV and downloads the 1,000 TIFF files, about 22~GB. The server is slow, so the script downloads several files in parallel. If it stops, it restarts from where it stopped.
+
+\subsubsection{Convert to sRGB PNG}
+The fake images of Synthbuster are PNG. If the real ones had another format, a detector could recognise the format instead of the content. This is why the file \repolink{src/datasets_managed/convert_raise.py} converts the TIFF files to PNG. PNG is lossless. All the TIFF files were 8-bit RGB.
+
+The same file also makes the colours uniform. An image is made of numbers, and the colour profile says which colour each number stands for. The fake images are in sRGB. The 256 photos in Adobe RGB, if copied as they are, would be read on the wrong scale: their colours would look faded. A detector could then learn that \emph{faded colours} means \emph{real photo}. This is why:
+\begin{itemize}
+  \item the photos in sRGB are copied without changing any pixel;
+  \item the photos in Adobe RGB are converted to sRGB, with the colour management of the Pillow library.
+\end{itemize}
+
+One photo, \texttt{r0bf7f938t}, cannot be decoded: its data end before the end of the image. The downloaded file has exactly the size declared by the RAISE server. So the file is already truncated on the server, and downloading it again does not help. We leave it out: the real class therefore has 999 images.
+
+% ---------------------------------------------------------------------------
+\subsection{The common evaluation set}
 \label{sec:datasets-pipeline}
 
-The Synthbuster and RAISE images cannot be used as they are. They have different formats and different sizes. The preparation has four steps, each with its own Python file. Table~\ref{tab:pipeline} summarises them. The choices follow the advice of the course teachers.
+From here on, the RAISE photos and the Synthbuster images follow the same steps. Table~\ref{tab:pipeline} summarises the whole preparation: the steps for RAISE only (1 and 2) and the steps shared by the two datasets (3 and 4). The choices follow the advice of the course teachers.
 
 \begin{table}[H]
 \centering
-\caption{The preparation steps of Synthbuster and RAISE-1k. All the files are in \texttt{src/datasets\_managed/}.}
+\caption{All the preparation steps. The Python files are in \texttt{src/datasets\_managed/}.}
 \label{tab:pipeline}
-\begin{tabular}{llll}
+\begin{tabular}{lllll}
 \toprule
-Step & Python file & From & To \\
+Step & Dataset & Python file & From & To \\
 \midrule
-1. Download RAISE         & \texttt{download\_raise.py} & list \texttt{RAISE\_1k.csv} & 1,000 TIFF \\
-2. Convert RAISE to PNG   & \texttt{convert\_raise.py}  & 1,000 TIFF          & 999 PNG \\
-3. Cut the crops          & \texttt{prepare\_crops.py}  & 999 RAISE PNG + 9,000 Synthbuster & 9,999 $224\times224$ crops + index \\
-4. Load the crops         & \texttt{crops.py}           & 9,999 crops + index & PyTorch tensors in $[0,1]$ \\
+1. Download the photos  & RAISE & \texttt{download\_raise.py} & list \texttt{RAISE\_1k.csv} & 1,000 TIFF \\
+2. Convert to sRGB PNG  & RAISE & \texttt{convert\_raise.py}  & 1,000 TIFF & 999 PNG \\
+\addlinespace
+3. Cut the crops        & RAISE + Synthbuster & \texttt{prepare\_crops.py} & 999 + 9,000 PNG & 9,999 crops + index \\
+4. Load the crops       & RAISE + Synthbuster & \texttt{crops.py} & 9,999 crops + index & PyTorch tensors in $[0,1]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsubsection{Download RAISE}
-The RAISE website does not offer a single archive. It offers a CSV file, with one link per photo. The file \repolink{src/datasets_managed/download_raise.py} reads the CSV and downloads the 1,000 TIFF files, about 22~GB. The server is slow, so the script downloads several files in parallel. If it stops, it can restart from where it stopped.
-
-\subsubsection{Convert RAISE to PNG}
-The fake images are PNG. If the real ones had another format, a detector could recognise the format instead of the content. This is why the file \repolink{src/datasets_managed/convert_raise.py} converts the TIFF files to PNG. PNG is lossless: no pixel changes. All the TIFF files were 8-bit RGB.
-
-One photo, \texttt{r0bf7f938t}, cannot be decoded: its data end before the end of the image. The downloaded file has exactly the size declared by the RAISE server. So the file is already truncated on the server, and downloading it again does not help. We leave it out. The real class therefore has 999 images.
-
 \subsubsection{Cut the crops}
 The file \repolink{src/datasets_managed/prepare_crops.py} takes every image, real or fake, and cuts its central $224\times224$ crop. There are four choices.
 \begin{itemize}
-  \item Crop, never resize. Resizing would blur the image. It would remove the fine traces that tell real from fake: the camera noise in real photos, the generation artifacts in fake ones. A $224\times224$ crop is always possible, because the smallest images (GLIDE) are $256\times256$.
+  \item Crop, never resize. Resizing would blur the image and remove the fine traces that tell real from fake: the camera noise in real photos, the generation artifacts in fake ones. A $224\times224$ crop is always possible, because the smallest images (GLIDE) are $256\times256$.
   \item One resolution for all the detectors. UnivFD already works at $224\times224$. The CNN and ResNet-18 resize the crop inside the model. So the attack is always computed on the same $224\times224$ image, whatever the detector.
   \item Crop at the centre, not at random. So it is the same at every run, without saving a seed.
   \item RGB and PNG. Every crop is converted to RGB and saved as PNG, without metadata. For DALL$\cdot$E 3 this removes the alpha channel. We checked that this channel was fully opaque in all 1,000 images: so nothing is lost.
