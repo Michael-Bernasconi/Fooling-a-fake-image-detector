@@ -20,15 +20,15 @@
 
 ## 2. Detectors
 All models take images in **[0, 1]** as input: resizing and normalization live **inside** the model.
-- [ ] Small CNN: write it and train it on CIFAKE; add an internal resize (224×224 → 32×32) as the first layer, so it can take the Synthbuster/RAISE crops
+- [x] Small CNN: write it and train it on CIFAKE; add an internal resize (224×224 → 32×32) as the first layer, so it can take the Synthbuster/RAISE crops — `src/detectors/small_cnn.py`, test accuracy 0.971, AUC 0.996 (doc `small_cnn.md`)
 - [ ] ResNet-18: start from the **ImageNet pre-trained** weights, replace the last layer with a 2-class one, fine-tune on CIFAKE with images upscaled to **at least 64×64**; put the resize and the ImageNet normalization inside the model
 - [x] UnivFD: download the weights and load the model (resize/normalization inside the model too) — `src/detectors/univfd.py`, same output as the authors' pipeline; quick check on 100 crops per source (doc `univfd.md`). For the attacks use batch size 8 (16 does not fit in 6 GB)
 - [ ] Check that all 3 work well on clean images (accuracy, AUC): CNN and ResNet-18 on CIFAKE, UnivFD on Synthbuster + RAISE
 - [ ] Measure how CNN and ResNet-18 do on Synthbuster + RAISE (they will probably be poor: domain shift — comment it in the report)
-- [ ] Save the trained models
+- [WIP] Save the trained models: small CNN in `data/weights/small_cnn/small_cnn.pt`; ResNet-18 still to do
 - [x] Add `torchattacks` to `requirements.txt`
 - [x] Add CLIP (for UnivFD) to `requirements.txt`
-- [WIP] Document the detector files (new folder `doc/markdown/detectors/`): `univfd.md` done
+- [WIP] Document the detector files (new folder `doc/markdown/detectors/`): `univfd.md`, `small_cnn.md` done
 
 ## 3. Attacks (from scratch) and evaluation tools
 - [x] Implement FGSM (`src/attacks/fgsm.py`)
