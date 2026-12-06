@@ -36,7 +36,7 @@ All models take images in **[0, 1]** as input: resizing and normalization live *
 - [x] Check that they work (the ASR must increase with ε): sanity test on a throwaway CNN trained on a CIFAKE subset
 - [x] Explicit check after every step: `|x_adv − x|∞ ≤ ε` and `x_adv ∈ [0, 1]` (FGSM and every PGD iteration) — `check_constraints` in `src/attacks/fgsm.py`, raises an error if violated
 - [x] Write the comparison with `torchattacks` (`src/attacks/compare_torchattacks.py`, doc `compare_torchattacks.md`)
-- [ ] **Only after that**, run the comparison: `python -m src.attacks.compare_torchattacks` (same model, same ε: FGSM and PGD must give `MATCH`), then write the result in the "Check" section of the docs
+- [x] **Only after that**, run the comparison: `python -m src.attacks.compare_torchattacks` (same model, same ε: FGSM and PGD must give `MATCH`), then write the result in the "Check" section of the docs — all deterministic rows `MATCH`, ASR identical at every ε (`results/attack_check/compare_torchattacks.csv`)
 - [x] Metrics: PSNR, WPSNR, ASR, AUC / ROC (`src/common/metrics.py`)
 - [x] ASR computed only on the fake images the detector classified correctly before the attack (`clean_scores` argument of `attack_success_rate`)
 - [x] Post-attack transforms: JPEG, blur, resize, noise, 8-bit quantization (`src/common/transforms.py`)

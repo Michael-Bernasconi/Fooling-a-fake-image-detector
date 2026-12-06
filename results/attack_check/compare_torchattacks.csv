@@ -1,0 +1,13 @@
+attack,eps_255,asr_ours,asr_torchattacks,asr_diff,linf_ours_255,linf_torchattacks_255,pixels_different,max_pixel_diff_255,verdict
+FGSM,1.0,0.0454,0.0454,0.0,1.0,1.0,2e-06,2.0,MATCH
+PGD no-start last,1.0,0.0518,0.0518,0.0,1.0,1.0,0.000268,2.0,MATCH
+PGD random-start,1.0,0.0497,0.0497,0.0,1.0,1.0,0.014388,1.0,info (random start differs)
+FGSM,2.0,0.0929,0.0929,0.0,2.0,2.0,2e-06,4.0,MATCH
+PGD no-start last,2.0,0.1058,0.1058,0.0,2.0,2.0,0.000633,4.0,MATCH
+PGD random-start,2.0,0.1058,0.1058,0.0,2.0,2.0,0.007703,4.0,info (random start differs)
+FGSM,4.0,0.2052,0.2052,0.0,4.0,4.0,2e-06,8.0,MATCH
+PGD no-start last,4.0,0.2613,0.2613,0.0,4.0,4.0,0.001062,8.0,MATCH
+PGD random-start,4.0,0.2592,0.2592,0.0,4.0,4.0,0.008856,6.6624,info (random start differs)
+FGSM,8.0,0.419,0.419,0.0,8.0,8.0,2e-06,16.0,MATCH
+PGD no-start last,8.0,0.5853,0.5853,0.0,8.0,8.0,0.002476,16.0,MATCH
+PGD random-start,8.0,0.5788,0.5788,0.0,8.0,8.0,0.006,15.8395,info (random start differs)
