@@ -1,0 +1,13 @@
+detector,source,label,crops,accuracy,mean_p_fake,auc_vs_raise,correct
+univfd,raise,REAL,999,0.6867,0.3299,,686
+univfd,dalle2,FAKE,1000,0.727,0.6994,0.7855,727
+univfd,dalle3,FAKE,1000,0.004,0.0134,0.0905,4
+univfd,firefly,FAKE,1000,0.855,0.8331,0.8776,855
+univfd,glide,FAKE,1000,0.122,0.1618,0.3442,122
+univfd,midjourney-v5,FAKE,1000,0.106,0.1287,0.2886,106
+univfd,stable-diffusion-1-3,FAKE,1000,0.465,0.4696,0.6068,465
+univfd,stable-diffusion-1-4,FAKE,1000,0.455,0.4627,0.6062,455
+univfd,stable-diffusion-2,FAKE,1000,0.57,0.5678,0.6768,570
+univfd,stable-diffusion-xl,FAKE,1000,0.417,0.4302,0.5708,417
+univfd,all,all,9999,0.4407,,0.5386,4407
+univfd,mean over generators,FAKE,,,,0.5386,

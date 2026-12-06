@@ -47,9 +47,9 @@ Three detectors with different roles: two are ours, trained on CIFAKE, and one i
 
 | Detector | Architecture | Parameters | Training | Input inside the model | Clean results |
 |---|---|---|---|---|---|
-| Small CNN | written by us: 3 conv blocks + linear layer | 0.29 M | trained from scratch by us on CIFAKE | resize to 32×32 | CIFAKE test: accuracy 0.971, AUC 0.996 |
-| ResNet-18 | `torchvision`, last layer replaced by a 2-class one | 11.2 M | ImageNet weights, fine-tuned by us on CIFAKE | resize to 64×64 + ImageNet normalisation | CIFAKE test: accuracy 0.985, AUC 0.999 |
-| UnivFD | frozen CLIP ViT-L/14 + linear layer (Ojha et al.) | 304 M | **not trained**: weights of the authors | resize to 224×224 (only if needed) + CLIP normalisation | evaluated on Synthbuster + RAISE-1k in the experiments |
+| Small CNN | written by us: 3 conv blocks + linear layer | 0.29 M | trained from scratch by us on CIFAKE | resize to 32×32 | CIFAKE test: accuracy 0.971, AUC 0.996; crops: mean AUC 0.689 |
+| ResNet-18 | `torchvision`, last layer replaced by a 2-class one | 11.2 M | ImageNet weights, fine-tuned by us on CIFAKE | resize to 64×64 + ImageNet normalisation | CIFAKE test: accuracy 0.985, AUC 0.999; crops: mean AUC 0.673 |
+| UnivFD | frozen CLIP ViT-L/14 + linear layer (Ojha et al.) | 304 M | **not trained**: weights of the authors | resize to 224×224 (only if needed) + CLIP normalisation | crops: mean AUC 0.539; good only on Firefly and DALL·E 2 |
 
 - **Small CNN.** A small convolutional network, written and trained by us. It is fast to train and to attack.
 - **ResNet-18.** A standard deep network that already learned to see on ImageNet photos. We adapt it to the real/fake task (fine-tuning). It is stronger than the small CNN.
@@ -67,6 +67,12 @@ Train the two detectors of ours (once), from the root of the repository. Each co
 python -m src.detectors.small_cnn     # ~2.5 min on an RTX 4050 Laptop
 python -m src.detectors.resnet18      # ~5 min; downloads the ImageNet weights (~45 MB) the first time
 python -m src.detectors.univfd        # no training: downloads CLIP (~900 MB) the first time, quick check on the crops
+```
+
+Evaluate each detector on all the clean 224×224 crops of Synthbuster + RAISE (accuracy and AUC per generator, saved as CSV in `results/detectors/`):
+
+```bash
+python -m src.detectors.eval_crops small_cnn     # or resnet18, univfd
 ```
 
 Load them for evaluation or attacks:
@@ -101,7 +107,8 @@ p_fake = torch.sigmoid(univfd(x))     # x: (N, 3, 224, 224) in [0, 1]
 │   ├── detectors/              #   the three detectors: input in [0, 1], 1 logit (> 0 = fake)
 │   │   ├── small_cnn.py        #     small CNN: model, training on CIFAKE, load_small_cnn()
 │   │   ├── resnet18.py         #     ResNet-18: ImageNet weights, fine-tuning on CIFAKE, load_resnet18()
-│   │   └── univfd.py           #     UnivFD: frozen CLIP ViT-L/14 + authors' linear layer
+│   │   ├── univfd.py           #     UnivFD: frozen CLIP ViT-L/14 + authors' linear layer
+│   │   └── eval_crops.py       #     evaluates one detector (by name) on all the clean crops, saves CSV
 │   └── datasets_managed/       #   dataset download and preparation
 │       ├── cifake.py           #     CIFAKE loader: train / val / test
 │       ├── download_raise.py   #     downloads the RAISE-1k TIFF images
@@ -111,13 +118,13 @@ p_fake = torch.sigmoid(univfd(x))     # x: (N, 3, 224, 224) in [0, 1]
 ├── data/                       # NOT versioned: datasets and model weights, filled locally (see doc/markdown/project/setup.md)
 │   └── weights/                #   small_cnn/, resnet18/ (our trained models), univfd/ (authors' linear layer)
 ├── results/                    # results saved by the code (CSV tables, plots)
-│   └── detectors/              #   training history of the small CNN and of the ResNet-18 (one row per epoch)
+│   └── detectors/              #   training history (small CNN, ResNet-18) and clean results on the crops (all three)
 ├── doc/
 │   ├── markdown/               #   all the Markdown documentation, one page per source file
 │   │   ├── project/            #     setup.md (environment + downloads), todo.md (task list)
 │   │   ├── data/               #     datasets.md, download_raise.md, convert_raise.md,
 │   │   │                       #     prepare_crops.md, cifake.md, crops.md
-│   │   ├── detectors/          #     small_cnn.md, resnet18.md, univfd.md
+│   │   ├── detectors/          #     small_cnn.md, resnet18.md, univfd.md, eval_crops.md
 │   │   ├── attacks/            #     fgsm.md, pgd.md, compare_torchattacks.md
 │   │   └── evaluation/         #     metrics.md, transforms.md
 │   ├── report/                 #   report (LaTeX + PDF)
@@ -155,6 +162,7 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/), split int
   - [small_cnn.md](doc/markdown/detectors/small_cnn.md): small CNN: architecture, resize inside the model, training on CIFAKE, results
   - [resnet18.md](doc/markdown/detectors/resnet18.md): ResNet-18: instructions of the professor, why 64×64, why 2 classes = 1 logit, fine-tuning, results
   - [univfd.md](doc/markdown/detectors/univfd.md): UnivFD: how it is made, why CLIP is needed, why it is not trained, checks
+  - [eval_crops.md](doc/markdown/detectors/eval_crops.md): evaluation of one detector on all the clean crops (accuracy, AUC per generator, CSV)
 - **Attacks** ([`attacks/`](doc/markdown/attacks/))
   - [fgsm.md](doc/markdown/attacks/fgsm.md): FGSM
   - [pgd.md](doc/markdown/attacks/pgd.md): PGD

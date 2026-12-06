@@ -178,4 +178,16 @@ Checked with `load_small_cnn()` after the training:
 3. **Resize on the crops.** On 8 crops of 224×224 (4 RAISE, 4 GLIDE) the output has shape `(8,)`, and it is equal to the output obtained by resizing the crops to 32×32 outside the model.
 4. **The gradient reaches the 224×224 pixels.** The gradient of the output with respect to the crops has shape `(8, 3, 224, 224)`, and it is not zero on any pixel. So an attack on a crop changes all its pixels.
 
-How the small CNN does on the Synthbuster + RAISE crops (domain shift) is measured in the experiments, not here.
+### On the Synthbuster + RAISE crops (domain shift)
+
+Measured on 2026-12-06 with `python -m src.detectors.eval_crops small_cnn` on all the 9,999 crops (details and comparison with the other detectors: [eval_crops.md](eval_crops.md)):
+
+| | CIFAKE test | Synthbuster + RAISE crops |
+|---|---|---|
+| AUC | 0.996 | 0.689 (mean over the 9 generators) |
+| Real images classified REAL | 0.968 | 0.869 |
+| Fakes classified FAKE | 0.974 | 0.280 (mean over the 9 generators) |
+
+- Outside CIFAKE the small CNN works poorly: it says REAL to most crops, fakes included.
+- It is best on Stable Diffusion 1.3 and 1.4 (AUC 0.79 and 0.81), the generators closest to the fakes of CIFAKE (Stable Diffusion 1.4).
+- This is why its white-box ASR is measured on CIFAKE. On the crops it is used only as a source for the transfer attack towards UnivFD.

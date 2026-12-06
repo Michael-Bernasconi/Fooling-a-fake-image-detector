@@ -168,3 +168,41 @@ What this shows:
 - These are only 100 crops per source. The final numbers must come from the full evaluation per generator (section 4 of [todo.md](../project/todo.md)).
 
 Consequence for the attacks: the ASR is computed only on the fakes that UnivFD detects correctly before the attack (`clean_scores`). On DALL·E 3 there are almost none. So the attack results on UnivFD will rely mostly on DALL·E 2, Firefly and Stable Diffusion. This must be written in the report.
+
+### Full evaluation on the clean crops
+
+The same evaluation, with the results saved as CSV and in the same format as the other two detectors, is done by `python -m src.detectors.eval_crops univfd` ([eval_crops.md](eval_crops.md)). `python -m src.detectors.univfd` remains as a quick check of the model only. On 2026-12-06 `eval_crops` gave exactly the numbers of the table below, saved in `results/detectors/univfd_crops.csv` and `univfd_crops_scores.csv`. On these crops UnivFD is weaker than the two CIFAKE detectors on the mean AUC: see the comparison in [eval_crops.md](eval_crops.md#check).
+
+On 2026-12-06, `python -m src.detectors.univfd --per-source 0` evaluated UnivFD on **all** the 9,999 crops (999 RAISE + 9 × 1,000 Synthbuster), in 380 s. Threshold 0.5 on P(fake). The last column counts the fakes that UnivFD detects correctly: these are the only fakes that count in the ASR of the attacks.
+
+| Source | Crops | Accuracy | Mean P(fake) | AUC vs RAISE | Correctly classified |
+|---|---|---|---|---|---|
+| `raise` (real) | 999 | 0.687 | 0.330 | — | 686 real |
+| `dalle2` | 1,000 | 0.727 | 0.699 | 0.785 | 727 fake |
+| `dalle3` | 1,000 | 0.004 | 0.013 | 0.091 | 4 fake |
+| `firefly` | 1,000 | 0.855 | 0.833 | 0.878 | 855 fake |
+| `glide` | 1,000 | 0.122 | 0.162 | 0.344 | 122 fake |
+| `midjourney-v5` | 1,000 | 0.106 | 0.129 | 0.289 | 106 fake |
+| `stable-diffusion-1-3` | 1,000 | 0.465 | 0.470 | 0.607 | 465 fake |
+| `stable-diffusion-1-4` | 1,000 | 0.455 | 0.463 | 0.606 | 455 fake |
+| `stable-diffusion-2` | 1,000 | 0.570 | 0.568 | 0.677 | 570 fake |
+| `stable-diffusion-xl` | 1,000 | 0.417 | 0.430 | 0.571 | 417 fake |
+| all | 9,999 | 0.441 | — | 0.539 | |
+
+The mean of the 9 AUCs per generator is 0.539, the same as the AUC on all the crops together.
+
+What this shows:
+
+- The full evaluation confirms the quick check on 100 crops per source: every number moved by a few points at most.
+- **UnivFD does not work well on Synthbuster + RAISE.** The overall AUC (0.539) is close to chance.
+- It works reasonably only on **Firefly** (AUC 0.878) and **DALL·E 2** (AUC 0.785).
+- It is close to chance on the four **Stable Diffusion** versions (AUC 0.57–0.68).
+- It is **below chance** on **DALL·E 3** (0.091), **Midjourney v5** (0.289) and **GLIDE** (0.344). On these generators the fakes get a lower P(fake) than the real photos: UnivFD finds them "more real than real". On DALL·E 3 it detects only 4 fakes out of 1,000.
+- On the real side, 313 of the 999 RAISE photos (31%) are classified as fake.
+- A likely reason: the linear layer was trained only on ProGAN images (a GAN from 2018), while Synthbuster contains recent diffusion models. The result belongs to the released detector, not to our code: our model gives the same output as the authors' pipeline (point 1 above).
+
+Consequences for the attacks:
+
+- In total UnivFD detects **3,721 fakes** out of 9,000 before any attack. Without Firefly, for the JPEG test, **2,866** are left.
+- The ASR on UnivFD is computed only on these fakes. DALL·E 3 (4 fakes) gives no meaningful ASR, and GLIDE and Midjourney give only about 100 fakes each. Most of the attack results on UnivFD will come from Firefly, DALL·E 2 and Stable Diffusion.
+- Since the detector is already weak on clean images, the report must present the attack results next to these clean results.

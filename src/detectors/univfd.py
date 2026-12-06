@@ -99,6 +99,8 @@ if __name__ == "__main__":
     import argparse
     import time
 
+    from tqdm import tqdm
+
     from src.common.metrics import auc
     from src.datasets_managed.crops import FAKE, REAL, Crops
 
@@ -121,7 +123,8 @@ if __name__ == "__main__":
     scores, labels, sources = [], [], []
     t0 = time.time()
     with torch.no_grad():
-        for x, y, j in crops.loader(indices=idx, batch_size=args.batch_size):
+        for x, y, j in tqdm(crops.loader(indices=idx, batch_size=args.batch_size),
+                            desc="UnivFD on the crops", unit="batch"):
             scores.append(torch.sigmoid(model(x.to(device))).cpu())
             labels.append(y)
             sources += [crops.meta[int(k)]["source"] for k in j]

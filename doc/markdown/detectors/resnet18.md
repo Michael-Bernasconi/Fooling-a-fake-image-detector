@@ -191,4 +191,17 @@ Checked with `load_resnet18()` after the training:
 4. **Resize on the crops.** On 8 crops of 224×224 (4 RAISE, 4 GLIDE) the output has shape `(8,)`, and it is equal to the output obtained by downscaling the crops to 64×64 outside the model.
 5. **The gradient reaches all the input pixels.** The gradient of the output has shape `(8, 3, 32, 32)` on CIFAKE images and `(8, 3, 224, 224)` on the crops, and it is not zero on any pixel.
 
-How the ResNet-18 does on the Synthbuster + RAISE crops (domain shift) is measured in the experiments, not here.
+### On the Synthbuster + RAISE crops (domain shift)
+
+Measured on 2026-12-06 with `python -m src.detectors.eval_crops resnet18` on all the 9,999 crops (details and comparison with the other detectors: [eval_crops.md](eval_crops.md)):
+
+| | CIFAKE test | Synthbuster + RAISE crops |
+|---|---|---|
+| AUC | 0.999 | 0.673 (mean over the 9 generators) |
+| Real images classified REAL | 0.985 | 0.210 |
+| Fakes classified FAKE | 0.985 | 0.966 (mean over the 9 generators) |
+
+- Outside CIFAKE the ResNet-18 works poorly: it says FAKE to most crops, real photos included. Its accuracy on all the crops (0.890) looks high only because there are 9 fakes for every real crop. Its balanced accuracy is 0.588.
+- It fails in the opposite direction from the small CNN, which says REAL to most crops.
+- Like the small CNN, it is best on Stable Diffusion 1.3 and 1.4 (AUC 0.75), the generators closest to the fakes of CIFAKE.
+- This is why its white-box ASR is measured on CIFAKE. On the crops it is used only as a source for the transfer attack towards UnivFD.
