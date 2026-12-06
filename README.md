@@ -43,11 +43,43 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 
 ### Detectors
 
-| Detector | Architecture | Training | Data |
-|---|---|---|---|
-| Small CNN | written by us | trained by us | CIFAKE |
-| ResNet-18 | `torchvision` | trained by us | CIFAKE |
-| UnivFD | CLIP ViT-L/14 + linear head (Ojha et al.) | pretrained weights of the authors | Synthbuster + RAISE-1k |
+Three detectors with different roles: two are ours, trained on CIFAKE, and one is a published detector, used with the weights released by its authors.
+
+| Detector | Architecture | Parameters | Training | Input inside the model | Clean results |
+|---|---|---|---|---|---|
+| Small CNN | written by us: 3 conv blocks + linear layer | 0.29 M | trained from scratch by us on CIFAKE | resize to 32×32 | CIFAKE test: accuracy 0.971, AUC 0.996 |
+| ResNet-18 | `torchvision`, last layer replaced by a 2-class one | 11.2 M | ImageNet weights, fine-tuned by us on CIFAKE | resize to 64×64 + ImageNet normalisation | CIFAKE test: accuracy 0.985, AUC 0.999 |
+| UnivFD | frozen CLIP ViT-L/14 + linear layer (Ojha et al.) | 304 M | **not trained**: weights of the authors | resize to 224×224 (only if needed) + CLIP normalisation | evaluated on Synthbuster + RAISE-1k in the experiments |
+
+- **Small CNN.** A small convolutional network, written and trained by us. It is fast to train and to attack.
+- **ResNet-18.** A standard deep network that already learned to see on ImageNet photos. We adapt it to the real/fake task (fine-tuning). It is stronger than the small CNN.
+- **UnivFD.** A published detector. It passes the image through CLIP, a large image model by OpenAI, which turns it into 768 numbers. A linear layer trained by the authors decides real or fake from these numbers. We use it exactly as released, because the goal is to fool a real detector.
+
+All three detectors follow the same conventions, so the same attack code works on all of them:
+
+- the input is an image with pixel values in **[0, 1]**, at any size. The 224×224 crops of Synthbuster + RAISE are the common input;
+- **resize and normalisation are inside the model**, so the attack changes the pixels in [0, 1] directly and the gradient reaches every pixel;
+- the output is **one logit** per image: logit > 0 means FAKE, and `sigmoid(logit)` is P(fake).
+
+Train the two detectors of ours (once), from the root of the repository. Each command shows a progress bar with the time left, then the test result:
+
+```bash
+python -m src.detectors.small_cnn     # ~2.5 min on an RTX 4050 Laptop
+python -m src.detectors.resnet18      # ~5 min; downloads the ImageNet weights (~45 MB) the first time
+python -m src.detectors.univfd        # no training: downloads CLIP (~900 MB) the first time, quick check on the crops
+```
+
+Load them for evaluation or attacks:
+
+```python
+import torch
+from src.detectors.small_cnn import load_small_cnn
+from src.detectors.resnet18 import load_resnet18
+from src.detectors.univfd import UnivFD
+
+cnn, resnet, univfd = load_small_cnn(device="cuda"), load_resnet18(device="cuda"), UnivFD().to("cuda")
+p_fake = torch.sigmoid(univfd(x))     # x: (N, 3, 224, 224) in [0, 1]
+```
 
 ### Attacks
 
@@ -66,19 +98,26 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 │   ├── common/                 #   shared code used by all the experiments
 │   │   ├── metrics.py          #     PSNR, WPSNR, ASR, AUC / ROC
 │   │   └── transforms.py       #     post-attack transformations: JPEG, blur, resize, noise
-│   ├── detectors/              #   small CNN, ResNet-18, UnivFD
+│   ├── detectors/              #   the three detectors: input in [0, 1], 1 logit (> 0 = fake)
+│   │   ├── small_cnn.py        #     small CNN: model, training on CIFAKE, load_small_cnn()
+│   │   ├── resnet18.py         #     ResNet-18: ImageNet weights, fine-tuning on CIFAKE, load_resnet18()
+│   │   └── univfd.py           #     UnivFD: frozen CLIP ViT-L/14 + authors' linear layer
 │   └── datasets_managed/       #   dataset download and preparation
 │       ├── cifake.py           #     CIFAKE loader: train / val / test
 │       ├── download_raise.py   #     downloads the RAISE-1k TIFF images
 │       ├── convert_raise.py    #     converts RAISE-1k TIFF -> sRGB PNG
 │       ├── prepare_crops.py    #     224x224 center crops of RAISE + Synthbuster, with index.csv
 │       └── crops.py            #     loader of the crops, with filters (generator, label, JPEG source)
-├── data/                       # NOT versioned: datasets, filled locally (see doc/markdown/project/setup.md)
+├── data/                       # NOT versioned: datasets and model weights, filled locally (see doc/markdown/project/setup.md)
+│   └── weights/                #   small_cnn/, resnet18/ (our trained models), univfd/ (authors' linear layer)
+├── results/                    # results saved by the code (CSV tables, plots)
+│   └── detectors/              #   training history of the small CNN and of the ResNet-18 (one row per epoch)
 ├── doc/
 │   ├── markdown/               #   all the Markdown documentation, one page per source file
 │   │   ├── project/            #     setup.md (environment + downloads), todo.md (task list)
 │   │   ├── data/               #     datasets.md, download_raise.md, convert_raise.md,
 │   │   │                       #     prepare_crops.md, cifake.md, crops.md
+│   │   ├── detectors/          #     small_cnn.md, resnet18.md, univfd.md
 │   │   ├── attacks/            #     fgsm.md, pgd.md, compare_torchattacks.md
 │   │   └── evaluation/         #     metrics.md, transforms.md
 │   ├── report/                 #   report (LaTeX + PDF)
@@ -92,8 +131,8 @@ The goal of the project is to **implement FGSM and PGD from scratch** and use th
 | Dataset | Content | Resolution | Size | Used for |
 |---|---|---|---|---|
 | [CIFAKE](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images) | 60k real (CIFAR-10) + 60k fake (Stable Diffusion 1.4) | 32×32 | ~470 MB | small CNN, ResNet-18 |
-| [Synthbuster](https://zenodo.org/records/10066460) | 9,000 fake, 9 generators | 256×256 to 2688×1536 | ~13 GB | UnivFD (fake) |
-| [RAISE-1k](http://loki.disi.unitn.it/RAISE/download.html) | 1,000 real camera photos | up to 4928×3264 | ~22 GB | UnivFD (real) |
+| [Synthbuster](https://zenodo.org/records/10066460) | 9,000 fake, 9 generators | 256×256 to 2688×1536 | ~13 GB | UnivFD; transfer attacks (fake, 224×224 crops) |
+| [RAISE-1k](http://loki.disi.unitn.it/RAISE/download.html) | 1,000 real camera photos | up to 4928×3264 | ~22 GB | UnivFD; transfer attacks (real, 224×224 crops) |
 
 - **How to download:** [doc/markdown/project/setup.md](doc/markdown/project/setup.md#3-datasets)
 - **Details and notes:** [doc/markdown/data/datasets.md](doc/markdown/data/datasets.md)
@@ -112,6 +151,10 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/), split int
   - [prepare_crops.md](doc/markdown/data/prepare_crops.md): 224×224 center crops of RAISE + Synthbuster (common evaluation set)
   - [cifake.md](doc/markdown/data/cifake.md): CIFAKE loader (train / val / test)
   - [crops.md](doc/markdown/data/crops.md): loader of the crops, with filters by generator, label and JPEG source
+- **Detectors** ([`detectors/`](doc/markdown/detectors/))
+  - [small_cnn.md](doc/markdown/detectors/small_cnn.md): small CNN: architecture, resize inside the model, training on CIFAKE, results
+  - [resnet18.md](doc/markdown/detectors/resnet18.md): ResNet-18: instructions of the professor, why 64×64, why 2 classes = 1 logit, fine-tuning, results
+  - [univfd.md](doc/markdown/detectors/univfd.md): UnivFD: how it is made, why CLIP is needed, why it is not trained, checks
 - **Attacks** ([`attacks/`](doc/markdown/attacks/))
   - [fgsm.md](doc/markdown/attacks/fgsm.md): FGSM
   - [pgd.md](doc/markdown/attacks/pgd.md): PGD
@@ -128,3 +171,5 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/), split int
 | 2 | Madry et al., *Towards Deep Learning Models Resistant to Adversarial Attacks*, ICLR 2018 | PGD | [arXiv:1706.06083](https://arxiv.org/abs/1706.06083) |
 | 3 | Carlini, Farid, *Evading Deepfake-Image Detectors with White- and Black-Box Attacks*, CVPRW 2020 | attacks on fake-image detectors | [arXiv:2004.00622](https://arxiv.org/abs/2004.00622) |
 | 4 | Ojha, Li, Lee, *Towards Universal Fake Image Detectors that Generalize Across Generative Models*, CVPR 2023 | UnivFD | [arXiv:2302.10174](https://arxiv.org/abs/2302.10174) |
+| 5 | He, Zhang, Ren, Sun, *Deep Residual Learning for Image Recognition*, CVPR 2016 | ResNet-18 | [arXiv:1512.03385](https://arxiv.org/abs/1512.03385) |
+| 6 | Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021 | CLIP (backbone of UnivFD) | [arXiv:2103.00020](https://arxiv.org/abs/2103.00020) |
