@@ -2,10 +2,196 @@
 \section{Metrics}
 \label{sec:metrics}
 
-\todo{To be written. Planned content:}
+After an attack, we must turn the result into numbers. In this section we explain which measures we use, how they are computed and how to read them. We also explain what we do to the attacked images before measuring them.
+
+% ---------------------------------------------------------------------------
+\subsection{Three questions, three measures}
+\label{sec:metrics-overview}
+
+After an attack we ask three questions. For each one we use a different measure (Table~\ref{tab:metrics}).
+
+\begin{table}[H]
+\centering
+\caption{The questions after an attack and the measure that answers each one.}
+\label{tab:metrics}
+\begin{tabular}{lll}
+\toprule
+Question & Measure & How to read it \\
+\midrule
+Did the attack work?                            & ASR          & higher = better attack \\
+Does the detector still separate real and fake? & AUC          & 1 = always, 0.5 = at random \\
+Can one see that the image was changed?         & PSNR, WPSNR  & higher = less visible change \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All the measures start from the same thing: the score of the detector, that is, the probability that the image is fake, $P(\text{fake})$ (Section~\ref{sec:detectors-conventions}). The detector says ``fake'' when $P(\text{fake}) \ge 0.5$, and ``real'' otherwise. In all the experiments the threshold stays at 0.5.
+
+% ---------------------------------------------------------------------------
+\subsection{ASR: how well the attack works}
+\label{sec:metrics-asr}
+
+\subsubsection{What it measures}
+The ASR (Attack Success Rate) is the fraction of attacked fake images that the detector believes are real. For example, an ASR of 0.77 means that 77\% of the attacked fake images fooled the detector.
+
+\subsubsection{Which images count}
+Only the fake images that the detector recognised as fake before the attack count.
 \begin{itemize}
-  \item \todo{ASR: definition, computed only on the fake images detected before the attack;}
-  \item \todo{AUC and ROC curve;}
-  \item \todo{PSNR (and WPSNR): how similar the attacked image is to the original;}
-  \item \todo{transformations after the attack (JPEG, 8-bit quantisation) and Python files: \texttt{metrics.py}, \texttt{transforms.py}.}
+  \item If the detector was already wrong before, the image looks real even without the attack. Counting it would make the attack look better than it is.
+  \item So for each image we look at two scores: the one before the attack and the one after.
 \end{itemize}
+As a formula, the ASR is:
+\begin{equation}
+\text{ASR} = \frac{\text{fakes recognised before and believed real after}}{\text{fakes recognised before}}.
+\end{equation}
+
+\subsubsection{How many images are left}
+The denominator changes from detector to detector (Section~\ref{sec:detectors-clean}).
+\begin{itemize}
+  \item On CIFAKE, the CNN and ResNet-18 recognise about 9,700 and 9,850 fake images out of 10,000.
+  \item On the crops, UnivFD recognises 3,721 out of 9,000. On DALL$\cdot$E 3 only 4: for that generator the ASR is not meaningful.
+  \item If no image is left, the ASR cannot be computed.
+\end{itemize}
+
+\subsubsection{In the transfer}
+In the transfer, the attack is built on one detector and tried on another. The images that count are those recognised by the detector on which we try the attack. For example, in the attack from the CNN to UnivFD, the 3,721 fake images that UnivFD recognised before count.
+
+% ---------------------------------------------------------------------------
+\subsection{AUC and ROC curve: how well the detector separates real and fake}
+\label{sec:metrics-auc}
+
+\subsubsection{Why the ASR is not enough}
+The ASR depends on the 0.5 threshold. A detector could give the attacked fake images a score of 0.45: below the threshold, but still higher than that of the real photos. With a different threshold, it would still recognise them. The AUC does not depend on the threshold: it looks only at the order of the scores.
+
+\subsubsection{The ROC curve}
+The ROC curve shows how the detector behaves for all the possible thresholds. For each threshold we count two things:
+\begin{itemize}
+  \item the fraction of fake images that the detector calls ``fake'' (true positives);
+  \item the fraction of real images that the detector calls ``fake'' by mistake (false positives).
+\end{itemize}
+When the threshold goes down, both go up. The curve puts the false positives on the horizontal axis and the true positives on the vertical one.
+
+\subsubsection{The AUC}
+The AUC (Area Under the Curve) is the area under the ROC curve. It also has a simpler meaning. We take at random a fake image and a real photo. We call $s_{\text{fake}}$ and $s_{\text{real}}$ their scores $P(\text{fake})$. The AUC is the probability that the fake image has the higher score:
+\begin{equation}
+\text{AUC} = \Pr\big(s_{\text{fake}} > s_{\text{real}}\big).
+\end{equation}
+If the two scores are equal, the pair counts for one half. The AUC is read as follows.
+\begin{itemize}
+  \item 1: the detector separates the real images from the fake ones perfectly.
+  \item 0.5: the detector does not separate them, it is like tossing a coin.
+  \item Below 0.5: the order is inverted. The detector finds the fake images more real than the real ones.
+\end{itemize}
+
+\subsubsection{How we use it}
+\begin{itemize}
+  \item After the attack, we compare the real photos, not attacked, with the attacked fake images. Only the fake images are attacked.
+  \item If the attack succeeds, the AUC goes down towards 0.5, or even below. Below 0.5 the attack ``overshoots'': the attacked fake images look more real than the real photos.
+  \item On the crops we compute the AUC one generator at a time: the 999 real RAISE photos against the 1,000 fake images of that generator. Then we take the average over the 9 generators. A single AUC over all the crops would mix easy and hard generators, and would hide the differences.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\subsection{PSNR and WPSNR: how visible the change is}
+\label{sec:metrics-psnr}
+
+An attack is useful only if the change cannot be seen. To measure this, we compare the attacked image with the original.
+
+\subsubsection{PSNR}
+The PSNR (Peak Signal-to-Noise Ratio) starts from the mean squared error, the MSE. The MSE is the average, over all the pixels and all the colours, of the square of the difference between the two images. With pixels between 0 and 1, the PSNR is:
+\begin{equation}
+\text{PSNR} = 10 \log_{10} \frac{1}{\text{MSE}} \quad \text{dB}.
+\end{equation}
+\begin{itemize}
+  \item It is measured in decibels (dB). The higher it is, the more similar the two images are.
+  \item Above about 40~dB the change is practically invisible.
+  \item If the two images are identical, the MSE is zero and the PSNR is infinite.
+\end{itemize}
+
+\subsubsection{The link with $\varepsilon$}
+Each pixel can change by at most $\varepsilon$. So the MSE cannot exceed $\varepsilon^2$, and the PSNR cannot go below a minimum (Table~\ref{tab:psnr-eps}).
+\begin{itemize}
+  \item FGSM changes almost all the pixels by exactly $\varepsilon$: its PSNR is very close to the minimum.
+  \item PGD changes many pixels by less: its PSNR can be higher.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Minimum possible PSNR for each value of $\varepsilon$.}
+\label{tab:psnr-eps}
+\begin{tabular}{lrrrr}
+\toprule
+$\varepsilon$       & 1/255 & 2/255 & 4/255 & 8/255 \\
+\midrule
+Minimum PSNR (dB)   & 48.13 & 42.11 & 36.09 & 30.07 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{WPSNR}
+The PSNR treats all the errors in the same way. The human eye, however, does not see them all in the same way: it sees some details better and others worse, such as very fine details. The WPSNR (Weighted PSNR) takes this into account.
+\begin{itemize}
+  \item Before computing the error, it filters the difference between the two images with the contrast sensitivity of the eye (CSF, Contrast Sensitivity Function). So the errors that are hard to see weigh less.
+  \item It works on a single channel. For colour images we use the luminance, that is, the brightness of the image: $Y = 0.299\,R + 0.587\,G + 0.114\,B$.
+  \item The WPSNR is also measured in dB, and is read like the PSNR: the higher it is, the less the change can be seen.
+\end{itemize}
+The code comes from that of the watermarking lab of the course. We changed only two things: the luminance for colour images, and the filter computed with the FFT. The result is identical, but about 25 times faster.
+
+% ---------------------------------------------------------------------------
+\subsection{What happens to the images after the attack}
+\label{sec:metrics-transforms}
+
+An attacked image rarely stays as it is. It is saved, uploaded to a social network, sent in a chat. These operations can erase the change of the attack, which is very small. This is why, before measuring, we apply two transformations to the attacked images.
+
+\subsubsection{8-bit quantisation}
+During the attack, the pixels are decimal numbers. In a PNG file, instead, each colour of each pixel has only 256 possible values, that is, steps of 1/255.
+\begin{itemize}
+  \item Before measuring, we round each value to the nearest multiple of 1/255, as if we saved the image as PNG.
+  \item A change smaller than half a step disappears. With $\varepsilon = 1/255$ this can matter a lot.
+  \item We do this in all the experiments: we measure only images that could really exist as files.
+\end{itemize}
+
+\subsubsection{JPEG compression}
+JPEG is the most used format for photos, and it is the format in which social networks recompress images.
+\begin{itemize}
+  \item JPEG splits the image into squares of $8\times8$ pixels and discards the finest details, which the eye sees little. The change of the attack is also made mostly of fine details: JPEG can erase it.
+  \item The quality goes from 1 to 100: the lower it is, the more details are lost. We use the qualities 95, 75 and 50.
+  \item We compress in memory, without writing files, with the Pillow library. We use its standard settings: the colour is stored at half resolution (4:2:0), as almost all programs and social networks do.
+  \item After the compression we measure the ASR again. So we see whether the attack survives. The choices on the data (for example, the exclusion of Firefly) are in Section~\ref{sec:experiments-jpeg}.
+\end{itemize}
+The JPEG code also comes from the watermarking lab. We extended it to colour images and to batches of images.
+
+The same file also contains other transformations: blur, resizing and noise. In the main experiments we use only the quantisation and JPEG.
+
+% ---------------------------------------------------------------------------
+\subsection{Checks}
+\label{sec:metrics-checks}
+
+We checked that the measures give the expected values.
+\begin{itemize}
+  \item PSNR: if each pixel changes by exactly 1/255, the PSNR is 48.13~dB, the expected value (Table~\ref{tab:psnr-eps}).
+  \item WPSNR: it gives exactly the same values as the code of the lab.
+  \item JPEG: it gives, pixel by pixel, the same image as the code of the lab, at qualities 95, 75 and 50.
+  \item ASR and AUC: they give the same values as examples computed by hand.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\subsection{Python files}
+\label{sec:metrics-files}
+
+Table~\ref{tab:metrics-files} lists the files used. They are all in \repolink{src/common}.
+
+\begin{table}[H]
+\centering
+\caption{The Python files of the metrics and of the transformations.}
+\label{tab:metrics-files}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{ll}
+\toprule
+File & What it does \\
+\midrule
+\texttt{metrics.py}    & computes ASR, AUC, ROC curve, PSNR and WPSNR \\
+\texttt{transforms.py} & 8-bit quantisation, JPEG, blur, resizing, noise \\
+\bottomrule
+\end{tabular}
+\end{table}

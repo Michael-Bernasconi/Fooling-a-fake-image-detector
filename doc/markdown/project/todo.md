@@ -109,17 +109,22 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 - [ ] Python files: `fgsm.py`, `pgd.py`, `compare_torchattacks.py`
 
 ### V. Metrics (`05-metrics.tex`)
-- [ ] A. ASR (only on fakes detected before the attack)
-- [ ] B. AUC and ROC
-- [ ] C. PSNR (and WPSNR)
-- [ ] D. Post-attack transformations: JPEG, 8-bit quantization
-- [ ] Python files: `metrics.py`, `transforms.py`
+- [x] A. Three questions, three metrics (+ Table: question → metric → how to read it); score P(fake), threshold 0.5
+- [x] B. ASR: definition and formula, only on fakes detected before the attack, how many remain per detector (DALL·E 3: only 4), transfer (count the fakes detected by the target)
+- [x] C. AUC and ROC: why the ASR is not enough (threshold), ROC curve, AUC = Pr(s_fake > s_real), how to read it (< 0.5 = inverted), per generator on the crops + average
+- [x] D. PSNR (+ Table: minimum PSNR per ε, 48.13 / 42.11 / 36.09 / 30.07 dB; FGSM close to the minimum) and WPSNR (CSF, luminance, code from the course lab)
+- [x] E. After the attack: 8-bit quantization, JPEG (quality 95 / 75 / 50, Pillow, 4:2:0); blur / resize / noise only mentioned
+- [x] F. Checks (PSNR 48.13 dB at 1/255, WPSNR and JPEG identical to the lab code, ASR / AUC on hand-computed examples)
+- [x] G. Python files: `metrics.py`, `transforms.py`
+- [ ] After the experiments, re-read and align: threshold 0.5, quantization in every experiment, only JPEG as transformation, AUC after the attack on all fakes or only the detected ones, keep or drop WPSNR
+- [ ] "Above ~40 dB the change is invisible": rule of thumb without a citation (keep, soften or cite)
 
 ### VI. Experiments (`06-experiments.tex`)
 - [WIP] A. Which data for which detector (+ Table IV: experiment → detector → data)
 - [ ] Remove the overlap with III.F–G (clean results and "which data for which detector" are already there): refer to Section III instead of repeating
 - [WIP] B. Common rules
 - [ ] B. Common rules: attack settings (PGD steps and step size, threshold, seed) (`\todo`)
+- [ ] B. Common rules: the reason for the per-generator AUC is "9 times more fakes", but the AUC does not depend on the class ratio; use the reason of V.C (one AUC would mix easy and hard generators)
 - [WIP] C. ε budget
 - [WIP] D. Transfer
 - [WIP] E. Robustness to JPEG
