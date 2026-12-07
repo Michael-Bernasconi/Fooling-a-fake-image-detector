@@ -23,8 +23,8 @@ All models take images in **[0, 1]** as input: resizing and normalization live *
 - [x] Small CNN: write it and train it on CIFAKE; add an internal resize (224×224 → 32×32) as the first layer, so it can take the Synthbuster/RAISE crops — `src/detectors/small_cnn.py`, test accuracy 0.971, AUC 0.996 (doc `small_cnn.md`)
 - [x] ResNet-18: start from the **ImageNet pre-trained** weights, replace the last layer with a 2-class one, fine-tune on CIFAKE with images upscaled to **at least 64×64**; put the resize and the ImageNet normalization inside the model — `src/detectors/resnet18.py`, test accuracy 0.985, AUC 0.999 (doc `resnet18.md`)
 - [x] UnivFD: download the weights and load the model (resize/normalization inside the model too) — `src/detectors/univfd.py`, same output as the authors' pipeline; quick check on 100 crops per source (doc `univfd.md`). For the attacks use batch size 8 (16 does not fit in 6 GB)
-- [x] Check that all 3 work well on clean images (accuracy, AUC): CNN and ResNet-18 on CIFAKE, UnivFD on Synthbuster + RAISE — CNN 0.971 / AUC 0.996, ResNet-18 0.985 / AUC 0.999 (CIFAKE test); UnivFD on all 9,999 crops: accuracy 0.441, AUC 0.539, good only on Firefly and DALL·E 2, below chance on DALL·E 3, Midjourney, GLIDE; 3,721 fakes detected before the attack (doc `univfd.md`) — comment it in the report
-- [x] Measure how CNN and ResNet-18 do on Synthbuster + RAISE (they will probably be poor: domain shift — comment it in the report) — `src/detectors/eval_crops.py`, CSV in `results/detectors/` (doc `eval_crops.md`): mean AUC per generator CNN 0.689, ResNet-18 0.673, UnivFD 0.539; CNN says REAL to most crops, ResNet-18 says FAKE to most crops; both best on SD 1.3/1.4 (the CIFAKE generator)
+- [x] Check that all 3 work well on clean images (accuracy, AUC): CNN and ResNet-18 on CIFAKE, UnivFD on Synthbuster + RAISE — CNN 0.971 / AUC 0.996, ResNet-18 0.985 / AUC 0.999 (CIFAKE test); UnivFD on all 9,999 crops: accuracy 0.441, AUC 0.539, good only on Firefly and DALL·E 2, below chance on DALL·E 3, Midjourney, GLIDE; 3,721 fakes detected before the attack (doc `univfd.md`) — commented in the report (III.F)
+- [x] Measure how CNN and ResNet-18 do on Synthbuster + RAISE (they will probably be poor: domain shift — commented in the report, III.F) — `src/detectors/eval_crops.py`, CSV in `results/detectors/` (doc `eval_crops.md`): mean AUC per generator CNN 0.689, ResNet-18 0.673, UnivFD 0.539; CNN says REAL to most crops, ResNet-18 says FAKE to most crops; both best on SD 1.3/1.4 (the CIFAKE generator)
 - [x] Save the trained models: `data/weights/small_cnn/small_cnn.pt`, `data/weights/resnet18/resnet18.pt`
 - [x] Add `torchattacks` to `requirements.txt`
 - [x] Add CLIP (for UnivFD) to `requirements.txt`
@@ -44,7 +44,8 @@ All models take images in **[0, 1]** as input: resizing and normalization live *
 
 ## 4. Experiments
 Always pass `clean_scores` to the ASR: only fake images correctly detected before the attack count.
-- [ ] AUC on Synthbuster + RAISE: evaluate **per generator** (999 RAISE vs the 1,000 fakes of each generator, `source` column of `data/crops224/index.csv`), plus the average over generators
+- [x] AUC on Synthbuster + RAISE on clean images: evaluate **per generator** (999 RAISE vs the 1,000 fakes of each generator, `source` column of `data/crops224/index.csv`), plus the average over generators — done by `eval_crops.py` (report Table `tab:clean-crops-auc`)
+- [ ] AUC on Synthbuster + RAISE after the attack: same split per generator + average (part of the ε budget)
 - [ ] Fix and write down the attack settings: PGD steps and step size, decision threshold (0.5 on P(fake)), random seed
 - [ ] Before measuring, quantize the attacked images to 8 bits (as if saved to PNG): a perturbation of 1/255 could disappear
 - [ ] **ε budget (white-box):** for ε = 1, 2, 4, 8 /255, measure ASR, AUC and PSNR, **for both FGSM and PGD**
@@ -89,12 +90,16 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 - [x] F. The common evaluation set (+ Table II: all the steps, with the dataset of each step): 1) cut the crops, 2) load the crops, 3) result (+ Table III), 4) limitations
 
 ### III. Detectors (`03-detectors.tex`)
-- [ ] A. Common conventions: input in [0, 1], resize and normalization inside the model, one logit (> 0 = fake)
-- [ ] B. Small CNN: architecture, training on CIFAKE, internal resize 224 → 32
-- [ ] C. ResNet-18: ImageNet weights, 2-class last layer, fine-tuning on CIFAKE at ≥ 64×64, ImageNet normalization inside the model
-- [ ] D. UnivFD: frozen CLIP ViT-L/14 + linear layer, authors' weights, CLIP normalization inside the model
-- [ ] E. Performance on clean images (accuracy, AUC), also CNN / ResNet-18 on the crops (domain shift)
-- [ ] Python files used
+- [x] A. The three detectors (+ Table: origin, parameters, starting weights, training, input size)
+- [x] B. What they have in common: images received, first step = resize inside the model (bilinear + antialias for CNN / ResNet-18, bicubic for UnivFD but never applied), why it is inside the detector (attack on the 224×224 crop), normalization inside, one logit (> 0 = fake, P(fake) ≥ 0.5)
+- [x] C. Small CNN: architecture (+ Table: image through the network), one logit + binary cross-entropy on the logit, training on CIFAKE, data augmentation (horizontal flip only)
+- [x] D. ResNet-18: ImageNet weights, 2-class last layer (z = z_fake − z_real), why 64×64, two learning rates, overfitting explained (val loss up, accuracy up), training settings table
+- [x] E. UnivFD: frozen CLIP ViT-L/14 + linear layer, trained on ProGAN images (Wang et al.), GAN vs diffusion, why CLIP is needed, why we do not train it, how we use it
+- [x] F. Performance on clean images: CIFAKE, crops AUC per generator (AUC < 0.5 = inverted ranking, e.g. 0.091 on DALL·E 3), crops accuracy, limitations
+- [x] G. From clean images to attacks: which data for which detector, what the attacks will measure
+- [x] H. Python files used
+- [x] Technical terms moved to `doc/markdown/project/glossary.md` (the chapter keeps only the detectors)
+- [x] Chapter written in English; no figures
 
 ### IV. Attacks (`04-attacks.tex`)
 - [ ] A. Idea: targeted attack (fake → real), constraint ‖x_adv − x‖∞ ≤ ε, pixels in [0, 1]
@@ -112,6 +117,7 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 
 ### VI. Experiments (`06-experiments.tex`)
 - [WIP] A. Which data for which detector (+ Table IV: experiment → detector → data)
+- [ ] Remove the overlap with III.F–G (clean results and "which data for which detector" are already there): refer to Section III instead of repeating
 - [WIP] B. Common rules
 - [ ] B. Common rules: attack settings (PGD steps and step size, threshold, seed) (`\todo`)
 - [WIP] C. ε budget
@@ -119,7 +125,7 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 - [WIP] E. Robustness to JPEG
 
 ### VII. Results (`07-results.tex`)
-- [ ] A. Performance on clean images
+- [ ] A. Performance on clean images: already in III.F, keep only a short reference (or drop this part)
 - [ ] B. ε budget: plots of ASR, AUC, PSNR vs ε, FGSM and PGD
 - [ ] C. Transfer: source → target table
 - [ ] D. JPEG: ASR vs quality, compared with clean images
@@ -139,6 +145,7 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 ### References (`references.tex`)
 - [x] The 4 papers given by the professor (FGSM, PGD, Carlini & Farid, UnivFD)
 - [x] The datasets: CIFAKE, CIFAR-10, Synthbuster, RAISE
+- [x] Detectors chapter: ResNet, CLIP, ImageNet, ProGAN, Wang et al.
 - [ ] Decide whether to keep CIFAR-10
 - [ ] Check the details of CIFAKE (IEEE Access, vol. 12, 2024) and Synthbuster (IEEE OJSP, 2023)
 

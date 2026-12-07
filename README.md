@@ -121,7 +121,7 @@ p_fake = torch.sigmoid(univfd(x))     # x: (N, 3, 224, 224) in [0, 1]
 │   └── detectors/              #   training history (small CNN, ResNet-18) and clean results on the crops (all three)
 ├── doc/
 │   ├── markdown/               #   all the Markdown documentation, one page per source file
-│   │   ├── project/            #     setup.md (environment + downloads), todo.md (task list)
+│   │   ├── project/            #     setup.md (environment + downloads), todo.md (task list), glossary.md
 │   │   ├── data/               #     datasets.md, download_raise.md, convert_raise.md,
 │   │   │                       #     prepare_crops.md, cifake.md, crops.md
 │   │   ├── detectors/          #     small_cnn.md, resnet18.md, univfd.md, eval_crops.md
@@ -151,6 +151,7 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/), split int
 - **Project** ([`project/`](doc/markdown/project/))
   - [setup.md](doc/markdown/project/setup.md): Python environment (venv) and dataset download
   - [todo.md](doc/markdown/project/todo.md): task list
+  - [glossary.md](doc/markdown/project/glossary.md): all the technical terms of the project, explained simply
 - **Data** ([`data/`](doc/markdown/data/))
   - [datasets.md](doc/markdown/data/datasets.md): how the datasets were built, content, notes for the experiments
   - [download_raise.md](doc/markdown/data/download_raise.md): RAISE-1k download
