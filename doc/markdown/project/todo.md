@@ -44,24 +44,24 @@ All models take images in **[0, 1]** as input: resizing and normalization live *
 
 ## 4. Experiments
 Always pass `clean_scores` to the ASR: only fake images correctly detected before the attack count.
+Code: `src/experiments/run_attacks.py` (one run per source detector) and `src/experiments/summarize.py` (tables + plots), docs `doc/markdown/experiments/`.
 - [x] AUC on Synthbuster + RAISE on clean images: evaluate **per generator** (999 RAISE vs the 1,000 fakes of each generator, `source` column of `data/crops224/index.csv`), plus the average over generators — done by `eval_crops.py` (report Table `tab:clean-crops-auc`)
-- [ ] AUC on Synthbuster + RAISE after the attack: same split per generator + average (part of the ε budget)
-- [ ] Fix and write down the attack settings: PGD steps and step size, decision threshold (0.5 on P(fake)), random seed
-- [ ] Before measuring, quantize the attacked images to 8 bits (as if saved to PNG): a perturbation of 1/255 could disappear
-- [ ] **ε budget (white-box):** for ε = 1, 2, 4, 8 /255, measure ASR, AUC and PSNR, **for both FGSM and PGD**
-  - [ ] CNN and ResNet-18: on **CIFAKE**
-  - [ ] UnivFD: on Synthbuster + RAISE
-- [ ] **Transfer:** craft the attack on one detector and test it on the others
-  - [ ] CNN → UnivFD and ResNet-18 → UnivFD: on Synthbuster + RAISE (224×224 crops); count only the fakes UnivFD detected correctly before the attack
-  - [ ] CNN ↔ ResNet-18: on CIFAKE (both work well there)
-  - [ ] Put everything in one source → target table (white-box on the diagonal)
-  - [ ] If the transfer is weak, comment it in the report (it is a valid result)
-- [ ] **JPEG:** compress the attacked images (quality 95 / 75 / 50) and measure the ASR again
-  - [ ] CNN and ResNet-18: on CIFAKE (same images as their white-box test)
-  - [ ] UnivFD: on Synthbuster + RAISE **without Firefly**
-  - [ ] Baseline: JPEG on the clean images too, to see how much JPEG alone changes the detector (accuracy/AUC)
-- [ ] Save the results (CSV tables + plots)
-- [ ] Save a few example images: original / attacked / difference
+- [x] Fix and write down the attack settings: PGD 10 steps, α = ε/4, random start, best iterate; threshold 0.5 on P(fake); seed 0 (`config.json` of every run)
+- [x] Decide the scope: UnivFD attacked on all the 3,721 fakes it detects; AUC after the attack on the detected fakes only (before vs after, same images)
+- [x] Before measuring, quantize the attacked images to 8 bits (as if saved to PNG), then check the constraints again
+- [x] Write the scripts and test them on 3 images per source (`--limit 3`): all five runs and the summary work
+- [ ] Run: `python -m src.experiments.run_attacks small_cnn cifake` (~5-10 min)
+- [ ] Run: `python -m src.experiments.run_attacks resnet18 cifake` (~5-10 min)
+- [ ] Run: `python -m src.experiments.run_attacks small_cnn crops` (~25 min)
+- [ ] Run: `python -m src.experiments.run_attacks resnet18 crops` (~25 min)
+- [ ] Run: `python -m src.experiments.run_attacks univfd crops` (~7 h, can be stopped and resumed)
+- [ ] Run: `python -m src.experiments.summarize` → `results/experiments/summary/`
+- [ ] Check the results and write the "Check" sections of `run_attacks.md` / `summarize.md` with the real numbers
+- What the runs measure:
+  - **ε budget (white-box):** ε = 1, 2, 4, 8 /255, ASR, AUC (per generator on the crops) and PSNR / WPSNR, FGSM and PGD — CNN and ResNet-18 on CIFAKE, UnivFD on the crops
+  - **Transfer:** CNN ↔ ResNet-18 on CIFAKE; CNN → UnivFD, ResNet-18 → UnivFD (and UnivFD → CNN / ResNet-18) on the crops, counting only the fakes the target detected; one source → target table (white-box on the diagonal); if the transfer is weak, comment it in the report
+  - **JPEG:** quality 95 / 75 / 50 on the attacked images of the white-box runs (UnivFD without Firefly), plus JPEG alone on the clean images as baseline
+  - **Outputs:** CSV tables, plots, example images (original / attacked / change)
 
 ## 5. Report (`doc/report/`)
 In English, IEEE paper style: simple short sentences, no bold. One file per chapter in `doc/report/chapters/`.

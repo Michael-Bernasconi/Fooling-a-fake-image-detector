@@ -92,6 +92,19 @@ p_fake = torch.sigmoid(univfd(x))     # x: (N, 3, 224, 224) in [0, 1]
 - **FGSM** (Goodfellow et al.): one step of size ε in the direction of the sign of the gradient.
 - **PGD** (Madry et al.): many small FGSM steps, each followed by a projection back into the L∞ ball of radius ε.
 
+### Experiments
+
+Run the attacks (ε budget, transfer and JPEG in one pass; results in `results/experiments/`), then build the tables and plots:
+
+```bash
+python -m src.experiments.run_attacks small_cnn cifake   # ~5-10 min
+python -m src.experiments.run_attacks resnet18 cifake    # ~5-10 min
+python -m src.experiments.run_attacks small_cnn crops    # ~25 min (transfer CNN -> UnivFD)
+python -m src.experiments.run_attacks resnet18 crops     # ~25 min (transfer ResNet-18 -> UnivFD)
+python -m src.experiments.run_attacks univfd crops       # ~7 h, can be stopped and resumed
+python -m src.experiments.summarize                      # tables and plots in results/experiments/summary/
+```
+
 ## Repository structure
 
 ```
@@ -101,6 +114,9 @@ p_fake = torch.sigmoid(univfd(x))     # x: (N, 3, 224, 224) in [0, 1]
 │   │   ├── fgsm.py
 │   │   ├── pgd.py
 │   │   └── compare_torchattacks.py  # check: our FGSM/PGD vs torchattacks
+│   ├── experiments/            #   the experiments
+│   │   ├── run_attacks.py      #     attacks + eps budget, transfer and JPEG measures, one source detector per run
+│   │   └── summarize.py        #     tables and plots from the results
 │   ├── common/                 #   shared code used by all the experiments
 │   │   ├── metrics.py          #     PSNR, WPSNR, ASR, AUC / ROC
 │   │   └── transforms.py       #     post-attack transformations: JPEG, blur, resize, noise
@@ -118,7 +134,8 @@ p_fake = torch.sigmoid(univfd(x))     # x: (N, 3, 224, 224) in [0, 1]
 ├── data/                       # NOT versioned: datasets and model weights, filled locally (see doc/markdown/project/setup.md)
 │   └── weights/                #   small_cnn/, resnet18/ (our trained models), univfd/ (authors' linear layer)
 ├── results/                    # results saved by the code (CSV tables, plots)
-│   └── detectors/              #   training history (small CNN, ResNet-18) and clean results on the crops (all three)
+│   ├── detectors/              #   training history (small CNN, ResNet-18) and clean results on the crops (all three)
+│   └── experiments/            #   results of the attacks, one folder per run; summary/ with tables and plots
 ├── doc/
 │   ├── markdown/               #   all the Markdown documentation, one page per source file
 │   │   ├── project/            #     setup.md (environment + downloads), todo.md (task list), glossary.md
@@ -126,7 +143,8 @@ p_fake = torch.sigmoid(univfd(x))     # x: (N, 3, 224, 224) in [0, 1]
 │   │   │                       #     prepare_crops.md, cifake.md, crops.md
 │   │   ├── detectors/          #     small_cnn.md, resnet18.md, univfd.md, eval_crops.md
 │   │   ├── attacks/            #     fgsm.md, pgd.md, compare_torchattacks.md
-│   │   └── evaluation/         #     metrics.md, transforms.md
+│   │   ├── evaluation/         #     metrics.md, transforms.md
+│   │   └── experiments/        #     run_attacks.md, summarize.md
 │   ├── report/                 #   report (LaTeX + PDF)
 │   └── presentation/           #   slides (LaTeX + PDF)
 ├── requirements.txt            # Python dependencies
@@ -171,6 +189,9 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/), split int
 - **Evaluation** ([`evaluation/`](doc/markdown/evaluation/))
   - [metrics.md](doc/markdown/evaluation/metrics.md): PSNR, WPSNR, ASR, AUC / ROC
   - [transforms.md](doc/markdown/evaluation/transforms.md): post-attack transformations (JPEG, blur, resize, noise)
+- **Experiments** ([`experiments/`](doc/markdown/experiments/))
+  - [run_attacks.md](doc/markdown/experiments/run_attacks.md): the attacks of the experiments (ε budget, transfer, JPEG), commands, settings, output
+  - [summarize.md](doc/markdown/experiments/summarize.md): tables and plots of the experiments
 
 ## References
 
