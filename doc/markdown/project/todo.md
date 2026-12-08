@@ -102,11 +102,15 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 - [x] Chapter written in English; no figures
 
 ### IV. Attacks (`04-attacks.tex`)
-- [ ] A. Idea: targeted attack (fake → real), constraint ‖x_adv − x‖∞ ≤ ε, pixels in [0, 1]
-- [ ] B. FGSM: formula, one step
-- [ ] C. PGD: random start, steps and step size, projection, best iterate
-- [ ] D. Checks: ε-ball and [0, 1] after every step, comparison with torchattacks (table of `compare_torchattacks.py`)
-- [ ] Python files: `fgsm.py`, `pgd.py`, `compare_torchattacks.py`
+- [x] A. The idea: targeted attack (fake → real), white-box, only fakes attacked; budget ε and the two rules (‖x_adv − x‖∞ ≤ ε, pixels in [0, 1]), ε-ball; loss log(1 + e^z) (label y = 0 vs logit sign) and gradient w.r.t. the pixels; detector in eval mode
+- [x] B. FGSM: three steps, formula, strengths and weaknesses
+- [x] C. PGD: random start, step, projection (order of the two cuts does not matter), 10 repetitions, best of the 11 images; settings table, why α = ε/4; FGSM vs PGD table
+- [x] D. Checks: rules after every step (tolerance 1e-6); comparison with torchattacks ([0, z] adapter, three comparisons, side-by-side table, same random start, pixel differences, run-to-run variation of the test CNN)
+- [x] E. Limitations: only L∞, white-box, best image chosen by the loss
+- [x] F. Python files: `fgsm.py`, `pgd.py`, `compare_torchattacks.py`
+- [x] Reference added: torchattacks (Kim, arXiv:2010.01950)
+- [x] Comparison with torchattacks run again on 2026-12-08 (new CSV, label `info (best vs last iterate)`); report table and `compare_torchattacks.md` updated
+- [ ] After the experiments, check that the PGD settings of the table match those of VI.B (steps, α, seed)
 
 ### V. Metrics (`05-metrics.tex`)
 - [x] A. Three questions, three metrics (+ Table: question → metric → how to read it); score P(fake), threshold 0.5

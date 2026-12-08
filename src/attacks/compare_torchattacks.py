@@ -10,7 +10,7 @@ Same model, same images, same eps: the two implementations must give the same AS
 Three comparisons per eps:
 - FGSM                                   -> deterministic: must match (same pixels);
 - PGD without random start, last iterate -> deterministic: must match (same pixels);
-- PGD with random start                  -> the random noise differs and our version
+- PGD with random start                  -> same seed, so the same random start; our version
   returns the best iterate (torchattacks the last one): ASR close, ours >= theirs.
 
 Our model returns ONE logit (logit > 0 = FAKE) and uses binary cross-entropy.
@@ -182,7 +182,7 @@ def main():
     ok = True
     for r in rows:
         if r["attack"] == "PGD random-start":
-            verdict = "info (random start differs)"
+            verdict = "info (best vs last iterate)"
         elif abs(r["asr_diff"]) <= a.asr_tol:
             verdict = "MATCH"
         else:
