@@ -50,11 +50,11 @@ Code: `src/experiments/run_attacks.py` (one run per source detector) and `src/ex
 - [x] Decide the scope: UnivFD attacked on all the 3,721 fakes it detects; AUC after the attack on the detected fakes only (before vs after, same images)
 - [x] Before measuring, quantize the attacked images to 8 bits (as if saved to PNG), then check the constraints again
 - [x] Write the scripts and test them on 3 images per source (`--limit 3`): all five runs and the summary work
-- [ ] Run: `python -m src.experiments.run_attacks small_cnn cifake` (~5-10 min)
-- [ ] Run: `python -m src.experiments.run_attacks resnet18 cifake` (~5-10 min)
-- [ ] Run: `python -m src.experiments.run_attacks small_cnn crops` (~25 min)
-- [ ] Run: `python -m src.experiments.run_attacks resnet18 crops` (~25 min)
-- [ ] Run: `python -m src.experiments.run_attacks univfd crops` (~7 h, can be stopped and resumed)
+- [x] Run: `python -m src.experiments.run_attacks small_cnn cifake` (~5-10 min)
+- [x] Run: `python -m src.experiments.run_attacks resnet18 cifake` (~5-10 min)
+- [x] Run: `python -m src.experiments.run_attacks small_cnn crops` (~25 min)
+- [x] Run: `python -m src.experiments.run_attacks resnet18 crops` (~25 min)
+- [x] Run: `python -m src.experiments.run_attacks univfd crops` (~7 h, can be stopped and resumed)
 - [ ] Run: `python -m src.experiments.summarize` → `results/experiments/summary/`
 - [ ] Check the results and write the "Check" sections of `run_attacks.md` / `summarize.md` with the real numbers
 - What the runs measure:

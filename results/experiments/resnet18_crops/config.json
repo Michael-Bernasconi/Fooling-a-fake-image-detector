@@ -1,0 +1,29 @@
+{
+  "source": "resnet18",
+  "data": "crops",
+  "detectors": [
+    "resnet18",
+    "small_cnn",
+    "univfd"
+  ],
+  "eps_255": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "attacks": [
+    "fgsm",
+    "pgd"
+  ],
+  "pgd_steps": 10,
+  "pgd_alpha": "eps / 4",
+  "pgd_random_start": true,
+  "pgd_keep_best": true,
+  "seed": 0,
+  "threshold": 0.5,
+  "quantize_8bit": true,
+  "jpeg_qualities": [],
+  "attacked_images": 3721,
+  "limit": null
+}
