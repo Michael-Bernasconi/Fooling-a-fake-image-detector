@@ -28,6 +28,51 @@ python -m src.experiments.run_attacks univfd crops       # ~7 hours: can be stop
 
 The times are measured on an RTX 4050 Laptop GPU (6 GB). UnivFD takes about 6.6 s per image (8 attacks, JPEG and scores).
 
+### What each command does
+
+All the runs do the same thing: they attack fake images with FGSM and PGD, at ε = 1, 2, 4, 8 /255, and measure what happens. They differ in **which detector is attacked** and **on which images**. The real images are never attacked: they are used only as a reference for the AUC.
+
+| Command | Attack built on | Images attacked | Who judges the attacked images | Question answered |
+|---|---|---|---|---|
+| `small_cnn cifake` | small CNN | the 10,000 CIFAKE test fakes (32×32) | CNN (white-box), ResNet-18 (transfer) | ε budget of the CNN, transfer CNN → ResNet-18, JPEG |
+| `resnet18 cifake` | ResNet-18 | the 10,000 CIFAKE test fakes (32×32) | ResNet-18 (white-box), CNN (transfer) | ε budget of ResNet-18, transfer ResNet-18 → CNN, JPEG |
+| `small_cnn crops` | small CNN | the 3,721 crop fakes that UnivFD detects (224×224) | **UnivFD** (transfer); CNN and ResNet-18 as extra information | transfer CNN → UnivFD |
+| `resnet18 crops` | ResNet-18 | the 3,721 crop fakes that UnivFD detects (224×224) | **UnivFD** (transfer); CNN and ResNet-18 as extra information | transfer ResNet-18 → UnivFD |
+| `univfd crops` | UnivFD | the 3,721 crop fakes that UnivFD detects (224×224) | UnivFD (white-box); CNN and ResNet-18 (transfer) | ε budget of UnivFD, JPEG (without Firefly) |
+
+**1. `small_cnn cifake` — attack the small CNN on CIFAKE.**
+- Attacks the 10,000 fake CIFAKE test images with the CNN (white-box).
+- The CNN judges the attacked images: **ε budget** of the CNN.
+- ResNet-18 judges the same images: **transfer CNN → ResNet-18**.
+- **JPEG:** the attacked images are compressed at quality 95, 75 and 50 and judged again by the CNN. The clean images are compressed too, to see how much JPEG alone changes the CNN.
+- PSNR and WPSNR measure how similar the attacked image stays to the original.
+
+**2. `resnet18 cifake` — the same, attacking ResNet-18.**
+- Same 10,000 fake CIFAKE images, attack built on ResNet-18 (white-box).
+- ResNet-18 judges them: **ε budget** of ResNet-18. The CNN judges them: **transfer ResNet-18 → CNN**.
+- **JPEG** as above, with ResNet-18.
+- Together with run 1 it gives the transfer CNN ↔ ResNet-18 in both directions.
+
+**3. `small_cnn crops` — use the CNN to build an attack against UnivFD.**
+- Attacks only the 3,721 fake crops that UnivFD recognises before the attack: they are the only ones that count in the transfer towards UnivFD.
+- The attack is built on the CNN, directly on the 224×224 crop (the CNN shrinks it to 32×32 inside).
+- UnivFD judges the attacked crops: **transfer CNN → UnivFD**, the main result of this run. CNN and ResNet-18 are saved too, but on the crops they are not reliable: extra information only.
+- No JPEG: this run is only for the transfer.
+- It takes ~25 min because UnivFD must judge every attacked crop (3,721 images × 8 attacks); the attack with the CNN itself is very fast.
+- The first crops run also computes the scores of the three detectors on the clean crops (~6 min) and saves them for the other runs.
+
+**4. `resnet18 crops` — the same, with the attack built on ResNet-18.**
+- Same 3,721 fake crops detected by UnivFD; the attack is built on ResNet-18 (it shrinks the crop to 64×64 inside).
+- UnivFD judges them: **transfer ResNet-18 → UnivFD**. CNN and ResNet-18 are saved as extra information.
+- No JPEG.
+
+**5. `univfd crops` — attack UnivFD directly.**
+- Same 3,721 fake crops; the attack is built on UnivFD (white-box). This is the slow run (~7 h).
+- UnivFD judges them: **ε budget** of UnivFD. CNN and ResNet-18 judge them too: transfer UnivFD → CNN / ResNet-18 (extra).
+- **JPEG:** quality 95, 75 and 50 on the attacked crops, judged again by UnivFD, without Firefly (already JPEG). Plus JPEG alone on the clean crops.
+
+In every run, the ASR of each detector counts only the fakes **that detector** recognised before the attack.
+
 | Option | Default | Meaning |
 |---|---|---|
 | `source` | | detector that is attacked: `small_cnn`, `resnet18`, `univfd` |
