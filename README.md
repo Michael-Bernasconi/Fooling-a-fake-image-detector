@@ -1,13 +1,15 @@
 # Fooling-a-fake-image-detector
 
-### Report and presentation
+FGSM and PGD attacks that make fake images pass as real for three fake-image detectors.
+
+## Report and presentation
 
 [![Report (PDF)](https://img.shields.io/badge/Report-PDF-red?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](doc/report/Michael-Bernasconi-267681-Report.pdf)
 [![Presentation (PDF)](https://img.shields.io/badge/Presentation-PDF-3949AB?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](doc/presentation/Michael-Bernasconi-267681-Presentation.pdf)
 
 ---
 
-### Technologies
+## Technologies
 
 ![Python](https://img.shields.io/badge/Python_3.12-3776AB?style=flat&logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white)
@@ -18,15 +20,16 @@
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat&logo=scikitlearn&logoColor=white)
 ![Pillow](https://img.shields.io/badge/Pillow-image_I%2FO-lightgrey?style=flat)
 ![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=flat)
-![Bash](https://img.shields.io/badge/Bash-4EAA25?style=flat&logo=gnubash&logoColor=white)
 
 ---
 
-### About
+## About
 
-Project for the course *Deepfake Detection and Multimedia Security* (University of Trento): adversarial attacks on fake-image detectors.
+Project for the course *Deepfake Detection and Multimedia Security* (University of Trento, academic year 2026-2027): adversarial attacks on fake-image detectors.
 
 Author: Michael Bernasconi
+
+To reproduce the results from scratch: [setup-fullrun.md](doc/markdown/setup-fullrun.md).
 
 ## AI statement
 
@@ -108,6 +111,8 @@ ASR of PGD (fraction of fake images taken for real) and, for comparison, of rand
 - JPEG: on CIFAKE, compression at quality 75 erases most of the attack: with PGD at ε = 8/255 the success drops from 100% to 30% (small CNN) and to 17% (ResNet-18). On UnivFD the attack survives much better. However, on UnivFD JPEG alone, without any attack, already makes about 30% of the fake images be taken for real.
 
 The complete tables, the plots and the discussion of the results are in the report.
+
+All the plots, as PNG and PDF, are in [results/experiments/summary/plots/](results/experiments/summary/plots/).
 
 ## Repository structure
 

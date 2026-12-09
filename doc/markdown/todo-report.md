@@ -78,7 +78,7 @@ Other:
 
 Checks for every file: it matches the code and the report (same numbers, same settings), the commands work, the links open.
 
-- [ ] [README.md](../../README.md): short overview of the project: goal, what was done, main results, links to the report and to the docs
+- [x] [README.md](../../README.md): short overview of the project: goal, what was done, main results, links to the report and to the docs
 
 - [x] [setup-fullrun.md](setup-fullrun.md): full procedure, from zero to the tables and plots
 - [x] [todo.md](todo.md): nothing important left open
