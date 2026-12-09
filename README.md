@@ -133,20 +133,21 @@ python -m src.experiments.summarize                      # results.md, tables/, 
 │       ├── convert_raise.py    #     converts RAISE-1k TIFF -> sRGB PNG
 │       ├── prepare_crops.py    #     224x224 center crops of RAISE + Synthbuster, with index.csv
 │       └── crops.py            #     loader of the crops, with filters (generator, label, JPEG source)
-├── data/                       # NOT versioned: datasets and model weights, filled locally (see doc/markdown/project/setup.md)
+├── data/                       # NOT versioned: datasets and model weights, filled locally (see doc/markdown/setup-fullrun.md)
 │   └── weights/                #   small_cnn/, resnet18/ (our trained models), univfd/ (authors' linear layer)
 ├── results/                    # results saved by the code (CSV tables, plots)
 │   ├── detectors/              #   training history (small CNN, ResNet-18) and clean results on the crops (all three)
 │   └── experiments/            #   results of the attacks, one folder per run; summary/ with results.md, tables/, plots/, examples/
 ├── doc/
-│   ├── markdown/               #   all the Markdown documentation, one page per source file
-│   │   ├── project/            #     setup.md (environment + downloads), todo.md (task list), todo-report.md (final review), glossary.md
-│   │   ├── data/               #     datasets.md, download_raise.md, convert_raise.md,
-│   │   │                       #     prepare_crops.md, cifake.md, crops.md
-│   │   ├── detectors/          #     small_cnn.md, resnet18.md, univfd.md, eval_crops.md
-│   │   ├── attacks/            #     fgsm.md, pgd.md, compare_torchattacks.md
-│   │   ├── evaluation/         #     metrics.md, transforms.md
-│   │   └── experiments/        #     run_attacks.md, noise_control.md, summarize.md
+│   ├── markdown/               #   all the Markdown documentation, one file per topic, no sub-folders
+│   │   ├── setup-fullrun.md    #     full procedure, from zero to the tables and plots
+│   │   ├── data.md             #     datasets, download, conversion, crops, loaders
+│   │   ├── detectors.md        #     small CNN, ResNet-18, UnivFD, evaluation on the crops
+│   │   ├── attacks.md          #     FGSM, PGD, comparison with torchattacks
+│   │   ├── evaluation.md       #     metrics, post-attack transformations
+│   │   ├── experiments.md      #     run_attacks, noise control, tables and plots
+│   │   ├── todo.md             #     task list
+│   │   └── todo-report.md      #     final review
 │   ├── report/                 #   report (LaTeX + PDF)
 │   └── presentation/           #   slides (LaTeX + PDF)
 ├── requirements.txt            # Python dependencies
@@ -161,41 +162,39 @@ python -m src.experiments.summarize                      # results.md, tables/, 
 | [Synthbuster](https://zenodo.org/records/10066460) | 9,000 fake, 9 generators | 256×256 to 2688×1536 | ~13 GB | UnivFD; transfer attacks (fake, 224×224 crops) |
 | [RAISE-1k](http://loki.disi.unitn.it/RAISE/download.html) | 1,000 real camera photos | up to 4928×3264 | ~22 GB | UnivFD; transfer attacks (real, 224×224 crops) |
 
-- **How to download:** [doc/markdown/project/setup.md](doc/markdown/project/setup.md#3-datasets)
-- **Details and notes:** [doc/markdown/data/datasets.md](doc/markdown/data/datasets.md)
+- **How to download:** [doc/markdown/setup-fullrun.md](doc/markdown/setup-fullrun.md#3-datasets)
+- **Details and notes:** [doc/markdown/data.md](doc/markdown/data.md#datasets)
 
 ## Documentation
 
-All the Markdown documentation is in [`doc/markdown/`](doc/markdown/), split into the same groups as the code.
+All the Markdown documentation is in [`doc/markdown/`](doc/markdown/): one file per topic, in the same groups as the code. Each file has one section per source file.
 
-- **Project** ([`project/`](doc/markdown/project/))
-  - [setup.md](doc/markdown/project/setup.md): Python environment (venv) and dataset download
-  - [todo.md](doc/markdown/project/todo.md): task list
-  - [todo-report.md](doc/markdown/project/todo-report.md): final review, everything to read before submitting
-  - [glossary.md](doc/markdown/project/glossary.md): all the technical terms of the project, explained simply
-- **Data** ([`data/`](doc/markdown/data/))
-  - [datasets.md](doc/markdown/data/datasets.md): how the datasets were built, content, notes for the experiments
-  - [download_raise.md](doc/markdown/data/download_raise.md): RAISE-1k download
-  - [convert_raise.md](doc/markdown/data/convert_raise.md): RAISE-1k conversion from TIFF to sRGB PNG
-  - [prepare_crops.md](doc/markdown/data/prepare_crops.md): 224×224 center crops of RAISE + Synthbuster (common evaluation set)
-  - [cifake.md](doc/markdown/data/cifake.md): CIFAKE loader (train / val / test)
-  - [crops.md](doc/markdown/data/crops.md): loader of the crops, with filters by generator, label and JPEG source
-- **Detectors** ([`detectors/`](doc/markdown/detectors/))
-  - [small_cnn.md](doc/markdown/detectors/small_cnn.md): small CNN: architecture, resize inside the model, training on CIFAKE, results
-  - [resnet18.md](doc/markdown/detectors/resnet18.md): ResNet-18: instructions of the professor, why 64×64, why 2 classes = 1 logit, fine-tuning, results
-  - [univfd.md](doc/markdown/detectors/univfd.md): UnivFD: how it is made, why CLIP is needed, why it is not trained, checks
-  - [eval_crops.md](doc/markdown/detectors/eval_crops.md): evaluation of one detector on all the clean crops (accuracy, AUC per generator, CSV)
-- **Attacks** ([`attacks/`](doc/markdown/attacks/))
-  - [fgsm.md](doc/markdown/attacks/fgsm.md): FGSM
-  - [pgd.md](doc/markdown/attacks/pgd.md): PGD
-  - [compare_torchattacks.md](doc/markdown/attacks/compare_torchattacks.md): comparison of our FGSM / PGD with torchattacks
-- **Evaluation** ([`evaluation/`](doc/markdown/evaluation/))
-  - [metrics.md](doc/markdown/evaluation/metrics.md): PSNR, WPSNR, ASR, AUC / ROC
-  - [transforms.md](doc/markdown/evaluation/transforms.md): post-attack transformations (JPEG, blur, resize, noise)
-- **Experiments** ([`experiments/`](doc/markdown/experiments/))
-  - [run_attacks.md](doc/markdown/experiments/run_attacks.md): the attacks of the experiments (ε budget, transfer, JPEG), commands, settings, output
-  - [noise_control.md](doc/markdown/experiments/noise_control.md): control experiment, random noise with the same budget as the attacks
-  - [summarize.md](doc/markdown/experiments/summarize.md): tables and plots of the experiments
+- [setup-fullrun.md](doc/markdown/setup-fullrun.md): full procedure, from zero to the tables and plots: environment, datasets, data preparation, training, experiments, tables and plots
+- [data.md](doc/markdown/data.md):
+  - [Datasets](doc/markdown/data.md#datasets): how the datasets were built, content, notes for the experiments
+  - [RAISE download](doc/markdown/data.md#srcdatasets_manageddownload_raisepy): RAISE-1k download
+  - [RAISE conversion](doc/markdown/data.md#srcdatasets_managedconvert_raisepy): RAISE-1k conversion from TIFF to sRGB PNG
+  - [crops preparation](doc/markdown/data.md#srcdatasets_managedprepare_cropspy): 224×224 center crops of RAISE + Synthbuster (common evaluation set)
+  - [CIFAKE loader](doc/markdown/data.md#srcdatasets_managedcifakepy): CIFAKE loader (train / val / test)
+  - [crops loader](doc/markdown/data.md#srcdatasets_managedcropspy): loader of the crops, with filters by generator, label and JPEG source
+- [detectors.md](doc/markdown/detectors.md):
+  - [Small CNN](doc/markdown/detectors.md#srcdetectorssmall_cnnpy): architecture, resize inside the model, training on CIFAKE, results
+  - [ResNet-18](doc/markdown/detectors.md#srcdetectorsresnet18py): instructions of the professor, why 64×64, why 2 classes = 1 logit, fine-tuning, results
+  - [UnivFD](doc/markdown/detectors.md#srcdetectorsunivfdpy): how it is made, why CLIP is needed, why it is not trained, checks
+  - [evaluation on the crops](doc/markdown/detectors.md#srcdetectorseval_cropspy): evaluation of one detector on all the clean crops (accuracy, AUC per generator, CSV)
+- [attacks.md](doc/markdown/attacks.md):
+  - [FGSM](doc/markdown/attacks.md#srcattacksfgsmpy): FGSM
+  - [PGD](doc/markdown/attacks.md#srcattackspgdpy): PGD
+  - [comparison with torchattacks](doc/markdown/attacks.md#srcattackscompare_torchattackspy): comparison of our FGSM / PGD with torchattacks
+- [evaluation.md](doc/markdown/evaluation.md):
+  - [Metrics](doc/markdown/evaluation.md#srccommonmetricspy): PSNR, WPSNR, ASR, AUC / ROC
+  - [Transforms](doc/markdown/evaluation.md#srccommontransformspy): post-attack transformations (JPEG, blur, resize, noise)
+- [experiments.md](doc/markdown/experiments.md):
+  - [Running the attacks](doc/markdown/experiments.md#srcexperimentsrun_attackspy): the attacks of the experiments (ε budget, transfer, JPEG), commands, settings, output
+  - [Noise control](doc/markdown/experiments.md#srcexperimentsnoise_controlpy): control experiment, random noise with the same budget as the attacks
+  - [Tables and plots](doc/markdown/experiments.md#srcexperimentssummarizepy): tables and plots of the experiments
+- [todo.md](doc/markdown/todo.md): task list
+- [todo-report.md](doc/markdown/todo-report.md): final review, everything to read before submitting
 
 ## References
 

@@ -5,8 +5,8 @@
 - [x] Download CIFAKE
 - [x] Download Synthbuster
 - [x] Download RAISE-1k (original uncompressed TIFF files)
-- [x] Write `doc/markdown/data/datasets.md`
-- [x] Email the professors and get the answer to the 3 questions (`doc/markdown/project/question.md`)
+- [x] Write `doc/markdown/data/datasets.md` (now the Datasets section of `doc/markdown/data.md`)
+- [x] Email the professors and get the answer to the 3 questions (`doc/markdown/question.md`)
 - [x] Set up the Python environment (PyTorch, torchvision, Pillow, numpy, scikit-learn, matplotlib)
 
 ## 1. Data
@@ -16,26 +16,26 @@
 - [x] Mark the Firefly images (already JPEG-compressed even if saved as `.png`) — `jpeg_source` column of `data/crops224/index.csv`: keep them in the other experiments, exclude them from the JPEG test
 - [x] Save the 224×224 crops once (PNG) so every experiment uses exactly the same images (done by `prepare_crops.py`)
 - [x] PyTorch loader for the crops (images in [0, 1], filter by `source` / `jpeg_source`) — `src/datasets_managed/crops.py`, cache in `data/cache/crops224.pt`
-- [x] Document the new data files (`convert_raise.md`, `prepare_crops.md`, `crops.md`)
+- [x] Document the new data files (`convert_raise.md`, `prepare_crops.md`, `crops.md`; now sections of `data.md`)
 
 ## 2. Detectors
 All models take images in **[0, 1]** as input: resizing and normalization live **inside** the model.
-- [x] Small CNN: write it and train it on CIFAKE; add an internal resize (224×224 → 32×32) as the first layer, so it can take the Synthbuster/RAISE crops — `src/detectors/small_cnn.py`, test accuracy 0.971, AUC 0.996 (doc `small_cnn.md`)
-- [x] ResNet-18: start from the **ImageNet pre-trained** weights, replace the last layer with a 2-class one, fine-tune on CIFAKE with images upscaled to **at least 64×64**; put the resize and the ImageNet normalization inside the model — `src/detectors/resnet18.py`, test accuracy 0.985, AUC 0.999 (doc `resnet18.md`)
-- [x] UnivFD: download the weights and load the model (resize/normalization inside the model too) — `src/detectors/univfd.py`, same output as the authors' pipeline; quick check on 100 crops per source (doc `univfd.md`). For the attacks use batch size 8 (16 does not fit in 6 GB)
-- [x] Check that all 3 work well on clean images (accuracy, AUC): CNN and ResNet-18 on CIFAKE, UnivFD on Synthbuster + RAISE — CNN 0.971 / AUC 0.996, ResNet-18 0.985 / AUC 0.999 (CIFAKE test); UnivFD on all 9,999 crops: accuracy 0.441, AUC 0.539, good only on Firefly and DALL·E 2, below chance on DALL·E 3, Midjourney, GLIDE; 3,721 fakes detected before the attack (doc `univfd.md`) — commented in the report (III.F)
-- [x] Measure how CNN and ResNet-18 do on Synthbuster + RAISE (they will probably be poor: domain shift — commented in the report, III.F) — `src/detectors/eval_crops.py`, CSV in `results/detectors/` (doc `eval_crops.md`): mean AUC per generator CNN 0.689, ResNet-18 0.673, UnivFD 0.539; CNN says REAL to most crops, ResNet-18 says FAKE to most crops; both best on SD 1.3/1.4 (the CIFAKE generator)
+- [x] Small CNN: write it and train it on CIFAKE; add an internal resize (224×224 → 32×32) as the first layer, so it can take the Synthbuster/RAISE crops — `src/detectors/small_cnn.py`, test accuracy 0.971, AUC 0.996 (doc `detectors.md`)
+- [x] ResNet-18: start from the **ImageNet pre-trained** weights, replace the last layer with a 2-class one, fine-tune on CIFAKE with images upscaled to **at least 64×64**; put the resize and the ImageNet normalization inside the model — `src/detectors/resnet18.py`, test accuracy 0.985, AUC 0.999 (doc `detectors.md`)
+- [x] UnivFD: download the weights and load the model (resize/normalization inside the model too) — `src/detectors/univfd.py`, same output as the authors' pipeline; quick check on 100 crops per source (doc `detectors.md`). For the attacks use batch size 8 (16 does not fit in 6 GB)
+- [x] Check that all 3 work well on clean images (accuracy, AUC): CNN and ResNet-18 on CIFAKE, UnivFD on Synthbuster + RAISE — CNN 0.971 / AUC 0.996, ResNet-18 0.985 / AUC 0.999 (CIFAKE test); UnivFD on all 9,999 crops: accuracy 0.441, AUC 0.539, good only on Firefly and DALL·E 2, below chance on DALL·E 3, Midjourney, GLIDE; 3,721 fakes detected before the attack (doc `detectors.md`) — commented in the report (III.F)
+- [x] Measure how CNN and ResNet-18 do on Synthbuster + RAISE (they will probably be poor: domain shift — commented in the report, III.F) — `src/detectors/eval_crops.py`, CSV in `results/detectors/` (doc `detectors.md`): mean AUC per generator CNN 0.689, ResNet-18 0.673, UnivFD 0.539; CNN says REAL to most crops, ResNet-18 says FAKE to most crops; both best on SD 1.3/1.4 (the CIFAKE generator)
 - [x] Save the trained models: `data/weights/small_cnn/small_cnn.pt`, `data/weights/resnet18/resnet18.pt`
 - [x] Add `torchattacks` to `requirements.txt`
 - [x] Add CLIP (for UnivFD) to `requirements.txt`
-- [x] Document the detector files (new folder `doc/markdown/detectors/`): `univfd.md`, `small_cnn.md`, `resnet18.md`
+- [x] Document the detector files (new folder `doc/markdown/detectors/`): `univfd.md`, `small_cnn.md`, `resnet18.md` (now merged into `doc/markdown/detectors.md`)
 
 ## 3. Attacks (from scratch) and evaluation tools
 - [x] Implement FGSM (`src/attacks/fgsm.py`)
 - [x] Implement PGD (`src/attacks/pgd.py`), with projection onto the ε-ball ∩ [0, 1] after every step
 - [x] Check that they work (the ASR must increase with ε): sanity test on a throwaway CNN trained on a CIFAKE subset
 - [x] Explicit check after every step: `|x_adv − x|∞ ≤ ε` and `x_adv ∈ [0, 1]` (FGSM and every PGD iteration) — `check_constraints` in `src/attacks/fgsm.py`, raises an error if violated
-- [x] Write the comparison with `torchattacks` (`src/attacks/compare_torchattacks.py`, doc `compare_torchattacks.md`)
+- [x] Write the comparison with `torchattacks` (`src/attacks/compare_torchattacks.py`, doc `attacks.md`)
 - [x] **Only after that**, run the comparison: `python -m src.attacks.compare_torchattacks` (same model, same ε: FGSM and PGD must give `MATCH`), then write the result in the "Check" section of the docs — all deterministic rows `MATCH`, ASR identical at every ε (`results/attack_check/compare_torchattacks.csv`)
 - [x] Metrics: PSNR, WPSNR, ASR, AUC / ROC (`src/common/metrics.py`)
 - [x] ASR computed only on the fake images the detector classified correctly before the attack (`clean_scores` argument of `attack_success_rate`)
@@ -44,7 +44,7 @@ All models take images in **[0, 1]** as input: resizing and normalization live *
 
 ## 4. Experiments
 Always pass `clean_scores` to the ASR: only fake images correctly detected before the attack count.
-Code: `src/experiments/run_attacks.py` (one run per source detector) and `src/experiments/summarize.py` (tables + plots), docs `doc/markdown/experiments/`.
+Code: `src/experiments/run_attacks.py` (one run per source detector) and `src/experiments/summarize.py` (tables + plots), docs `doc/markdown/experiments.md`.
 - [x] AUC on Synthbuster + RAISE on clean images: evaluate **per generator** (999 RAISE vs the 1,000 fakes of each generator, `source` column of `data/crops224/index.csv`), plus the average over generators — done by `eval_crops.py` (report Table `tab:clean-crops-auc`)
 - [x] Fix and write down the attack settings: PGD 10 steps, α = ε/4, random start, best iterate; threshold 0.5 on P(fake); seed 0 (`config.json` of every run)
 - [x] Decide the scope: UnivFD attacked on all the 3,721 fakes it detects; AUC after the attack on the detected fakes only (before vs after, same images)
@@ -56,7 +56,7 @@ Code: `src/experiments/run_attacks.py` (one run per source detector) and `src/ex
 - [x] Run: `python -m src.experiments.run_attacks resnet18 crops` (~25 min)
 - [x] Run: `python -m src.experiments.run_attacks univfd crops` (~7 h, can be stopped and resumed)
 - [x] Run: `python -m src.experiments.summarize` → `results/experiments/summary/`
-- [x] Check the results: counts match the clean results, PSNR above the minimum, PGD ≥ FGSM; "Check" section of `summarize.md` written with the real numbers
+- [x] Check the results: counts match the clean results, PSNR above the minimum, PGD ≥ FGSM; "Check" section of `summarize.py` in `experiments.md` written with the real numbers
 - [x] Summary reorganised: `summary/results.md` (all tables), `tables/`, `plots/` (PNG + PDF), `examples/`
 - [x] Run: `python -m src.experiments.noise_control` (~10 min) → `results/experiments/noise_control.csv`, then `python -m src.experiments.summarize` again (adds the random-noise line and rows)
 - [x] Figures for the report: every figure has a title and the legend on top, saved as PDF (also the examples); new figure `transfer_eps` (transfer vs ε, with the random noise on the target); "AUC before" in the panel titles of `eps_auc`
@@ -110,7 +110,7 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 - [x] F. Performance on clean images: CIFAKE, crops AUC per generator (AUC < 0.5 = inverted ranking, e.g. 0.091 on DALL·E 3), crops accuracy, limitations
 - [x] G. From clean images to attacks: which data for which detector, what the attacks will measure
 - [x] H. Python files used
-- [x] Technical terms moved to `doc/markdown/project/glossary.md` (the chapter keeps only the detectors)
+- [x] Technical terms moved to `doc/markdown/glossary.md` (the chapter keeps only the detectors)
 - [x] Chapter written in English; no figures
 
 ### IV. Attacks (`04-attacks.tex`)
@@ -121,7 +121,7 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 - [x] E. Limitations: only L∞, white-box, best image chosen by the loss
 - [x] F. Python files: `fgsm.py`, `pgd.py`, `compare_torchattacks.py`
 - [x] Reference added: torchattacks (Kim, arXiv:2010.01950)
-- [x] Comparison with torchattacks run again on 2026-12-08 (new CSV, label `info (best vs last iterate)`); report table and `compare_torchattacks.md` updated
+- [x] Comparison with torchattacks run again on 2026-12-08 (new CSV, label `info (best vs last iterate)`); report table and `attacks.md` updated
 - [x] After the experiments, check that the PGD settings of the table match those of VI.B (steps, α, seed)
 
 ### V. Metrics (`05-metrics.tex`)

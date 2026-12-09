@@ -1,6 +1,6 @@
 """Loader of the 224x224 crops of RAISE + Synthbuster (built by prepare_crops.py).
 
-Layout on disk (see doc/markdown/data/prepare_crops.md):
+Layout on disk (see doc/markdown/data.md, section prepare_crops.py):
     data/crops224/real/raise/<ID>.png
     data/crops224/fake/<generator>/<ID>.png
     data/crops224/index.csv                  one row per crop

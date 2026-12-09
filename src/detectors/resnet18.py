@@ -4,7 +4,7 @@
                               -> ResNet-18 (ImageNet weights, fine-tuned) -> Linear(512 -> 2)
                               -> 1 logit = z_fake - z_real
 
-Instructions of the professor (doc/markdown/project/question.md):
+Instructions of the professor (doc/markdown/question.md):
 - start from the ResNet-18 pre-trained on ImageNet and fine-tune it on CIFAKE;
 - replace the last layer with a 2-class one;
 - upscale the images to at least 64x64;
