@@ -202,7 +202,7 @@ python -m src.experiments.run_attacks univfd crops       # ~7 h (white-box UnivF
 
 - Run them in this order. The first `crops` run also computes the clean scores of the three detectors on the crops (~6 min) and saves them for the other runs.
 - The runs can be stopped (Ctrl+C, shutdown) and resumed. The same command starts again from the first part that is missing, and the result is the same as a run without interruptions. This matters mostly for the UnivFD run.
-- For a quick test of the whole chain, add `--limit 3 --out-dir results/test_run`: only the first 3 images of every source and label are used, and the results go to a separate folder. Always use a separate folder for these tests: the saved parts of a test run would otherwise be reused by the full run. `noise_control` and `summarize` accept the same `--out-dir`. Delete `results/test_run/` afterwards.
+- For a quick test of the whole chain, add `--limit 3 --out-dir results/test_run`: only the first 3 images of every source and label are used, and the results go to a separate folder. Always use a separate folder for these tests: the saved parts of a test run would otherwise be reused by the full run. `summarize` accepts the same `--out-dir`. Skip `noise_control` in this test: it has no `--limit` option and always uses all the images. Delete `results/test_run/` afterwards.
 
 Then the control experiment: random noise of the same size as the attacks, instead of the gradient. It reads the clean scores saved by the runs above, so it must come after them. Details: [experiments.md: Noise control](experiments.md#srcexperimentsnoise_controlpy).
 

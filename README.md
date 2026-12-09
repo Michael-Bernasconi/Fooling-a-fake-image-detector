@@ -167,11 +167,11 @@ python -m src.experiments.summarize                      # results.md, tables/, 
 
 ## Documentation
 
-All the Markdown documentation is in [`doc/markdown/`](doc/markdown/): one file per topic, in the same groups as the code. Each file has one section per source file.
+All the Markdown documentation is in [`doc/markdown/`](doc/markdown/): one file per topic, in the same groups as the code. Each file is a short summary, with one section per source file.
 
 - [setup-fullrun.md](doc/markdown/setup-fullrun.md): full procedure, from zero to the tables and plots: environment, datasets, data preparation, training, experiments, tables and plots
 - [data.md](doc/markdown/data.md):
-  - [Datasets](doc/markdown/data.md#datasets): how the datasets were built, content, notes for the experiments
+  - [Datasets](doc/markdown/data.md#datasets): the three datasets and the things to know about them
   - [RAISE download](doc/markdown/data.md#srcdatasets_manageddownload_raisepy): RAISE-1k download
   - [RAISE conversion](doc/markdown/data.md#srcdatasets_managedconvert_raisepy): RAISE-1k conversion from TIFF to sRGB PNG
   - [crops preparation](doc/markdown/data.md#srcdatasets_managedprepare_cropspy): 224×224 center crops of RAISE + Synthbuster (common evaluation set)
@@ -179,8 +179,8 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/): one file 
   - [crops loader](doc/markdown/data.md#srcdatasets_managedcropspy): loader of the crops, with filters by generator, label and JPEG source
 - [detectors.md](doc/markdown/detectors.md):
   - [Small CNN](doc/markdown/detectors.md#srcdetectorssmall_cnnpy): architecture, resize inside the model, training on CIFAKE, results
-  - [ResNet-18](doc/markdown/detectors.md#srcdetectorsresnet18py): instructions of the professor, why 64×64, why 2 classes = 1 logit, fine-tuning, results
-  - [UnivFD](doc/markdown/detectors.md#srcdetectorsunivfdpy): how it is made, why CLIP is needed, why it is not trained, checks
+  - [ResNet-18](doc/markdown/detectors.md#srcdetectorsresnet18py): ImageNet weights, why 64×64, why 2 classes = 1 logit, fine-tuning, results
+  - [UnivFD](doc/markdown/detectors.md#srcdetectorsunivfdpy): how it is made, why CLIP is needed, results on the crops
   - [evaluation on the crops](doc/markdown/detectors.md#srcdetectorseval_cropspy): evaluation of one detector on all the clean crops (accuracy, AUC per generator, CSV)
 - [attacks.md](doc/markdown/attacks.md):
   - [FGSM](doc/markdown/attacks.md#srcattacksfgsmpy): FGSM
@@ -190,9 +190,9 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/): one file 
   - [Metrics](doc/markdown/evaluation.md#srccommonmetricspy): PSNR, WPSNR, ASR, AUC / ROC
   - [Transforms](doc/markdown/evaluation.md#srccommontransformspy): post-attack transformations (JPEG, blur, resize, noise)
 - [experiments.md](doc/markdown/experiments.md):
-  - [Running the attacks](doc/markdown/experiments.md#srcexperimentsrun_attackspy): the attacks of the experiments (ε budget, transfer, JPEG), commands, settings, output
+  - [Running the attacks](doc/markdown/experiments.md#srcexperimentsrun_attackspy): the attacks of the experiments (ε budget, transfer, JPEG), commands and settings
   - [Noise control](doc/markdown/experiments.md#srcexperimentsnoise_controlpy): control experiment, random noise with the same budget as the attacks
-  - [Tables and plots](doc/markdown/experiments.md#srcexperimentssummarizepy): tables and plots of the experiments
+  - [Tables and plots](doc/markdown/experiments.md#srcexperimentssummarizepy): tables and plots of the experiments, main results
 - [todo.md](doc/markdown/todo.md): task list
 - [todo-report.md](doc/markdown/todo-report.md): final review, everything to read before submitting
 

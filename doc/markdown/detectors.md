@@ -39,7 +39,7 @@ Code: [small_cnn.py](../../src/detectors/small_cnn.py) · command: `python -m sr
 
 ## `src/detectors/resnet18.py`
 
-The ResNet-18 of torchvision, already trained on ImageNet, with a new 2-class last layer, fine-tuned by us on CIFAKE. These are the instructions of the professor ([question.md](question.md)).
+The ResNet-18 of torchvision, already trained on ImageNet, with a new 2-class last layer, fine-tuned by us on CIFAKE. These are the instructions of the professor.
 
 - Inside the model: resize to 64×64, ImageNet normalisation, ResNet-18.
 - CIFAKE images (32×32) are enlarged to 64×64, because at 32×32 the network shrinks them too much. The 224×224 crops are shrunk to 64×64.

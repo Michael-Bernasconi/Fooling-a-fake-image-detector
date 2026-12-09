@@ -55,7 +55,7 @@ Code: [download_raise.py](../../src/datasets_managed/download_raise.py)
 Converts the RAISE photos from TIFF to PNG, at full resolution (about 19 minutes).
 
 - The fake images are PNG. If the real ones were in another format, the detector could learn the format instead of the content.
-- 744 photos are sRGB and are copied unchanged. 256 are Adobe RGB and are converted to sRGB. Without the conversion their colours would look faded, and the detector could learn "faded colours = real photo".
+- 743 photos are sRGB and are copied unchanged. 256 are Adobe RGB and are converted to sRGB. Without the conversion their colours would look faded, and the detector could learn "faded colours = real photo".
 - The corrupt photo is skipped. Result: 999 PNG files.
 
 Code: [convert_raise.py](../../src/datasets_managed/convert_raise.py)

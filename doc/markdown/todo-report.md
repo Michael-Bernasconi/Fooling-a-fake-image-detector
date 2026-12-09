@@ -81,7 +81,6 @@ For every file check: it matches the code and the report (same numbers, same set
 - [ ] [README.md](../../README.md): how to install and run everything, repository structure, links to all the docs
 
 - [x] [setup-fullrun.md](setup-fullrun.md): full procedure, from zero to the tables and plots
-- [x] [glossary.md](glossary.md)
 - [x] [todo.md](todo.md): nothing important left open
 - [x] [data.md](data.md)
 - [x] [detectors.md](detectors.md)
