@@ -140,7 +140,7 @@ python -m src.experiments.summarize                      # results.md, tables/, 
 │   └── experiments/            #   results of the attacks, one folder per run; summary/ with results.md, tables/, plots/, examples/
 ├── doc/
 │   ├── markdown/               #   all the Markdown documentation, one page per source file
-│   │   ├── project/            #     setup.md (environment + downloads), todo.md (task list), glossary.md
+│   │   ├── project/            #     setup.md (environment + downloads), todo.md (task list), todo-report.md (final review), glossary.md
 │   │   ├── data/               #     datasets.md, download_raise.md, convert_raise.md,
 │   │   │                       #     prepare_crops.md, cifake.md, crops.md
 │   │   ├── detectors/          #     small_cnn.md, resnet18.md, univfd.md, eval_crops.md
@@ -171,6 +171,7 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/), split int
 - **Project** ([`project/`](doc/markdown/project/))
   - [setup.md](doc/markdown/project/setup.md): Python environment (venv) and dataset download
   - [todo.md](doc/markdown/project/todo.md): task list
+  - [todo-report.md](doc/markdown/project/todo-report.md): final review, everything to read before submitting
   - [glossary.md](doc/markdown/project/glossary.md): all the technical terms of the project, explained simply
 - **Data** ([`data/`](doc/markdown/data/))
   - [datasets.md](doc/markdown/data/datasets.md): how the datasets were built, content, notes for the experiments

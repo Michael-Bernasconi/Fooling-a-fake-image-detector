@@ -59,7 +59,9 @@ Code: `src/experiments/run_attacks.py` (one run per source detector) and `src/ex
 - [x] Check the results: counts match the clean results, PSNR above the minimum, PGD ≥ FGSM; "Check" section of `summarize.md` written with the real numbers
 - [x] Summary reorganised: `summary/results.md` (all tables), `tables/`, `plots/` (PNG + PDF), `examples/`
 - [x] Run: `python -m src.experiments.noise_control` (~10 min) → `results/experiments/noise_control.csv`, then `python -m src.experiments.summarize` again (adds the random-noise line and rows)
-- Points to comment in the report (from the results):
+- [x] Figures for the report: every figure has a title and the legend on top, saved as PDF (also the examples); new figure `transfer_eps` (transfer vs ε, with the random noise on the target); "AUC before" in the panel titles of `eps_auc`
+- [x] Checked on 400 CIFAKE test files (real and fake): all saved as JPEG quality 75
+- Points to comment in the report (from the results) — all written in VII Results and VIII Discussion:
   - CIFAKE is JPEG at quality 75: recompression at q75 almost erases the perturbation (ASR drops near 0 for ε ≤ 4/255); q50 instead raises the ASR at small ε
   - UnivFD: PGD ASR 1.00 already at 1/255 and AUC after 0.000; FGSM ASR decreases with ε (0.953 → 0.784): one large step overshoots
   - ResNet-18 on the crops: FGSM stays at 0.12–0.23 while PGD reaches 0.97 (same single-step problem)
@@ -79,17 +81,17 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 
 ### 0. Front matter (`00-front-matter.tex`)
 - [x] AI statement (re-read it and adapt it to how AI was really used)
-- [WIP] Abstract: goal, method, detectors, datasets, the 3 questions
-- [ ] Abstract: main results (`\todo`)
-- [WIP] Index terms
+- [x] Abstract: goal, method, detectors, datasets, the 3 questions
+- [x] Abstract: main results
+- [x] Index terms
 - [x] Table of contents
 
 ### I. Introduction (`01-introduction.tex`)
-- [WIP] A. Context
-- [WIP] B. Goal (the 3 questions)
-- [WIP] C. What we do
-- [ ] C. What we do: main results in one or two sentences (`\todo`)
-- [WIP] D. Structure of the report
+- [x] A. Context
+- [x] B. Goal (the 3 questions)
+- [x] C. What we do
+- [x] C. What we do: main results in one or two sentences
+- [x] D. Structure of the report
 
 ### II. Datasets (`02-datasets.tex`)
 - [x] A. What they are for (+ Table I: the three datasets)
@@ -120,7 +122,7 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 - [x] F. Python files: `fgsm.py`, `pgd.py`, `compare_torchattacks.py`
 - [x] Reference added: torchattacks (Kim, arXiv:2010.01950)
 - [x] Comparison with torchattacks run again on 2026-12-08 (new CSV, label `info (best vs last iterate)`); report table and `compare_torchattacks.md` updated
-- [ ] After the experiments, check that the PGD settings of the table match those of VI.B (steps, α, seed)
+- [x] After the experiments, check that the PGD settings of the table match those of VI.B (steps, α, seed)
 
 ### V. Metrics (`05-metrics.tex`)
 - [x] A. Three questions, three metrics (+ Table: question → metric → how to read it); score P(fake), threshold 0.5
@@ -134,37 +136,41 @@ Parts still to write are red `\todo{...}` notes: remove all of them before submi
 - [ ] "Above ~40 dB the change is invisible": rule of thumb without a citation (keep, soften or cite)
 
 ### VI. Experiments (`06-experiments.tex`)
-- [WIP] A. Which data for which detector (+ Table IV: experiment → detector → data)
-- [ ] Remove the overlap with III.F–G (clean results and "which data for which detector" are already there): refer to Section III instead of repeating
-- [WIP] B. Common rules
-- [ ] B. Common rules: attack settings (PGD steps and step size, threshold, seed) (`\todo`)
-- [ ] B. Common rules: the reason for the per-generator AUC is "9 times more fakes", but the AUC does not depend on the class ratio; use the reason of V.C (one AUC would mix easy and hard generators)
-- [WIP] C. ε budget
-- [WIP] D. Transfer
-- [WIP] E. Robustness to JPEG
+- [x] Intro: three experiments + control with random noise
+- [x] A. Which data for which detector: short, refers to III.F (overlap removed); table with the transfer in both directions on the crops and the noise control
+- [x] B. Common rules: threshold, counted fakes (+ table 9,741 / 9,850 / 3,721), 8-bit rounding, per-generator AUC with the right reason; settings table (ε, PGD, seed 0, JPEG qualities)
+- [x] C. ε budget, D. Transfer (counted fakes per target: 940 / 3,550), E. JPEG (2,866 fakes without Firefly, CIFAKE checked: quality 75), F. Control with random noise
+- [x] G. How the experiments are run (five runs) + Python files table
 
 ### VII. Results (`07-results.tex`)
-- [ ] A. Performance on clean images: already in III.F, keep only a short reference (or drop this part)
-- [ ] B. ε budget: plots of ASR, AUC, PSNR vs ε, FGSM and PGD
-- [ ] C. Transfer: source → target table
-- [ ] D. JPEG: ASR vs quality, compared with clean images
-- [ ] E. Example images: original / attacked / difference
+- [x] Colour / line legend common to all figures
+- [x] A. ASR (Fig. eps_asr + table with random noise)
+- [x] B. AUC (Fig. eps_auc + table; why the AUC before of UnivFD is 0.881 and not 0.539)
+- [x] C. PSNR / WPSNR (Fig. eps_psnr + PGD table)
+- [x] D. UnivFD per generator (Fig. univfd_per_generator)
+- [x] E. Transfer (Fig. transfer, Fig. transfer_eps + table with random noise)
+- [x] F. JPEG (Fig. jpeg + PGD table with JPEG alone)
+- [x] G. Examples (Fig. examples)
+- [x] Figures included from `results/experiments/summary/` with `\graphicspath` (rerun `summarize.py` to update them)
 
 ### VIII. Discussion (`08-discussion.tex`)
-- [ ] What works, what does not, and why
-- [ ] FGSM vs PGD
-- [ ] Transfer strength, domain shift CIFAKE → Synthbuster
-- [ ] Effect of JPEG on the perturbation
+- [x] White-box works because of the gradient (noise control, linear explanation of Goodfellow et al.)
+- [x] Why UnivFD is the easiest to fool (input size, linear layer on CLIP)
+- [x] FGSM vs PGD (FGSM worse with larger ε on UnivFD and ResNet-18 on crops; per generator)
+- [x] AUC below 0.5: PGD goes beyond the threshold
+- [x] Transfer: weak CNN ↔ ResNet-18, FGSM > PGD (Kurakin et al.), none towards UnivFD (below noise: reason not sure)
+- [x] JPEG: CIFAKE already at q75, q50 raises the ASR at small ε; UnivFD survives, JPEG alone damages UnivFD
 
 ### IX. Conclusions and limitations (`09-conclusions.tex`)
-- [ ] Short answer to the 3 questions
-- [ ] Limitations (datasets, detectors, attacks)
-- [ ] Future work
+- [x] Short answer to the 3 questions + summary
+- [x] Limitations (data, detectors, attacks and measures)
+- [x] Future work
 
 ### References (`references.tex`)
 - [x] The 4 papers given by the professor (FGSM, PGD, Carlini & Farid, UnivFD)
 - [x] The datasets: CIFAKE, CIFAR-10, Synthbuster, RAISE
 - [x] Detectors chapter: ResNet, CLIP, ImageNet, ProGAN, Wang et al.
+- [x] Discussion: Kurakin et al. (one-step attacks transfer better)
 - [ ] Decide whether to keep CIFAR-10
 - [ ] Check the details of CIFAKE (IEEE Access, vol. 12, 2024) and Synthbuster (IEEE OJSP, 2023)
 

@@ -67,16 +67,17 @@ All the main numbers in markdown tables, in the order of the report: ASR, AUC be
 | `eps_psnr` | PSNR and WPSNR against ε, all detectors; dotted line = lowest PSNR the ε-ball allows | ε budget |
 | `univfd_per_generator` | ASR of FGSM on UnivFD, one group of bars per generator, with the number of fakes counted (PGD is 1.00 everywhere, written in the title) | ε budget |
 | `transfer` | source → target ASR at ε = 8/255, one matrix per dataset and attack; the diagonal (bold) is the white-box attack | transfer |
+| `transfer_eps` | ASR on the target against ε for the four main pairs (CNN ↔ ResNet-18 on CIFAKE, CNN / ResNet-18 → UnivFD on the crops), with the random noise on the target | transfer |
 | `jpeg` | ASR against the JPEG quality, one panel per detector and attack, one line per ε; dotted line = JPEG alone | JPEG |
 
-The ε values are evenly spaced on the x axis (each one is twice the previous one).
+Every figure has a title on top and its legend under the title. The ε values are evenly spaced on the x axis (each one is twice the previous one). The report includes the PDF files directly: `doc/report/Michael-Bernasconi-267681-Report.tex` sets `\graphicspath` to `plots/` and `examples/`, so after running `summarize.py` again the report picks up the new figures.
 
 ### `examples/`
 
 | File | Content |
 |---|---|
 | `examples.png` / `.pdf` | for the report: one row per white-box detector (an image it recognised before the attack); columns: original, PGD at 1/255, PGD at 8/255, change at 8/255 amplified (grey = 0, white = +ε, black = −ε); P(fake) under each image |
-| `examples_<source>_<data>.png` | the same for all the saved examples of each run |
+| `examples_<source>_<data>.png` / `.pdf` | the same for all the saved examples of each run |
 
 ## Notes
 

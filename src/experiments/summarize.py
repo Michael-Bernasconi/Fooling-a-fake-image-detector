@@ -240,9 +240,17 @@ def eps_points(table, det, atk, metric):
     return [vals.get(k, np.nan) for k in EPS_255]
 
 
-def shared_legend(fig, handles, ncol):
-    fig.legend(handles=handles, loc="upper center", ncol=ncol, frameon=False, bbox_to_anchor=(0.5, 1.0))
-    fig.tight_layout(rect=(0, 0, 1, 0.88))
+def finish(fig, plots_dir, name, title, handles=None, legend_fontsize=8):
+    """Title on top, then the legend (if any), then the panels; saved as PDF (for the report) and PNG."""
+    h = fig.get_figheight()
+    title_h = 0.32 / h
+    leg_h = 0.3 / h if handles else 0
+    fig.tight_layout(rect=(0, 0, 1, 1 - title_h - leg_h))   # first the panels, then title and legend above them
+    fig.text(0.5, 1 - 0.04 / h, title, ha="center", va="top", fontsize=10)
+    if handles:
+        fig.legend(handles=handles, loc="upper center", ncol=len(handles), frameon=False,
+                   bbox_to_anchor=(0.5, 1 - title_h), fontsize=legend_fontsize)
+    save(fig, plots_dir, name)
 
 
 def plot_eps(plt, plots_dir, table, noise):
@@ -266,11 +274,10 @@ def plot_eps(plt, plots_dir, table, noise):
         ax.set_title(panel_title(det))
         ax.set_ylim(-0.03, 1.03)
         eps_axis(ax)
-    axes[0][0].set_ylabel("ASR")
-    handles = style_handles + ([Line2D([], [], color="grey", ls=":", marker="x", label="random noise")]
+    axes[0][0].set_ylabel("ASR (fakes taken for real)")
+    handles = style_handles + ([Line2D([], [], color="grey", ls=":", marker="x", label="random noise, same size")]
                                if has_noise else [])
-    shared_legend(fig, handles, len(handles))
-    save(fig, plots_dir, "eps_asr")
+    finish(fig, plots_dir, "eps_asr", r"White-box attacks: ASR against the budget $\varepsilon$", handles)
     plt.close(fig)
 
     # AUC after the attack: one panel per detector
@@ -280,16 +287,15 @@ def plot_eps(plt, plots_dir, table, noise):
             ax.plot(x, eps_points(table, det, atk, "auc_after"), color=COLORS[det], **ATK_STYLE[atk])
         before = next(r["auc_before"] for r in table if r["detector"] == det)
         ax.axhline(before, color="black", lw=0.8, ls="-.")
-        ax.text(len(EPS_255) - 1, before - 0.02, f"before: {before:.2f}", ha="right", va="top", fontsize=7)
         ax.axhline(0.5, color="grey", lw=0.8, ls=":")
-        ax.set_title(panel_title(det))
+        ax.set_title(f"{panel_title(det)}\nAUC before = {before:.3f}", fontsize=9)
         ax.set_ylim(-0.03, 1.03)
         eps_axis(ax)
     axes[0][0].set_ylabel("AUC after the attack")
     handles = style_handles + [Line2D([], [], color="black", lw=0.8, ls="-.", label="AUC before the attack"),
                                Line2D([], [], color="grey", lw=0.8, ls=":", label="chance (0.5)")]
-    shared_legend(fig, handles, len(handles))
-    save(fig, plots_dir, "eps_auc")
+    finish(fig, plots_dir, "eps_auc", r"White-box attacks: AUC after the attack against the budget $\varepsilon$",
+           handles)
     plt.close(fig)
 
     # PSNR and WPSNR: two panels, all detectors
@@ -302,10 +308,12 @@ def plot_eps(plt, plots_dir, table, noise):
             ax.plot(x, [PSNR_MIN[k] for k in EPS_255], color="black", lw=1, ls=":")
         eps_axis(ax)
         ax.set_ylabel(ylabel)
+    axes[0].set_title("PSNR")
+    axes[1].set_title("WPSNR (weighted by the eye)")
     handles = ([Line2D([], [], color=COLORS[d], lw=2, label=NAMES[d]) for d in dets] + style_handles
                + [Line2D([], [], color="black", lw=1, ls=":", label="lowest possible PSNR")])
-    shared_legend(fig, handles, len(handles))
-    save(fig, plots_dir, "eps_psnr")
+    finish(fig, plots_dir, "eps_psnr", r"White-box attacks: similarity to the original against the budget $\varepsilon$",
+           handles, legend_fontsize=7)
     plt.close(fig)
 
 
@@ -337,11 +345,45 @@ def plot_transfer(plt, plots_dir, tr, k=8):
             ax.set_yticklabels([NAMES[d] for d in order])
             ax.set_xlabel("target (judges the image)")
             ax.set_ylabel("source (builds the attack)")
-            ax.set_title(f"{atk.upper()}, {DATA_NAMES[data] if data == 'cifake' else 'crops'}, "
-                         rf"$\varepsilon$ = {k}/255")
+            ax.set_title(f"{atk.upper()}, {'CIFAKE' if data == 'cifake' else 'crops'}")
             ax.grid(False)
-    fig.tight_layout()
-    save(fig, plots_dir, "transfer")
+    finish(fig, plots_dir, "transfer",
+           rf"Transfer: ASR on the target at $\varepsilon$ = {k}/255 (diagonal, in bold = white-box)")
+    plt.close(fig)
+
+
+TRANSFER_PAIRS = [("cifake", "small_cnn", "resnet18"), ("cifake", "resnet18", "small_cnn"),
+                  ("crops", "small_cnn", "univfd"), ("crops", "resnet18", "univfd")]
+
+
+def plot_transfer_eps(plt, plots_dir, tr, noise):
+    """ASR on the target against eps for the main source -> target pairs, with the random noise on the target."""
+    from matplotlib.lines import Line2D
+    pairs = [p for p in TRANSFER_PAIRS if any((r["data"], r["source"], r["target"]) == p for r in tr)]
+    if not pairs:
+        return
+    x = range(len(EPS_255))
+    fig, axes = plt.subplots(1, len(pairs), figsize=(1.9 * len(pairs), 2.6), sharey=True, squeeze=False)
+    top = 0
+    for ax, (data, s, t) in zip(axes[0], pairs):
+        for atk in ATTACKS:
+            v = {r["eps_255"]: r["asr"] for r in tr if (r["data"], r["source"], r["target"], r["attack"]) == (data, s, t, atk)}
+            ys = [v.get(k, np.nan) for k in EPS_255]
+            top = max(top, np.nanmax(ys))
+            ax.plot(x, ys, color=COLORS[s], **ATK_STYLE[atk])
+        if any((t, k) in noise for k in EPS_255):
+            ys = [noise.get((t, k), np.nan) for k in EPS_255]
+            top = max(top, np.nanmax(ys))
+            ax.plot(x, ys, color="grey", ls=":", marker="x")
+        ax.set_title(f"{NAMES[s]} → {NAMES[t]}\n({'CIFAKE' if data == 'cifake' else 'crops'})", fontsize=9)
+        eps_axis(ax)
+    axes[0][0].set_ylim(0, top * 1.1 + 0.01)
+    axes[0][0].set_ylabel("ASR on the target")
+    handles = [Line2D([], [], color="dimgray", label="FGSM", **ATK_STYLE["fgsm"]),
+               Line2D([], [], color="dimgray", label="PGD", **ATK_STYLE["pgd"])]
+    if noise:
+        handles.append(Line2D([], [], color="grey", ls=":", marker="x", label="random noise on the target"))
+    finish(fig, plots_dir, "transfer_eps", r"Transfer: ASR on the target against the budget $\varepsilon$", handles)
     plt.close(fig)
 
 
@@ -370,10 +412,10 @@ def plot_jpeg(plt, plots_dir, jp):
                 ax.set_xlabel("JPEG quality")
         axes[i][0].set_ylabel("ASR")
     handles, labels = axes[0][0].get_legend_handles_labels()
-    fig.legend(handles, [f"attack, $\\varepsilon$ = {l}" if "/" in l else "no attack, JPEG alone" for l in labels],
-               loc="upper center", ncol=len(labels), frameon=False, bbox_to_anchor=(0.5, 1.0), fontsize=7)
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
-    save(fig, plots_dir, "jpeg")
+    for hd, l in zip(handles, labels):
+        hd.set_label(f"attack, $\\varepsilon$ = {l}" if "/" in l else "no attack, JPEG alone")
+    finish(fig, plots_dir, "jpeg", "Robustness to JPEG: ASR after compressing the attacked images", handles,
+           legend_fontsize=7)
     plt.close(fig)
 
 
@@ -396,10 +438,10 @@ def plot_per_generator(plt, plots_dir, per_gen):
     ax.set_ylim(0, 1.05)
     ax.set_ylabel("ASR of FGSM")
     pgd_all = all(r["asr"] == 1.0 for r in rows if r["attack"] == "pgd")
-    ax.set_title("UnivFD, FGSM per generator" + (" (PGD: ASR = 1.00 everywhere)" if pgd_all else ""), pad=22)
-    ax.legend(ncol=4, loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False, fontsize=7)
-    fig.tight_layout()
-    save(fig, plots_dir, "univfd_per_generator")
+    handles, _ = ax.get_legend_handles_labels()
+    finish(fig, plots_dir, "univfd_per_generator",
+           "UnivFD: ASR of FGSM per generator" + (" (PGD reaches 1.00 on every generator)" if pgd_all else ""),
+           handles, legend_fontsize=7)
     plt.close(fig)
 
 
@@ -419,7 +461,7 @@ def example_figures(plt, out_dir, ex_dir, runs, cleans):
         notes = [f"P(fake) = {clean[i][2]:.2f}" if clean and i in clean else "",
                  f"P(fake) = {p_of[(i, k_lo)]:.2f}" if (i, k_lo) in p_of else "",
                  f"P(fake) = {p_of[(i, k_hi)]:.2f}" if (i, k_hi) in p_of else "",
-                 "grey = 0, white = +ε, black = −ε"]
+                 "per colour: grey = 0, light = +ε, dark = −ε"]
         for ax, img, note in zip(row, (x, lo, hi, change(hi, x)), notes):
             ax.imshow(img, interpolation="nearest")
             ax.set_xticks([])
@@ -445,9 +487,10 @@ def example_figures(plt, out_dir, ex_dir, runs, cleans):
             draw_row(axes[r], src, n, idx, p_of, clean)
         for c, title in enumerate(cols):
             axes[0][c].set_title(title, fontsize=8)
-        fig.suptitle(f"Attack built on {NAMES[source]} ({DATA_NAMES[data]})", fontsize=9)
+        fig.suptitle(f"PGD attack built on {NAMES[source]} ({DATA_NAMES[data]})", fontsize=10)
         fig.tight_layout()
-        fig.savefig(os.path.join(ex_dir, f"examples_{source}_{data}.png"), dpi=200)
+        for ext in ("png", "pdf"):
+            fig.savefig(os.path.join(ex_dir, f"examples_{source}_{data}.{ext}"), dpi=200)
         plt.close(fig)
         if (source, data) in WHITE_BOX:
             ok = [n for n in ns if clean and clean[idx[n]][2] >= THRESHOLD]   # detected before the attack
@@ -461,6 +504,7 @@ def example_figures(plt, out_dir, ex_dir, runs, cleans):
             axes[r][0].set_ylabel(f"{NAMES[source]}\n({'CIFAKE' if data == 'cifake' else 'crop'})", fontsize=8)
         for c, title in enumerate(cols):
             axes[0][c].set_title(title, fontsize=8)
+        fig.suptitle("Examples of white-box PGD attacks (one fake image per detector)", fontsize=10)
         fig.tight_layout()
         for ext in ("png", "pdf"):
             fig.savefig(os.path.join(ex_dir, f"examples.{ext}"), dpi=300)
@@ -630,6 +674,7 @@ def main():
     plt = setup_matplotlib()
     plot_eps(plt, plots_dir, table, noise)
     plot_transfer(plt, plots_dir, tr)
+    plot_transfer_eps(plt, plots_dir, tr, noise)
     plot_jpeg(plt, plots_dir, jp)
     plot_per_generator(plt, plots_dir, per_gen)
     example_figures(plt, a.out_dir, ex_dir, runs, cleans)
