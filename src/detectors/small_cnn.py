@@ -29,7 +29,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-INPUT_SIZE = 32
+INPUT_SIZE = 32  # side of the images the network works on (CIFAKE size)
 WEIGHTS_PATH = "data/weights/small_cnn/small_cnn.pt"
 HISTORY_PATH = "results/detectors/small_cnn_training.csv"
 
@@ -78,8 +78,9 @@ class SmallCNN(nn.Module):
 def load_small_cnn(path=WEIGHTS_PATH, device="cpu"):
     """Trained SmallCNN in eval mode, parameters frozen (for evaluation and attacks)."""
     ckpt = torch.load(path, map_location=device)
-    model = SmallCNN(**ckpt["config"]["model"])
+    model = SmallCNN(**ckpt["config"]["model"])  # same architecture settings as in training
     model.load_state_dict(ckpt["state_dict"])
+    # frozen weights: the attacks compute the gradient only with respect to the input
     model.requires_grad_(False)
     return model.to(device).eval()
 
@@ -89,7 +90,8 @@ def predict(model, loader, device):
     """P(fake) and labels of every image of the loader."""
     model.eval()
     scores, labels = [], []
-    for x, y, _ in loader:
+    for x, y, _ in loader:  # the third item (index of the image) is not needed here
+        # sigmoid(logit) = P(fake)
         scores.append(torch.sigmoid(model(x.to(device, non_blocking=True))).cpu())
         labels.append(y)
     return torch.cat(scores), torch.cat(labels)
@@ -101,8 +103,9 @@ def evaluate(model, loader, device):
     from src.datasets_managed.cifake import FAKE, REAL
 
     p, y = predict(model, loader, device)
+    # clamp avoids log(0) = -inf when a probability is exactly 0 or 1
     loss = F.binary_cross_entropy(p.clamp(1e-7, 1 - 1e-7), y.float()).item()
-    acc = ((p >= 0.5).long() == y).float().mean().item()
+    acc = ((p >= 0.5).long() == y).float().mean().item()  # prediction FAKE (1) when P(fake) >= 0.5
     return {"loss": loss, "acc": acc, "auc": auc(p[y == REAL], p[y == FAKE])}
 
 
@@ -117,33 +120,37 @@ def train(epochs=20, batch_size=128, lr=1e-3, weight_decay=5e-4, dropout=0.3, se
 
     from src.datasets_managed.cifake import cifake_loaders
 
-    torch.manual_seed(seed)
+    torch.manual_seed(seed)  # same initial weights and same augmentation at every run
     train_loader, val_loader, test_loader, _ = cifake_loaders(batch_size=batch_size, seed=seed)
     model = SmallCNN(dropout=dropout).to(device)
     n_params = sum(p.numel() for p in model.parameters())
     print(f"SmallCNN: {n_params:,} parameters, training on {device}")
 
+    # AdamW: Adam with decoupled weight decay (L2 regularisation of the weights)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    # cosine schedule over all the training steps: the learning rate goes smoothly from lr to 0
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs * len(train_loader))
 
+    # rows: one line per epoch (history); best: row of the best epoch; best_state: its weights
     rows, best, best_state = [], None, None
     t0 = time.time()
     # Two progress bars: the whole training (epochs done, elapsed, time left) and the current epoch.
     overall = tqdm(range(1, epochs + 1), desc="training", unit="epoch", position=0)
     for epoch in overall:
-        model.train()
-        total, n = 0.0, 0
+        model.train()  # training mode: Dropout on, BatchNorm updates its statistics
+        total, n = 0.0, 0  # sum of the losses and number of images, for the mean train loss
         bar = tqdm(train_loader, desc=f"epoch {epoch}/{epochs}", unit="batch", position=1, leave=False)
         for x, y, _ in bar:
-            x, y = x.to(device, non_blocking=True), y.float().to(device, non_blocking=True)
+            x, y = x.to(device, non_blocking=True), y.float().to(device, non_blocking=True)  # BCE wants float labels
             loss = F.binary_cross_entropy_with_logits(model(x), y)
-            opt.zero_grad(set_to_none=True)
-            loss.backward()
-            opt.step()
-            sched.step()
+            opt.zero_grad(set_to_none=True)  # clear the gradients of the previous step
+            loss.backward()                  # gradient of the loss with respect to the weights
+            opt.step()                       # update the weights
+            sched.step()                     # the schedule advances at every batch, not every epoch
             total, n = total + loss.item() * len(y), n + len(y)
             bar.set_postfix(loss=f"{loss.item():.3f}")
 
+        # end of the epoch: measure the model on the validation set
         val = evaluate(model, val_loader, device)
         row = {"epoch": epoch, "train_loss": round(total / n, 5), "val_loss": round(val["loss"], 5),
                "val_acc": round(val["acc"], 5), "val_auc": round(val["auc"], 5)}
@@ -151,6 +158,7 @@ def train(epochs=20, batch_size=128, lr=1e-3, weight_decay=5e-4, dropout=0.3, se
         is_best = best is None or val["acc"] > best["val_acc"]
         if is_best:
             best = row
+            # copy of the weights on the CPU: later epochs change the model in place
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
         overall.set_postfix(val_acc=f"{val['acc']:.4f}", best=f"{best['val_acc']:.4f}")
         tqdm.write(f"epoch {epoch:2d}  train loss {row['train_loss']:.4f}  val loss {row['val_loss']:.4f}  "
@@ -164,6 +172,7 @@ def train(epochs=20, batch_size=128, lr=1e-3, weight_decay=5e-4, dropout=0.3, se
     print(f"\nbest epoch {best['epoch']} (val acc {best['val_acc']:.4f}); training took {minutes:.1f} min")
     print(f"TEST (20,000 images): accuracy {test['acc']:.4f}  AUC {test['auc']:.4f}  loss {test['loss']:.4f}")
 
+    # checkpoint: the best weights + the settings needed to rebuild the model + the results
     os.makedirs(os.path.dirname(out), exist_ok=True)
     config = {"model": {"dropout": dropout},
               "train": {"epochs": epochs, "batch_size": batch_size, "lr": lr, "weight_decay": weight_decay,
@@ -173,6 +182,7 @@ def train(epochs=20, batch_size=128, lr=1e-3, weight_decay=5e-4, dropout=0.3, se
                 "val": best, "test": test, "n_params": n_params}, out)
     print(f"weights saved to {out}")
 
+    # training history (one row per epoch), used for the plots of the report
     os.makedirs(os.path.dirname(history), exist_ok=True)
     with open(history, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -185,6 +195,7 @@ def train(epochs=20, batch_size=128, lr=1e-3, weight_decay=5e-4, dropout=0.3, se
 if __name__ == "__main__":
     import argparse
 
+    # command line options, passed to train()
     p = argparse.ArgumentParser(description="Train the small CNN on CIFAKE")
     p.add_argument("--epochs", type=int, default=20)
     p.add_argument("--batch-size", type=int, default=128)

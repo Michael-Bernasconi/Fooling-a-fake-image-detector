@@ -59,6 +59,7 @@ def score_crops(model, crops, batch_size, device, desc="crops"):
     """P(fake) of every crop, in index.csv order. Returns a float tensor (N,)."""
     model.eval()
     scores = []
+    # the loader is not shuffled, so scores[i] belongs to crops.meta[i]
     for x, _, _ in tqdm(crops.loader(batch_size=batch_size), desc=desc, unit="batch"):
         scores.append(torch.sigmoid(model(x.to(device, non_blocking=True))).float().cpu())
     return torch.cat(scores)
@@ -67,28 +68,30 @@ def score_crops(model, crops, batch_size, device, desc="crops"):
 def summary_rows(name, crops, scores, threshold=0.5):
     """Table per source + summary rows, as a list of dicts (same columns as the CSV)."""
     labels = crops.labels
-    real = scores[labels == REAL]
+    real = scores[labels == REAL]  # P(fake) of the real crops: the negatives of every AUC
     sources = ["raise"] + crops.generators
-    rows, aucs = [], []
+    rows, aucs = [], []  # aucs: one AUC per generator, for the mean at the end
     for s in sources:
         idx = crops.indices(sources=s)
         sc = scores[idx]
         if s == "raise":
-            correct = int((sc < threshold).sum())
-            a = None
+            correct = int((sc < threshold).sum())  # real crops: correct if classified REAL
+            a = None                                # no AUC: real against real has no meaning
         else:
-            correct = int((sc >= threshold).sum())
-            a = auc(real, sc)
+            correct = int((sc >= threshold).sum())  # fake crops: correct if classified FAKE
+            a = auc(real, sc)                       # this generator against all the real crops
             aucs.append(a)
         rows.append({"detector": name, "source": s, "label": "REAL" if s == "raise" else "FAKE",
                      "crops": len(sc), "accuracy": round(correct / len(sc), 4),
                      "mean_p_fake": round(sc.mean().item(), 4),
                      "auc_vs_raise": "" if a is None else round(a, 4), "correct": correct})
+    # summary row 1: all the crops together (all the real against all the fakes)
     pred = (scores >= threshold).long()
     correct_all = int((pred == labels).sum())
     rows.append({"detector": name, "source": "all", "label": "all", "crops": len(scores),
                  "accuracy": round(correct_all / len(scores), 4), "mean_p_fake": "",
                  "auc_vs_raise": round(auc(real, scores[labels == FAKE]), 4), "correct": correct_all})
+    # summary row 2: mean of the AUCs per generator (each generator weighs the same)
     rows.append({"detector": name, "source": "mean over generators", "label": "FAKE", "crops": "",
                  "accuracy": "", "mean_p_fake": "", "auc_vs_raise": round(sum(aucs) / len(aucs), 4),
                  "correct": ""})
@@ -96,6 +99,7 @@ def summary_rows(name, crops, scores, threshold=0.5):
 
 
 def print_table(rows):
+    """Print the rows of summary_rows() as an aligned text table."""
     print(f"\n{'source':22s} {'crops':>6s} {'accuracy':>9s} {'mean P(fake)':>13s} {'AUC vs raise':>13s} {'correct':>8s}")
     for r in rows:
         print(f"{r['source']:22s} {str(r['crops']):>6s} {str(r['accuracy']):>9s} {str(r['mean_p_fake']):>13s} "
@@ -103,6 +107,7 @@ def print_table(rows):
 
 
 def write_csv(path, rows):
+    """Write a list of dicts as CSV; the columns are the keys of the first row."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -117,7 +122,7 @@ def main():
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--out-dir", default=OUT_DIR)
     a = p.parse_args()
-    batch_size = a.batch_size or BATCH_SIZE[a.detector]
+    batch_size = a.batch_size or BATCH_SIZE[a.detector]  # default batch size of the chosen detector
 
     t0 = time.time()
     model = load_detector(a.detector, a.device)
@@ -133,6 +138,7 @@ def main():
 
     table = os.path.join(a.out_dir, f"{a.detector}_crops.csv")
     write_csv(table, rows)
+    # one row per crop, in index.csv order (scores[i] is the score of crops.meta[i])
     per_crop = [{"path": m["path"], "source": m["source"], "label": int(crops.labels[i]),
                  "p_fake": round(scores[i].item(), 6)} for i, m in enumerate(crops.meta)]
     scores_file = os.path.join(a.out_dir, f"{a.detector}_crops_scores.csv")

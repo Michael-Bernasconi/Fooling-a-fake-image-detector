@@ -31,13 +31,17 @@ from PIL import Image
 from src.common.metrics import auc
 from src.experiments.run_attacks import ATTACKS, EPS_255, JPEG_QUALITIES, OUT_DIR, THRESHOLD, read_csv, write_csv
 
+# (detector, dataset) of the white-box runs, in the order used in every table and plot
 WHITE_BOX = [("small_cnn", "cifake"), ("resnet18", "cifake"), ("univfd", "crops")]
+# names shown in the tables and plots
 NAMES = {"small_cnn": "Small CNN", "resnet18": "ResNet-18", "univfd": "UnivFD"}
 DATA_NAMES = {"cifake": "CIFAKE", "crops": "Synthbuster + RAISE crops"}
 GEN_NAMES = {"dalle2": "DALL·E 2", "dalle3": "DALL·E 3", "firefly": "Firefly", "glide": "GLIDE",
              "midjourney-v5": "Midjourney v5", "stable-diffusion-1-3": "SD 1.3", "stable-diffusion-1-4": "SD 1.4",
              "stable-diffusion-2": "SD 2", "stable-diffusion-xl": "SD XL"}
-PSNR_MIN = {k: 20 * np.log10(255 / k) for k in EPS_255}   # lowest PSNR allowed by the eps-ball
+# lowest PSNR allowed by the eps-ball: reached when EVERY value changes by exactly eps,
+# then MSE = eps^2 and PSNR = 20 log10(1 / eps) = 20 log10(255 / k)
+PSNR_MIN = {k: 20 * np.log10(255 / k) for k in EPS_255}
 
 
 # ---------------------------------------------------------------------------
@@ -59,8 +63,9 @@ def load_run(out_dir, source, data):
     with open(os.path.join(run_dir, "config.json")) as f:
         config = json.load(f)
     path = os.path.join(run_dir, "attacks.csv")
-    if os.path.exists(path):
+    if os.path.exists(path):  # finished run: attacks.csv is written only at the end
         return read_csv(path), config, False
+    # run still in progress: use the parts saved so far
     parts = sorted(glob.glob(os.path.join(run_dir, "parts", "part_*.csv")))
     if not parts:
         return None
@@ -73,6 +78,7 @@ def detected(clean):
 
 
 def fmt(v, nd=3):
+    """Round to `nd` decimals for the tables; None and NaN become an empty cell."""
     return "" if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v), nd)
 
 
@@ -80,21 +86,25 @@ def fmt(v, nd=3):
 # Metrics on groups of rows
 # ---------------------------------------------------------------------------
 def asr(values):
+    """Fraction of the P(fake) values below the threshold (fakes taken for real); NaN if empty."""
     return float(np.mean([v < THRESHOLD for v in values])) if values else float("nan")
 
 
 def auc_before_after(clean, rows, det, data):
     """AUC (real vs the fakes of `rows`) before and after the attack; on the crops, mean over generators."""
-    real = [p for (_, label, p) in clean.values() if label == 0]
+    real = [p for (_, label, p) in clean.values() if label == 0]  # real images: never attacked
+    # group the fakes: by generator on the crops, one single group on CIFAKE
     groups = {}
     for r in rows:
         groups.setdefault(r["source"] if data == "crops" else "all", []).append(r)
+    # before: clean P(fake) of the same fakes; after: P(fake) of their attacked version
     before = [auc(real, [clean[r["id"]][2] for r in g]) for g in groups.values()]
     after = [auc(real, [float(r[f"p_fake_{det}"]) for r in g]) for g in groups.values()]
     return (float(np.mean(before)), float(np.mean(after))) if before else (float("nan"), float("nan"))
 
 
 def select(rows, attack, k, ids=None):
+    """Rows of one attack at eps = k/255, optionally only for the images in `ids`."""
     return [r for r in rows if r["attack"] == attack and int(r["eps_255"]) == k and (ids is None or r["id"] in ids)]
 
 
@@ -102,17 +112,21 @@ def select(rows, attack, k, ids=None):
 # Tables
 # ---------------------------------------------------------------------------
 def eps_budget(runs, cleans):
+    """Table of the white-box attacks: ASR, AUC, PSNR and WPSNR for every detector, attack and eps.
+
+    Returns (table, per_gen); per_gen has the same metrics per generator (crops only).
+    """
     table, per_gen = [], []
     for source, data in WHITE_BOX:
         if (source, data) not in runs or (data, source) not in cleans:
-            continue
+            continue  # this run has not been done yet
         rows, _, partial = runs[(source, data)]
         clean = cleans[(data, source)]
-        det_ids = detected(clean)
+        det_ids = detected(clean)  # only these fakes count
         real = [p for (_, label, p) in clean.values() if label == 0]
         for atk in ATTACKS:
             for k in EPS_255:
-                sel = select(rows, atk, k, det_ids)
+                sel = select(rows, atk, k, det_ids)  # the counted fakes, for this attack and eps
                 if not sel:
                     continue
                 b, a = auc_before_after(clean, sel, source, data)
@@ -135,11 +149,13 @@ def eps_budget(runs, cleans):
 
 
 def transfer(runs, cleans):
+    """ASR on every target detector of every run (source = target is the white-box case)."""
     table = []
     for (source, data), (rows, config, partial) in sorted(runs.items()):
-        for target in config["detectors"]:
+        for target in config["detectors"]:  # every detector that scored the attacked images
             if (data, target) not in cleans:
                 continue
+            # the fakes counted are those the TARGET detected before the attack
             det_ids = detected(cleans[(data, target)])
             for atk in ATTACKS:
                 for k in EPS_255:
@@ -153,6 +169,7 @@ def transfer(runs, cleans):
 
 
 def jpeg_tables(out_dir, runs, cleans):
+    """ASR after JPEG (table) and the effect of JPEG alone on the clean images (clean_table)."""
     table, clean_table = [], []
     for source, data in WHITE_BOX:
         if (source, data) not in runs or (data, source) not in cleans:
@@ -161,11 +178,12 @@ def jpeg_tables(out_dir, runs, cleans):
         clean = cleans[(data, source)]
         det_ids = detected(clean)
         path = os.path.join(out_dir, f"clean_jpeg_{data}_{source}.csv")
-        cj = {r["id"]: r for r in read_csv(path)} if os.path.exists(path) else {}
-        jpeg_ids = {i for i in det_ids if i in cj}
+        cj = {r["id"]: r for r in read_csv(path)} if os.path.exists(path) else {}  # clean images after JPEG
+        jpeg_ids = {i for i in det_ids if i in cj}  # detected fakes that can enter the JPEG test
         real_ids = [i for i, r in cj.items() if int(r["label"]) == 0]
         if jpeg_ids:  # JPEG alone, on the clean images
-            for q in (None,) + JPEG_QUALITIES:
+            for q in (None,) + JPEG_QUALITIES:  # None = no JPEG, the reference
+                # p(i) = P(fake) of image i at this quality; q=q fixes the current q inside the lambda
                 p = (lambda i: clean[i][2]) if q is None else (lambda i, q=q: float(cj[i][f"p_fake_jpeg{q}"]))
                 real_p, fake_p = [p(i) for i in real_ids], [p(i) for i in jpeg_ids]
                 table.append({"detector": source, "data": data, "attack": "none (JPEG alone)", "eps_255": 0,
@@ -179,6 +197,7 @@ def jpeg_tables(out_dir, runs, cleans):
                                     "auc": fmt(auc(real_p, fake_p))})
         for atk in ATTACKS:  # after the attack
             for k in EPS_255:
+                # only the rows that went through JPEG (empty cell = excluded, e.g. Firefly)
                 sel = [r for r in select(rows, atk, k, det_ids) if r[f"p_fake_{source}_jpeg95"] != ""]
                 if not sel:
                     continue
@@ -194,6 +213,7 @@ def jpeg_tables(out_dir, runs, cleans):
 
 
 def load_noise(out_dir):
+    """{(detector, eps_255): ASR} of the random-noise control, or {} if noise_control.py was not run."""
     path = os.path.join(out_dir, "noise_control.csv")
     if not os.path.exists(path):
         return {}
@@ -203,13 +223,15 @@ def load_noise(out_dir):
 # ---------------------------------------------------------------------------
 # Plots
 # ---------------------------------------------------------------------------
+# one colour per detector, one line style per attack: the same in every figure
 COLORS = {"small_cnn": "#1f77b4", "resnet18": "#ff7f0e", "univfd": "#2ca02c"}
 ATK_STYLE = {"fgsm": dict(ls="--", marker="s"), "pgd": dict(ls="-", marker="o")}
 
 
 def setup_matplotlib():
+    """Import matplotlib without a display and set a common style (small fonts, light grid)."""
     import matplotlib
-    matplotlib.use("Agg")
+    matplotlib.use("Agg")  # draw to files only, no window
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9, "legend.fontsize": 8,
                          "xtick.labelsize": 8, "ytick.labelsize": 8, "axes.spines.top": False,
@@ -219,11 +241,13 @@ def setup_matplotlib():
 
 
 def save(fig, plots_dir, name):
+    """Save the figure twice: PNG (300 dpi) and PDF (vector, for LaTeX)."""
     for ext in ("png", "pdf"):
         fig.savefig(os.path.join(plots_dir, f"{name}.{ext}"), dpi=300)
 
 
 def panel_title(det):
+    """e.g. "Small CNN (CIFAKE)": UnivFD is evaluated on the crops, the others on CIFAKE."""
     data = "CIFAKE" if det != "univfd" else "crops"
     return f"{NAMES[det]} ({data})"
 
@@ -236,12 +260,14 @@ def eps_axis(ax):
 
 
 def eps_points(table, det, atk, metric):
+    """Values of `metric` for one detector and attack, one per eps (NaN if missing)."""
     vals = {r["eps_255"]: r[metric] for r in table if r["detector"] == det and r["attack"] == atk}
     return [vals.get(k, np.nan) for k in EPS_255]
 
 
 def finish(fig, plots_dir, name, title, handles=None, legend_fontsize=8):
     """Title on top, then the legend (if any), then the panels; saved as PDF (for the report) and PNG."""
+    # heights of the title and legend bands, as fractions of the figure height (0.32 and 0.3 inches)
     h = fig.get_figheight()
     title_h = 0.32 / h
     leg_h = 0.3 / h if handles else 0
@@ -254,11 +280,14 @@ def finish(fig, plots_dir, name, title, handles=None, legend_fontsize=8):
 
 
 def plot_eps(plt, plots_dir, table, noise):
+    """Three figures of the white-box attacks against eps: ASR, AUC after the attack, PSNR / WPSNR."""
     from matplotlib.lines import Line2D
+    # detectors with results, in the order of WHITE_BOX
     dets = [d for d, _ in WHITE_BOX if any(r["detector"] == d for r in table)]
     if not dets:
         return
-    x = range(len(EPS_255))
+    x = range(len(EPS_255))  # eps on evenly spaced positions (see eps_axis)
+    # legend entries for the line styles (grey: the colour already says the detector)
     style_handles = [Line2D([], [], color="dimgray", label="FGSM", **ATK_STYLE["fgsm"]),
                      Line2D([], [], color="dimgray", label="PGD", **ATK_STYLE["pgd"])]
 
@@ -285,6 +314,7 @@ def plot_eps(plt, plots_dir, table, noise):
     for ax, det in zip(axes[0], dets):
         for atk in ATTACKS:
             ax.plot(x, eps_points(table, det, atk, "auc_after"), color=COLORS[det], **ATK_STYLE[atk])
+        # the AUC before the attack does not depend on the attack or eps: take the first row
         before = next(r["auc_before"] for r in table if r["detector"] == det)
         ax.axhline(before, color="black", lw=0.8, ls="-.")
         ax.axhline(0.5, color="grey", lw=0.8, ls=":")
@@ -328,11 +358,13 @@ def plot_transfer(plt, plots_dir, tr, k=8):
             ax = axes[i][j]
             rows = [r for r in tr if r["data"] == data and r["attack"] == atk and r["eps_255"] == k]
             order = [d for d in NAMES if any(r["source"] == d for r in rows)]
+            # matrix of ASR: row = source, column = target; NaN = pair not computed (left blank)
             M = np.full((len(order), len(order)), np.nan)
             for r in rows:
                 if r["source"] in order and r["target"] in order:
                     M[order.index(r["source"]), order.index(r["target"])] = r["asr"]
             ax.imshow(M, cmap="Blues", vmin=0, vmax=1)
+            # write the value in every cell; white text on dark cells, bold on the diagonal (white-box)
             for s in range(len(order)):
                 for t in range(len(order)):
                     if not np.isnan(M[s, t]):
@@ -352,6 +384,7 @@ def plot_transfer(plt, plots_dir, tr, k=8):
     plt.close(fig)
 
 
+# (dataset, source, target) pairs shown in plot_transfer_eps
 TRANSFER_PAIRS = [("cifake", "small_cnn", "resnet18"), ("cifake", "resnet18", "small_cnn"),
                   ("crops", "small_cnn", "univfd"), ("crops", "resnet18", "univfd")]
 
@@ -364,7 +397,7 @@ def plot_transfer_eps(plt, plots_dir, tr, noise):
         return
     x = range(len(EPS_255))
     fig, axes = plt.subplots(1, len(pairs), figsize=(1.9 * len(pairs), 2.6), sharey=True, squeeze=False)
-    top = 0
+    top = 0  # highest value plotted, to fit the shared y axis to the data
     for ax, (data, s, t) in zip(axes[0], pairs):
         for atk in ATTACKS:
             v = {r["eps_255"]: r["asr"] for r in tr if (r["data"], r["source"], r["target"], r["attack"]) == (data, s, t, atk)}
@@ -388,11 +421,12 @@ def plot_transfer_eps(plt, plots_dir, tr, noise):
 
 
 def plot_jpeg(plt, plots_dir, jp):
+    """ASR against the JPEG quality: one panel per (attack, detector), one line per eps + JPEG alone."""
     dets = [d for d, _ in WHITE_BOX if any(r["detector"] == d for r in jp)]
     if not dets:
         return
-    qs = ["no JPEG"] + list(JPEG_QUALITIES)
-    eps_colors = plt.cm.viridis(np.linspace(0.05, 0.85, len(EPS_255)))
+    qs = ["no JPEG"] + list(JPEG_QUALITIES)  # x axis: from no compression to the strongest
+    eps_colors = plt.cm.viridis(np.linspace(0.05, 0.85, len(EPS_255)))  # one colour per eps
     fig, axes = plt.subplots(len(ATTACKS), len(dets), figsize=(2.7 * len(dets), 2.5 * len(ATTACKS)),
                              sharey=True, squeeze=False)
     for i, atk in enumerate(ATTACKS):
@@ -401,6 +435,7 @@ def plot_jpeg(plt, plots_dir, jp):
                 pts = {r["quality"]: r["asr"] for r in jp if r["detector"] == det and r["attack"] == atk
                        and r["eps_255"] == k}
                 ax.plot(range(len(qs)), [pts.get(q, np.nan) for q in qs], marker="o", color=c, label=f"{k}/255")
+            # eps_255 == 0 marks the rows of JPEG alone (clean fakes, no attack)
             base = {r["quality"]: r["asr"] for r in jp if r["detector"] == det and r["eps_255"] == 0}
             ax.plot(range(len(qs)), [base.get(q, np.nan) for q in qs], color="black", ls=":", marker="x",
                     label="JPEG alone")
@@ -411,6 +446,7 @@ def plot_jpeg(plt, plots_dir, jp):
             if i == len(ATTACKS) - 1:
                 ax.set_xlabel("JPEG quality")
         axes[i][0].set_ylabel("ASR")
+    # one legend for the whole figure, built from the first panel, with longer labels
     handles, labels = axes[0][0].get_legend_handles_labels()
     for hd, l in zip(handles, labels):
         hd.set_label(f"attack, $\\varepsilon$ = {l}" if "/" in l else "no attack, JPEG alone")
@@ -420,23 +456,27 @@ def plot_jpeg(plt, plots_dir, jp):
 
 
 def plot_per_generator(plt, plots_dir, per_gen):
+    """Bar chart of the FGSM ASR on UnivFD per generator, one bar per eps."""
     rows = [r for r in per_gen if r["detector"] == "univfd"]
     if not rows:
         return
+    # generators in the order of GEN_NAMES (unknown names at the end)
     gens = sorted({r["generator"] for r in rows}, key=lambda g: list(GEN_NAMES).index(g) if g in GEN_NAMES else 99)
     counts = {r["generator"]: r["fakes_counted"] for r in rows}
     eps_colors = plt.cm.viridis(np.linspace(0.05, 0.85, len(EPS_255)))
     fig, ax = plt.subplots(figsize=(7.2, 2.8))
-    w = 0.8 / len(EPS_255)
+    w = 0.8 / len(EPS_255)  # width of one bar: the bars of a generator fill 80% of its slot
     for e, (k, c) in enumerate(zip(EPS_255, eps_colors)):
         vals = [next((r["asr"] for r in rows if r["generator"] == g and r["attack"] == "fgsm" and r["eps_255"] == k),
                      np.nan) for g in gens]
+        # shift each eps bar left or right of the generator position, so the bars are side by side
         ax.bar(np.arange(len(gens)) + (e - (len(EPS_255) - 1) / 2) * w, vals, w, color=c,
                label=rf"$\varepsilon$ = {k}/255")
     ax.set_xticks(range(len(gens)))
     ax.set_xticklabels([f"{GEN_NAMES.get(g, g)}\n(n = {counts[g]})" for g in gens], fontsize=7)
     ax.set_ylim(0, 1.05)
     ax.set_ylabel("ASR of FGSM")
+    # PGD is not plotted when it always reaches 1.0: the title says so instead
     pgd_all = all(r["asr"] == 1.0 for r in rows if r["attack"] == "pgd")
     handles, _ = ax.get_legend_handles_labels()
     finish(fig, plots_dir, "univfd_per_generator",
@@ -448,16 +488,18 @@ def plot_per_generator(plt, plots_dir, per_gen):
 def example_figures(plt, out_dir, ex_dir, runs, cleans):
     """Original, PGD at the smallest and largest budget, and the change (amplified), with P(fake) under each image."""
     k_lo, k_hi = min(EPS_255), max(EPS_255)
+    # PNG -> float array in [0, 1], shape (H, W, 3)
     load = lambda p: np.asarray(Image.open(p), dtype=np.float32) / 255
     change = lambda adv, x: np.clip(0.5 + (adv - x) / (2 * k_hi / 255), 0, 1)   # -eps black, 0 grey, +eps white
     cols = ("original", f"PGD, $\\varepsilon$ = {k_lo}/255", f"PGD, $\\varepsilon$ = {k_hi}/255",
             f"change at {k_hi}/255 (amplified)")
 
     def draw_row(row, src, n, idx, p_of, clean):
+        """Draw example n of a run on the 4 axes of `row`, with P(fake) written under each image."""
         x = load(os.path.join(src, f"{n}_original.png"))
         lo = load(os.path.join(src, f"{n}_pgd_eps{k_lo}.png"))
         hi = load(os.path.join(src, f"{n}_pgd_eps{k_hi}.png"))
-        i = idx[n]
+        i = idx[n]  # id of the image
         notes = [f"P(fake) = {clean[i][2]:.2f}" if clean and i in clean else "",
                  f"P(fake) = {p_of[(i, k_lo)]:.2f}" if (i, k_lo) in p_of else "",
                  f"P(fake) = {p_of[(i, k_hi)]:.2f}" if (i, k_hi) in p_of else "",
@@ -471,13 +513,14 @@ def example_figures(plt, out_dir, ex_dir, runs, cleans):
                 sp.set_visible(False)
             ax.set_xlabel(note, fontsize=7)
 
-    combined = []
-    for (source, data), (rows, _, _) in runs.items():
+    combined = []  # one example per white-box run, for the figure of the report
+    for (source, data), (rows, _, _) in runs.items():  # one figure per run
         src = os.path.join(out_dir, f"{source}_{data}", "examples")
         if not os.path.exists(os.path.join(src, "index.csv")):
             continue
-        idx = {r["n"]: r["id"] for r in read_csv(os.path.join(src, "index.csv"))}
+        idx = {r["n"]: r["id"] for r in read_csv(os.path.join(src, "index.csv"))}  # example number -> id
         ids = set(idx.values())
+        # (id, eps) -> P(fake) after PGD, for the example images only
         p_of = {(r["id"], int(r["eps_255"])): float(r[f"p_fake_{source}"]) for r in rows
                 if r["attack"] == "pgd" and r["id"] in ids}
         clean = cleans.get((data, source))
@@ -515,18 +558,21 @@ def example_figures(plt, out_dir, ex_dir, runs, cleans):
 # results.md
 # ---------------------------------------------------------------------------
 def md_table(header, rows):
+    """A Markdown table: header row, separator row, then one row per list of cells."""
     out = ["| " + " | ".join(header) + " |", "|" + "|".join("---" for _ in header) + "|"]
     out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
     return "\n".join(out)
 
 
 def f3(v):
+    """Number with 3 decimals; an empty cell stays empty."""
     return "" if v == "" else f"{v:.3f}"
 
 
 def write_results_md(path, table, per_gen, tr, jp, jp_clean, noise, partial_runs):
+    """Write results.md: all the main tables in Markdown, one section per experiment."""
     eps_h = [f"ε = {k}/255" for k in EPS_255]
-    L = ["# Results of the experiments", "",
+    L = ["# Results of the experiments", "",  # L: the lines of the file
          "Made by `python -m src.experiments.summarize`. Threshold 0.5 on P(fake). The ASR counts only the fakes "
          "the detector recognised before the attack; the AUC compares the real images with the same fakes "
          "(on the crops: one generator at a time, then the mean).", ""]
@@ -591,6 +637,7 @@ def write_results_md(path, table, per_gen, tr, jp, jp_clean, noise, partial_runs
             for r in sel:
                 if (r["source"], r["target"]) not in pairs:
                     pairs.append((r["source"], r["target"]))
+            # order: by source; for each source the white-box row first, then the targets
             pairs.sort(key=lambda p: (list(NAMES).index(p[0]), p[0] != p[1], list(NAMES).index(p[1])))
             rows = []
             for s, t in pairs:
@@ -635,6 +682,7 @@ def write_results_md(path, table, per_gen, tr, jp, jp_clean, noise, partial_runs
 # Main
 # ---------------------------------------------------------------------------
 def main():
+    # command line options
     p = argparse.ArgumentParser(description="Tables and plots of the experiments")
     p.add_argument("--out-dir", default=OUT_DIR, help="folder with the results of run_attacks.py")
     a = p.parse_args()
@@ -645,6 +693,7 @@ def main():
     for d in (tables_dir, plots_dir, ex_dir):
         os.makedirs(d)
 
+    # every run that exists: (source, data) -> (rows, config, partial)
     runs = {}
     for source in NAMES:
         for data in ("cifake", "crops"):
@@ -655,12 +704,14 @@ def main():
     if not runs:
         print(f"no results in {a.out_dir}: run src/experiments/run_attacks.py first")
         return
+    # clean scores of every (dataset, detector) that has them
     cleans = {(data, det): c for data in ("cifake", "crops") for det in NAMES
               if (c := load_clean(a.out_dir, data, det))}
     noise = load_noise(a.out_dir)
     if not noise:
         print("noise_control.csv not found: run src/experiments/noise_control.py to add the random-noise control")
 
+    # 1. tables (CSV and results.md)
     table, per_gen = eps_budget(runs, cleans)
     tr = transfer(runs, cleans)
     jp, jp_clean = jpeg_tables(a.out_dir, runs, cleans)
@@ -671,6 +722,7 @@ def main():
     partial = [f"{s} on {d}" for (s, d), r in runs.items() if r[2]]
     write_results_md(os.path.join(out, "results.md"), table, per_gen, tr, jp, jp_clean, noise, partial)
 
+    # 2. figures
     plt = setup_matplotlib()
     plot_eps(plt, plots_dir, table, noise)
     plot_transfer(plt, plots_dir, tr)

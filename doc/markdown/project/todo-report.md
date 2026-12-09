@@ -43,36 +43,36 @@ For every chapter check: English, simple short sentences, good punctuation, no b
 For every file check: the docstring at the top says what the file does and how to run it, the comments are in English and still true, no dead code, no paths that work only on your PC.
 
 Datasets (`src/datasets_managed/`):
-- [ ] [cifake.py](../../../src/datasets_managed/cifake.py)
-- [ ] [download_raise.py](../../../src/datasets_managed/download_raise.py)
-- [ ] [convert_raise.py](../../../src/datasets_managed/convert_raise.py)
-- [ ] [prepare_crops.py](../../../src/datasets_managed/prepare_crops.py)
-- [ ] [crops.py](../../../src/datasets_managed/crops.py)
+- [x] [cifake.py](../../../src/datasets_managed/cifake.py)
+- [x] [download_raise.py](../../../src/datasets_managed/download_raise.py)
+- [x] [convert_raise.py](../../../src/datasets_managed/convert_raise.py)
+- [x] [prepare_crops.py](../../../src/datasets_managed/prepare_crops.py)
+- [x] [crops.py](../../../src/datasets_managed/crops.py)
 
 Detectors (`src/detectors/`):
-- [ ] [small_cnn.py](../../../src/detectors/small_cnn.py)
-- [ ] [resnet18.py](../../../src/detectors/resnet18.py)
-- [ ] [univfd.py](../../../src/detectors/univfd.py)
-- [ ] [eval_crops.py](../../../src/detectors/eval_crops.py)
+- [x] [small_cnn.py](../../../src/detectors/small_cnn.py)
+- [x] [resnet18.py](../../../src/detectors/resnet18.py)
+- [x] [univfd.py](../../../src/detectors/univfd.py)
+- [x] [eval_crops.py](../../../src/detectors/eval_crops.py)
 
 Attacks (`src/attacks/`):
-- [ ] [fgsm.py](../../../src/attacks/fgsm.py)
-- [ ] [pgd.py](../../../src/attacks/pgd.py)
-- [ ] [compare_torchattacks.py](../../../src/attacks/compare_torchattacks.py)
+- [x] [fgsm.py](../../../src/attacks/fgsm.py)
+- [x] [pgd.py](../../../src/attacks/pgd.py)
+- [x] [compare_torchattacks.py](../../../src/attacks/compare_torchattacks.py)
 
 Metrics and transformations (`src/common/`):
-- [ ] [metrics.py](../../../src/common/metrics.py)
-- [ ] [transforms.py](../../../src/common/transforms.py)
+- [x] [metrics.py](../../../src/common/metrics.py)
+- [x] [transforms.py](../../../src/common/transforms.py)
 
 Experiments (`src/experiments/`):
-- [ ] [run_attacks.py](../../../src/experiments/run_attacks.py)
-- [ ] [noise_control.py](../../../src/experiments/noise_control.py)
-- [ ] [summarize.py](../../../src/experiments/summarize.py)
+- [x] [run_attacks.py](../../../src/experiments/run_attacks.py)
+- [x] [noise_control.py](../../../src/experiments/noise_control.py)
+- [x] [summarize.py](../../../src/experiments/summarize.py)
 
 Other:
-- [ ] [requirements.txt](../../../requirements.txt): all the packages used, nothing extra
-- [ ] [.gitignore](../../../.gitignore): data and weights not versioned
-- [ ] [make_title_figure.py](../../presentation/make_title_figure.py): figure of the title slide
+- [x] [requirements.txt](../../../requirements.txt): all the packages used, nothing extra
+- [x] [.gitignore](../../../.gitignore): data and weights not versioned
+- [x] [make_title_figure.py](../../presentation/make_title_figure.py): figure of the title slide
 
 ## 4. Markdown documentation (`doc/markdown/` and README)
 

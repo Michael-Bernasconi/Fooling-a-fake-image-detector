@@ -24,12 +24,13 @@ from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 
 REAL, FAKE = 0, 1
-CLASSES = {"REAL": REAL, "FAKE": FAKE}
+CLASSES = {"REAL": REAL, "FAKE": FAKE}  # folder name -> label
 DEFAULT_ROOT = "data/archive"
 DEFAULT_CACHE = "data/cache"
 
 
 def _read_rgb(path):
+    """Decode one image file into a (H, W, 3) uint8 numpy array."""
     with Image.open(path) as img:
         return np.asarray(img.convert("RGB"), dtype=np.uint8)
 
@@ -43,11 +44,13 @@ def load_split(split, root=DEFAULT_ROOT, cache_dir=DEFAULT_CACHE, workers=8):
         files:  list of N paths relative to `root` (e.g. "train/FAKE/1000 (10).jpg"),
                 in the same order, to trace an image back to its file.
     """
+    # fast path: the split was already decoded in a previous run
     cache = os.path.join(cache_dir, f"cifake_{split}.pt") if cache_dir else None
     if cache and os.path.exists(cache):
         d = torch.load(cache)
         return d["images"], d["labels"], d["files"]
 
+    # list the files of each class; sorted() gives the same order on every machine
     files, labels = [], []
     for cls, label in CLASSES.items():
         names = sorted(os.listdir(os.path.join(root, split, cls)))
@@ -56,8 +59,10 @@ def load_split(split, root=DEFAULT_ROOT, cache_dir=DEFAULT_CACHE, workers=8):
     if not files:
         raise FileNotFoundError(f"no images in {os.path.join(root, split)}: see doc/markdown/project/setup.md")
 
+    # decode in parallel threads (PIL releases the GIL while decoding); map keeps the order
     with ThreadPoolExecutor(workers) as ex:
         arrays = list(ex.map(_read_rgb, (os.path.join(root, f) for f in files), chunksize=256))
+    # (N, H, W, 3) -> (N, 3, H, W), the PyTorch layout; contiguous() makes the copy compact
     images = torch.from_numpy(np.stack(arrays)).permute(0, 3, 1, 2).contiguous()
     labels = torch.tensor(labels, dtype=torch.int64)
 
@@ -75,6 +80,8 @@ class ImageTensorDataset(Dataset):
     """
 
     def __init__(self, images, labels, indices=None, transform=None):
+        # images and labels are shared, not copied: several datasets (train, val) can use
+        # the same tensors with different indices
         self.images, self.labels = images, labels
         self.indices = torch.arange(len(labels)) if indices is None else indices
         self.transform = transform
@@ -83,8 +90,8 @@ class ImageTensorDataset(Dataset):
         return len(self.indices)
 
     def __getitem__(self, i):
-        j = int(self.indices[i])
-        x = self.images[j].float().div(255)
+        j = int(self.indices[i])  # position of the i-th image of this dataset in the whole split
+        x = self.images[j].float().div(255)  # uint8 -> float in [0, 1], one image at a time
         if self.transform is not None:
             x = self.transform(x)
         return x, int(self.labels[j]), j
@@ -92,20 +99,21 @@ class ImageTensorDataset(Dataset):
 
 def stratified_split(labels, fraction, seed=0):
     """Split indices into (keep, held_out): `fraction` of EACH class goes to held_out."""
-    g = torch.Generator().manual_seed(seed)
+    g = torch.Generator().manual_seed(seed)  # same split for the same seed
     keep, held = [], []
-    for c in labels.unique():
-        idx = (labels == c).nonzero(as_tuple=True)[0]
-        idx = idx[torch.randperm(len(idx), generator=g)]
+    for c in labels.unique():  # one class at a time, so both parts keep the class balance
+        idx = (labels == c).nonzero(as_tuple=True)[0]   # indices of the images of class c
+        idx = idx[torch.randperm(len(idx), generator=g)]  # shuffle them
         n_held = int(round(fraction * len(idx)))
         held.append(idx[:n_held])
         keep.append(idx[n_held:])
+    # sorted indices: the order of the images in the split is preserved
     return torch.cat(keep).sort().values, torch.cat(held).sort().values
 
 
 def random_hflip(x):
     """Horizontal flip with probability 0.5 (the only augmentation: it does not change the generation traces)."""
-    return x.flip(-1) if torch.rand(()) < 0.5 else x
+    return x.flip(-1) if torch.rand(()) < 0.5 else x  # flip(-1) reverses the width axis
 
 
 def cifake_datasets(root=DEFAULT_ROOT, val_fraction=0.1, seed=0, augment=True, cache_dir=DEFAULT_CACHE):
@@ -129,7 +137,8 @@ def cifake_loaders(batch_size=128, root=DEFAULT_ROOT, val_fraction=0.1, seed=0, 
                    num_workers=2, cache_dir=DEFAULT_CACHE):
     """DataLoaders for train (shuffled), validation and test. Returns (train, val, test, files)."""
     train, val, test, files = cifake_datasets(root, val_fraction, seed, augment, cache_dir)
-    g = torch.Generator().manual_seed(seed)
+    g = torch.Generator().manual_seed(seed)  # the shuffling of the training set is reproducible
+    # pin_memory: faster copies to the GPU, only useful when a GPU is present
     kw = dict(batch_size=batch_size, num_workers=num_workers, pin_memory=torch.cuda.is_available())
     return (DataLoader(train, shuffle=True, generator=g, **kw),
             DataLoader(val, shuffle=False, **kw),

@@ -37,6 +37,7 @@ from src.datasets_managed.cifake import FAKE, REAL, ImageTensorDataset
 
 DEFAULT_ROOT = "data/crops224"
 DEFAULT_CACHE = "data/cache"
+# columns of index.csv that hold integers (csv.DictReader reads everything as text)
 INT_FIELDS = ("label", "src_width", "src_height", "crop_x", "crop_y", "jpeg_source", "alpha_opaque", "has_real_pair")
 
 
@@ -49,12 +50,13 @@ def read_index(root=DEFAULT_ROOT):
         rows = list(csv.DictReader(f))
     for r in rows:
         for k in INT_FIELDS:
-            if r.get(k, "") != "":
+            if r.get(k, "") != "":  # empty = not applicable (e.g. has_real_pair of a real crop)
                 r[k] = int(r[k])
     return rows
 
 
 def _read_rgb(path):
+    """Decode one image file into a (H, W, 3) uint8 numpy array."""
     with Image.open(path) as img:
         return np.asarray(img.convert("RGB"), dtype=np.uint8)
 
@@ -74,16 +76,20 @@ def load_crops(root=DEFAULT_ROOT, cache_dir=DEFAULT_CACHE, workers=8):
     cache = os.path.join(cache_dir, f"{name}.pt") if cache_dir else None
     if cache and os.path.exists(cache):
         d = torch.load(cache)
+        # the cache is valid only if it holds exactly the files of index.csv, in the same order
         if d["paths"] == paths:
             return d["images"], d["labels"], meta
         print(f"{cache} does not match {root}/index.csv: rebuilding it")
 
+    # decode in parallel threads; map keeps the order of index.csv
     with ThreadPoolExecutor(workers) as ex:
         it = ex.map(_read_rgb, (os.path.join(root, p) for p in paths), chunksize=64)
         arrays = list(tqdm(it, total=len(paths), desc="decode crops", unit="img"))
+    # all the crops must have the same size, otherwise they cannot be stacked into one tensor
     shapes = {a.shape for a in arrays}
     if len(shapes) != 1:
         raise ValueError(f"crops have different sizes: {shapes}")
+    # (N, H, W, 3) -> (N, 3, H, W), the PyTorch layout
     images = torch.from_numpy(np.stack(arrays)).permute(0, 3, 1, 2).contiguous()
     labels = torch.tensor([r["label"] for r in meta], dtype=torch.int64)
 
@@ -103,8 +109,8 @@ class Crops:
     def __init__(self, root=DEFAULT_ROOT, cache_dir=DEFAULT_CACHE, workers=8):
         self.root = root
         self.images, self.labels, self.meta = load_crops(root, cache_dir, workers)
-        self.sources = sorted({r["source"] for r in self.meta})
-        self.generators = [s for s in self.sources if s != "raise"]
+        self.sources = sorted({r["source"] for r in self.meta})        # "raise" + the generators
+        self.generators = [s for s in self.sources if s != "raise"]   # only the generators
 
     def indices(self, sources=None, label=None, exclude_jpeg_source=False, paired_only=False):
         """Indices of the crops that pass ALL the filters.
@@ -118,12 +124,13 @@ class Crops:
             int64 tensor of indices, in index.csv order.
         """
         if isinstance(sources, str):
-            sources = [sources]
+            sources = [sources]  # a single name is accepted too
+        # a typo in a source name would silently select nothing: raise an error instead
         unknown = set(sources or []) - set(self.sources)
         if unknown:
             raise ValueError(f"unknown sources {sorted(unknown)}; available: {self.sources}")
         keep = []
-        for i, r in enumerate(self.meta):
+        for i, r in enumerate(self.meta):  # a crop is kept only if no filter rejects it
             if sources is not None and r["source"] not in sources:
                 continue
             if label is not None and r["label"] != label:

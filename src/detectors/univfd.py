@@ -40,9 +40,9 @@ import torch.nn.functional as F
 FC_WEIGHTS_URL = ("https://github.com/WisconsinAIVision/UniversalFakeDetect/"
                   "raw/main/pretrained_weights/fc_weights.pth")
 FC_WEIGHTS_PATH = "data/weights/univfd/fc_weights.pth"
-CLIP_NAME = "ViT-L/14"
-INPUT_SIZE = 224
-FEATURE_DIM = 768
+CLIP_NAME = "ViT-L/14"  # the CLIP image encoder used by the UnivFD authors
+INPUT_SIZE = 224        # input size of ViT-L/14: a grid of 16x16 patches of 14x14 pixels
+FEATURE_DIM = 768       # size of the output vector of the encoder
 # Mean and std of the CLIP training images (same values as clip's own preprocessing).
 CLIP_MEAN = (0.48145466, 0.4578275, 0.40821073)
 CLIP_STD = (0.26862954, 0.26130258, 0.27577711)
@@ -67,9 +67,11 @@ class UnivFD(nn.Module):
         clip_model, _ = clip.load(CLIP_NAME, device="cpu", jit=False)
         # Keep only the image encoder: the text encoder of CLIP is not used by UnivFD.
         self.encoder = clip_model.visual.float()
+        # the linear classifier of the authors: 768 features -> 1 logit
         self.fc = nn.Linear(FEATURE_DIM, 1)
         self.fc.load_state_dict(torch.load(download_fc_weights(fc_weights), map_location="cpu"))
 
+        # normalisation constants as buffers: they follow .to(device) but are not trained
         self.register_buffer("mean", torch.tensor(CLIP_MEAN).view(1, 3, 1, 1))
         self.register_buffer("std", torch.tensor(CLIP_STD).view(1, 3, 1, 1))
         self.requires_grad_(False)  # nothing is trained
@@ -82,9 +84,10 @@ class UnivFD(nn.Module):
     def preprocess(self, x):
         """[0, 1] image -> CLIP input: resize to 224x224 only if needed, then normalise."""
         if x.shape[-2:] != (INPUT_SIZE, INPUT_SIZE):
+            # bicubic, as CLIP's own preprocessing; bicubic can overshoot, hence the clamp
             x = F.interpolate(x, size=(INPUT_SIZE, INPUT_SIZE), mode="bicubic",
                               align_corners=False, antialias=True).clamp(0, 1)
-        return (x - self.mean) / self.std
+        return (x - self.mean) / self.std  # per-channel CLIP normalisation
 
     def features(self, x):
         """768 CLIP features per image, shape (N, 768)."""
@@ -92,7 +95,7 @@ class UnivFD(nn.Module):
 
     def forward(self, x):
         """Logit of FAKE, shape (N,): > 0 means FAKE."""
-        return self.fc(self.features(x)).squeeze(1)
+        return self.fc(self.features(x)).squeeze(1)  # (N, 1) -> (N,)
 
 
 if __name__ == "__main__":
@@ -116,6 +119,7 @@ if __name__ == "__main__":
     print(f"UnivFD loaded on {device} in {time.time() - t0:.1f} s "
           f"({sum(p.numel() for p in model.parameters()) / 1e6:.0f} M parameters, all frozen)")
 
+    # the first n crops of every source (or all of them if n = 0)
     crops = Crops()
     n = args.per_source
     idx = torch.cat([crops.indices(sources=s)[:n] if n else crops.indices(sources=s)
@@ -127,14 +131,15 @@ if __name__ == "__main__":
                             desc="UnivFD on the crops", unit="batch"):
             scores.append(torch.sigmoid(model(x.to(device))).cpu())
             labels.append(y)
-            sources += [crops.meta[int(k)]["source"] for k in j]
+            sources += [crops.meta[int(k)]["source"] for k in j]  # j = index of each crop in crops.meta
     scores, labels = torch.cat(scores), torch.cat(labels)
     print(f"{len(scores)} crops in {time.time() - t0:.1f} s")
 
+    # table per source: for raise the correct answer is REAL, for a generator it is FAKE
     real = scores[labels == REAL]
     print(f"\n{'source':22s} {'crops':>6s} {'accuracy':>9s} {'mean P(fake)':>13s} {'AUC vs raise':>13s}")
     for s in crops.sources:
-        sel = torch.tensor([src == s for src in sources])
+        sel = torch.tensor([src == s for src in sources])  # boolean mask of the crops of source s
         sc = scores[sel]
         if s == "raise":
             acc = (sc < 0.5).float().mean().item()

@@ -57,6 +57,7 @@ class ThrowawayCNN(nn.Module):
         self.head = nn.Linear(128, 1)
 
     def forward(self, x):
+        # (N, 128, 1, 1) -> (N, 128) -> (N, 1) -> (N,)
         return self.head(self.features(x).flatten(1)).squeeze(1)
 
 
@@ -68,7 +69,8 @@ class TwoLogits(nn.Module):
         self.model = model
 
     def forward(self, x):
-        z = self.model(x).reshape(-1, 1)
+        z = self.model(x).reshape(-1, 1)  # (N, 1)
+        # logit of REAL fixed to 0, logit of FAKE = z: softmax([0, z])[1] = sigmoid(z)
         return torch.cat([torch.zeros_like(z), z], dim=1)
 
 
@@ -80,12 +82,12 @@ def train_throwaway(images, labels, epochs, batch_size, device, seed):
     n = len(labels)
     for epoch in range(1, epochs + 1):
         model.train()
-        perm = torch.randperm(n)
+        perm = torch.randperm(n)  # new random order of the images at every epoch
         bar = tqdm(range(0, n, batch_size), desc=f"train epoch {epoch}/{epochs}", unit="batch", leave=False)
         for i in bar:
             idx = perm[i:i + batch_size]
-            x = images[idx].float().div(255).to(device)
-            y = labels[idx].float().to(device)
+            x = images[idx].float().div(255).to(device)  # uint8 -> float in [0, 1]
+            y = labels[idx].float().to(device)            # BCE wants float targets
             loss = F.binary_cross_entropy_with_logits(model(x), y)
             opt.zero_grad()
             loss.backward()
@@ -97,6 +99,7 @@ def train_throwaway(images, labels, epochs, batch_size, device, seed):
 @torch.no_grad()
 def p_fake(model, x, batch_size=500):
     """P(fake) = sigmoid(logit) for every image."""
+    # in sub-batches, to keep the GPU memory bounded
     return torch.cat([torch.sigmoid(model(x[i:i + batch_size])) for i in range(0, len(x), batch_size)]).cpu()
 
 
@@ -106,7 +109,8 @@ def compare(name, model, x, ours, theirs, eps, clean_scores):
     linf_theirs = check_constraints(theirs, x, eps)  # torchattacks must respect them too
     asr_ours = attack_success_rate(p_fake(model, ours), clean_scores)
     asr_theirs = attack_success_rate(p_fake(model, theirs), clean_scores)
-    diff = (ours - theirs).abs()
+    diff = (ours - theirs).abs()  # pixel-by-pixel difference of the two attacked images
+    # all the values in units of 1/255 where it makes them easier to read
     return {
         "attack": name,
         "eps_255": round(eps * 255, 4),
@@ -121,6 +125,7 @@ def compare(name, model, x, ours, theirs, eps, clean_scores):
 
 
 def main():
+    # command line options (the module docstring is the help text)
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--n-train", type=int, default=10000, help="CIFAKE train images for the throwaway CNN")
     p.add_argument("--epochs", type=int, default=3)
@@ -142,11 +147,13 @@ def main():
 
     te_img, te_lab, _ = load_split("test")
     g = torch.Generator().manual_seed(a.seed)
+    # n_attack random FAKE test images (the images that are attacked)
     fake_idx = (te_lab == FAKE).nonzero(as_tuple=True)[0]
     fake_idx = fake_idx[torch.randperm(len(fake_idx), generator=g)[:a.n_attack]]
+    # n_attack REAL test images, only to report the accuracy of the throwaway model
     real_idx = (te_lab == REAL).nonzero(as_tuple=True)[0][:a.n_attack]
     x = te_img[fake_idx].float().div(255).to(dev)
-    clean = p_fake(model, x)
+    clean = p_fake(model, x)  # P(fake) before the attack: the ASR counts only the detected fakes
     acc_real = (p_fake(model, te_img[real_idx].float().div(255).to(dev)) < 0.5).float().mean().item()
     print(f"throwaway CNN: accuracy on {len(fake_idx)} FAKE = {(clean >= 0.5).float().mean():.3f}, "
           f"on {len(real_idx)} REAL = {acc_real:.3f}")
@@ -154,22 +161,25 @@ def main():
 
     # 2. torchattacks needs two logits and target labels
     wrapped = TwoLogits(model).eval()
-    target = torch.full((len(x),), REAL, dtype=torch.long, device=dev)
+    target = torch.full((len(x),), REAL, dtype=torch.long, device=dev)  # targeted attack: every image -> REAL
 
     rows = []
     for e in tqdm(a.eps, desc="eps", unit="eps"):
         eps = e / 255
         alpha = 2.5 * eps / a.steps  # our default, given explicitly to torchattacks
 
+        # (a) FGSM: no randomness, the two outputs must be identical
         ta = torchattacks.FGSM(wrapped, eps=eps)
-        ta.set_mode_targeted_by_label(quiet=True)
+        ta.set_mode_targeted_by_label(quiet=True)  # the labels passed to ta(x, labels) are the targets
         rows.append(compare("FGSM", model, x, fgsm(model, x, eps), ta(x, target), eps, clean))
 
+        # (b) PGD without random start and returning the last iterate: deterministic, must match
         ta = torchattacks.PGD(wrapped, eps=eps, alpha=alpha, steps=a.steps, random_start=False)
         ta.set_mode_targeted_by_label(quiet=True)
         ours = pgd(model, x, eps, steps=a.steps, alpha=alpha, random_start=False, keep_best=False)
         rows.append(compare("PGD no-start last", model, x, ours, ta(x, target), eps, clean))
 
+        # (c) PGD as used in the experiments (random start, best iterate): only for information
         ta = torchattacks.PGD(wrapped, eps=eps, alpha=alpha, steps=a.steps, random_start=True)
         ta.set_mode_targeted_by_label(quiet=True)
         torch.manual_seed(a.seed)  # torchattacks draws its random start from the global RNG
@@ -181,6 +191,7 @@ def main():
     print("\n" + hdr + "\n" + "-" * len(hdr))
     ok = True
     for r in rows:
+        # the random-start comparison is not a pass/fail test (best vs last iterate)
         if r["attack"] == "PGD random-start":
             verdict = "info (best vs last iterate)"
         elif abs(r["asr_diff"]) <= a.asr_tol:
@@ -191,6 +202,7 @@ def main():
         print(f"{r['attack']:20s} {r['eps_255']:5g} {r['asr_ours']:9.3f} {r['asr_torchattacks']:8.3f} "
               f"{r['asr_diff']:+7.3f} {r['linf_ours_255']:5.2f} {r['pixels_different']:8.4f}  {verdict}")
 
+    # save the table as CSV (one row per attack and eps)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))

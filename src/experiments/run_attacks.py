@@ -53,13 +53,13 @@ from src.common import transforms as T
 from src.datasets_managed.cifake import FAKE, REAL, load_split
 from src.detectors.eval_crops import DETECTORS, load_detector
 
-EPS_255 = (1, 2, 4, 8)
+EPS_255 = (1, 2, 4, 8)          # L-infinity budgets, in units of 1/255
 ATTACKS = ("fgsm", "pgd")
-JPEG_QUALITIES = (95, 75, 50)
+JPEG_QUALITIES = (95, 75, 50)   # JPEG quality factors of the robustness test
 PGD_STEPS = 10
-THRESHOLD = 0.5
+THRESHOLD = 0.5                 # decision threshold on P(fake)
 OUT_DIR = "results/experiments"
-N_EXAMPLES = 4
+N_EXAMPLES = 4                  # images saved as PNG examples per run
 
 # Batch sizes for a 6 GB GPU: attack (with gradient) and scoring (no gradient).
 ATTACK_BATCH = {"small_cnn": 256, "resnet18": 128, "univfd": 8}
@@ -87,8 +87,9 @@ def load_data(data, limit=None):
         ids = [m["path"] for m in crops.meta]
         sources = [m["source"] for m in crops.meta]
         jpeg_ok = [m["jpeg_source"] != 1 for m in crops.meta]  # Firefly is excluded from the JPEG test
-    keep = list(range(len(ids)))
+    keep = list(range(len(ids)))  # by default every image is kept
     if limit:
+        # keep only the first `limit` images of each (source, label) group
         seen, keep = {}, []
         for i in range(len(ids)):
             key = (sources[i], int(labels[i]))
@@ -101,6 +102,7 @@ def load_data(data, limit=None):
 
 
 def as_float(images_u8, idx, device):
+    """Images `idx` of a uint8 tensor, moved to the device and converted to float in [0, 1]."""
     return images_u8[idx].to(device, non_blocking=True).float().div(255)
 
 
@@ -113,6 +115,7 @@ def score(model, x, batch_size):
 
 
 def write_csv(path, rows, fields=None):
+    """Write a list of dicts as CSV (columns = `fields`, or the keys of the first row)."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", newline="") as f:
@@ -123,6 +126,7 @@ def write_csv(path, rows, fields=None):
 
 
 def read_csv(path):
+    """Rows of a CSV file as a list of dicts (all values are strings)."""
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
 
@@ -135,6 +139,7 @@ def clean_scores(name, model, D, data, out_dir, device):
     path = os.path.join(out_dir, f"clean_{data}_{name}.csv")
     if os.path.exists(path):
         rows = read_csv(path)
+        # reuse the file only if it lists exactly the same images (e.g. not a --limit run)
         if [r["id"] for r in rows] == D["ids"]:
             return torch.tensor([float(r["p_fake"]) for r in rows])
     bs = SCORE_BATCH[name]
@@ -153,14 +158,15 @@ def clean_jpeg_scores(name, model, D, data, idx, out_dir, device):
     path = os.path.join(out_dir, f"clean_jpeg_{data}_{name}.csv")
     ids = [D["ids"][i] for i in idx.tolist()]
     if os.path.exists(path) and [r["id"] for r in read_csv(path)] == ids:
-        return
+        return  # already computed for the same images
     bs = SCORE_BATCH[name]
-    cols = {q: [] for q in JPEG_QUALITIES}
+    cols = {q: [] for q in JPEG_QUALITIES}  # one list of scores per JPEG quality
     for i in tqdm(range(0, len(idx), bs), desc=f"clean JPEG {name}", unit="batch"):
         x = as_float(D["images"], idx[i:i + bs], device)
         for q in JPEG_QUALITIES:
             cols[q].append(score(model, T.jpeg(x, q), bs))
     cols = {q: torch.cat(v) for q, v in cols.items()}
+    # one row per image: id, source, label and one P(fake) column per quality
     write_csv(path, [{"id": ids[j], "source": D["sources"][k], "label": int(D["labels"][k]),
                       **{f"p_fake_jpeg{q}": round(cols[q][j].item(), 6) for q in JPEG_QUALITIES}}
                      for j, k in enumerate(idx.tolist())])
@@ -170,6 +176,7 @@ def clean_jpeg_scores(name, model, D, data, idx, out_dir, device):
 # Attacks
 # ---------------------------------------------------------------------------
 def attack(name, model, x, eps, seed):
+    """Run FGSM or PGD with the settings of the experiments (see the module docstring)."""
     if name == "fgsm":
         return fgsm(model, x, eps)
     return pgd(model, x, eps, steps=PGD_STEPS, alpha=eps / 4, random_start=True, seed=seed, keep_best=True)
@@ -179,6 +186,7 @@ def save_examples(run_dir, x, advs, ids):
     """Original and attacked images of the first few fakes, as PNG (exactly the 8-bit attacked images)."""
     ex_dir = os.path.join(run_dir, "examples")
     os.makedirs(ex_dir, exist_ok=True)
+    # (3, H, W) float in [0, 1] -> 8-bit PIL image; the images are already quantized, so nothing is lost
     to_png = lambda t: Image.fromarray(t.mul(255).round().byte().permute(1, 2, 0).cpu().numpy())
     rows = []
     for n in range(min(N_EXAMPLES, len(x))):
@@ -191,14 +199,14 @@ def save_examples(run_dir, x, advs, ids):
 
 def run_part(source, models, D, part_idx, global_start, jpeg, seed, device, run_dir, examples, bar):
     """Attack the images `part_idx` with every attack and eps; one result row per (image, attack, eps)."""
-    src_model = models[source]
+    src_model = models[source]  # the white-box model: the attack uses its gradient
     bs = ATTACK_BATCH[source]
     rows = []
-    for b0 in range(0, len(part_idx), bs):
+    for b0 in range(0, len(part_idx), bs):  # one batch of images at a time
         idx = part_idx[b0:b0 + bs]
         x = as_float(D["images"], idx, device)
-        jmask = D["jpeg_ok"][idx]
-        advs = {}
+        jmask = D["jpeg_ok"][idx]  # which images of the batch can enter the JPEG test
+        advs = {}  # attacked images of the first batch, kept only to save the examples
         for atk in ATTACKS:
             for e, k in enumerate(EPS_255):
                 eps = k / 255
@@ -206,16 +214,20 @@ def run_part(source, models, D, part_idx, global_start, jpeg, seed, device, run_
                 adv = attack(atk, src_model, x, eps, seed + 1_000_003 * e + global_start + b0)
                 adv = T.quantize(adv)                 # 8 bits, as saved to PNG
                 check_constraints(adv, x, eps)        # still inside the eps-ball and [0, 1]
+                # P(fake) given by every detector: the source (white-box) and the others (transfer)
                 p = {d: score(m, adv, SCORE_BATCH[d]) for d, m in models.items()}
-                pj = {}
+                pj = {}  # quality -> P(fake) of the source after JPEG
                 if jpeg and jmask.any():
                     for q in JPEG_QUALITIES:
+                        # NaN for the images excluded from the JPEG test (written as "" in the CSV)
                         full = torch.full((len(idx),), float("nan"))
                         full[jmask] = score(src_model, T.jpeg(adv[jmask.to(adv.device)], q), SCORE_BATCH[source])
                         pj[q] = full
+                # how much the image changed: PSNR, WPSNR and the largest pixel change (in 1/255 units)
                 psnr = M.psnr(x, adv).cpu()
                 wpsnr = M.wpsnr(x, adv)
                 linf = (adv - x).abs().flatten(1).amax(1).cpu() * 255
+                # one result row per image (j = position in the batch, i = index in the dataset)
                 for j, i in enumerate(idx.tolist()):
                     r = {"id": D["ids"][i], "source": D["sources"][i], "attack": atk, "eps_255": k}
                     r.update({f"p_fake_{d}": round(p[d][j].item(), 6) for d in models})
@@ -229,7 +241,7 @@ def run_part(source, models, D, part_idx, global_start, jpeg, seed, device, run_
                     advs[(atk, k)] = adv
         if examples and b0 == 0:
             save_examples(run_dir, x, advs, [D["ids"][i] for i in idx.tolist()])
-        bar.update(len(idx))
+        bar.update(len(idx))  # progress bar of the whole run
     return rows
 
 
@@ -237,6 +249,7 @@ def run_part(source, models, D, part_idx, global_start, jpeg, seed, device, run_
 # Main
 # ---------------------------------------------------------------------------
 def main():
+    # command line options
     p = argparse.ArgumentParser(description="Attacks of the experiments: eps budget, transfer, JPEG")
     p.add_argument("source", choices=DETECTORS, help="detector that is attacked (white-box)")
     p.add_argument("data", choices=("cifake", "crops"), help="dataset")
@@ -250,6 +263,7 @@ def main():
         p.error("UnivFD is attacked only on the crops (it analyses 224x224 images)")
 
     torch.manual_seed(a.seed)
+    # every run has its own folder, e.g. results/experiments/small_cnn_cifake/
     run_dir = os.path.join(a.out_dir, f"{a.source}_{a.data}")
     os.makedirs(os.path.join(run_dir, "parts"), exist_ok=True)
 
@@ -262,6 +276,7 @@ def main():
     print(f"detectors {names} loaded on {a.device} in {time.time() - t0:.1f} s")
 
     D = load_data(a.data, a.limit)
+    # P(fake) of the clean images for every detector of the run (before any attack)
     clean = {d: clean_scores(d, models[d], D, a.data, a.out_dir, a.device) for d in names}
 
     # which fakes are attacked: all of CIFAKE; on the crops, only those UnivFD detects
@@ -284,8 +299,10 @@ def main():
     with open(os.path.join(run_dir, "config.json"), "w") as f:
         json.dump(config, f, indent=2)
 
+    # The attacked images are split into parts of `chunk` images; part n is saved as
+    # parts/part_n.csv. The parts already on disk are skipped, so a stopped run can resume.
     chunk = CHUNK[a.source]
-    starts = list(range(0, len(att_idx), chunk))
+    starts = list(range(0, len(att_idx), chunk))  # first image of every part
     done = [s for n, s in enumerate(starts) if os.path.exists(os.path.join(run_dir, "parts", f"part_{n:05d}.csv"))]
     done_imgs = sum(min(chunk, len(att_idx) - s) for s in done)
     print(f"{len(starts)} parts of up to {chunk} images; {len(done)} already done")
@@ -295,6 +312,8 @@ def main():
             path = os.path.join(run_dir, "parts", f"part_{n:05d}.csv")
             if os.path.exists(path):
                 continue
+            # s is passed as global_start, so the PGD seeds do not depend on where the run resumed;
+            # the examples are saved only from the first part
             rows = run_part(a.source, models, D, att_idx[s:s + chunk], s, jpeg, a.seed, a.device,
                             run_dir, examples=(n == 0), bar=bar)
             write_csv(path, rows)
@@ -308,6 +327,7 @@ def main():
     write_csv(out, rows)
 
     # quick look: white-box ASR on the fakes the source detected before the attack
+    # ids of the attacked fakes that the source detected before the attack (the ASR counts only these)
     detected = {D["ids"][i] for i in att_idx.tolist() if clean[a.source][i] >= THRESHOLD}
     print(f"\nwhite-box ASR of {a.source} ({len(detected)} fakes detected before the attack):")
     for atk in ATTACKS:
@@ -315,6 +335,7 @@ def main():
         for k in EPS_255:
             sel = [float(r[f"p_fake_{a.source}"]) for r in rows
                    if r["attack"] == atk and int(r["eps_255"]) == k and r["id"] in detected]
+            # ASR = fraction of the counted fakes now classified REAL (max avoids / 0)
             line.append(f"eps {k}/255: {sum(v < THRESHOLD for v in sel) / max(len(sel), 1):.3f}")
         print(f"  {atk:4s}  " + "   ".join(line))
     print(f"\nresults saved to {out}\nnext: python -m src.experiments.summarize")

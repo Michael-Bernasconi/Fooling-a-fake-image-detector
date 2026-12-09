@@ -48,14 +48,17 @@ def pgd(model, x, eps, steps=10, alpha=None, target=REAL, random_start=True, see
     """
     if alpha is None:
         alpha = 2.5 * eps / steps
+    # eval mode during the attack (see fgsm.py); the previous mode is restored at the end
     was_training = model.training
     model.eval()
-    x = x.detach()
+    x = x.detach()  # the original image: the centre of the eps-ball, never modified
 
     if random_start:
+        # own generator: the random start does not depend on (or change) the global RNG
         g = torch.Generator(device=x.device)
         if seed is not None:
             g.manual_seed(seed)
+        # uniform noise in [-eps, eps]: rand() is in [0, 1), so rand*2 - 1 is in [-1, 1)
         noise = (torch.rand(x.shape, generator=g, device=x.device) * 2 - 1) * eps
         x_adv = project(x + noise, x, eps)
     else:
@@ -70,6 +73,7 @@ def pgd(model, x, eps, steps=10, alpha=None, target=REAL, random_start=True, see
         best_adv = x_adv.clone()
 
     for _ in range(steps):
+        # one FGSM step of size alpha (against the gradient), then back into the allowed set
         grad = input_gradient(model, x_adv, target)
         x_adv = project(x_adv - alpha * grad.sign(), x, eps)
         if check:
@@ -77,10 +81,11 @@ def pgd(model, x, eps, steps=10, alpha=None, target=REAL, random_start=True, see
         if not keep_best:
             continue
         with torch.no_grad():
+            # the loss of the new iterate; the gradient is not needed here
             loss = target_loss(model, x_adv, target)
-            improved = loss < best_loss
+            improved = loss < best_loss  # (N,) boolean: which images got closer to the target
             best_loss = torch.where(improved, loss, best_loss)
-            best_adv[improved] = x_adv[improved]
+            best_adv[improved] = x_adv[improved]  # update only those images
 
     model.train(was_training)
     return (best_adv if keep_best else x_adv).detach()
