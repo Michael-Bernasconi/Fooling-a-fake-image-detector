@@ -2,10 +2,82 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\todo{To be written after the results. Planned content:}
+In this section we explain the results of Section~\ref{sec:results}: what works, what does not, and why. When we are not sure of a reason, we say so.
+
+% ---------------------------------------------------------------------------
+\subsection{White-box attacks work, and they work because of the gradient}
+\label{sec:discussion-whitebox}
+
+All three detectors are fooled by changes that cannot be seen. With PGD at $\varepsilon = 4/255$, the PSNR is 37--40~dB, and the ASR is 0.98--1.00. So the first answer is clear: when the attacker knows the detector, a very small change is enough.
+
+The control with random noise tells us why. A random change of the same size fools the detectors in at most 10\% of the cases. FGSM and PGD, with the same size, fool them almost always. So it is not the size of the change that matters, but its direction. The gradient finds the few directions in which the detector is sensitive. A random change almost never follows them.
+
+Goodfellow et al.~\cite{goodfellow} give a simple reason for this. A network behaves almost like a linear function of its input. A change of $\varepsilon$ on one value moves the output very little. But the attack changes all the values at the same time, each one in the right direction. So the small effects add up, and the more values the image has, the larger the total effect.
+
+% ---------------------------------------------------------------------------
+\subsection{Why UnivFD is the easiest to fool}
+\label{sec:discussion-univfd}
+
+UnivFD is fooled by PGD at $\varepsilon = 1/255$, the smallest change possible on an 8-bit image. The CNN and ResNet-18 need about 4/255. We see two likely reasons.
 \begin{itemize}
-  \item \todo{what works and what does not, and why;}
-  \item \todo{FGSM versus PGD;}
-  \item \todo{strength or weakness of the transfer, domain shift from CIFAKE to Synthbuster;}
-  \item \todo{effect of JPEG on the perturbation.}
+  \item The size of the input. UnivFD looks at $224\times224$ images, that is, 150,528 values. The CNN and ResNet-18 look at $32\times32$ CIFAKE images, that is, 3,072 values: 49 times fewer. Following the linear explanation above, the same $\varepsilon$ gives a much larger total effect on UnivFD.
+  \item The structure of the detector. UnivFD decides with a single linear layer, on top of the features of CLIP. CLIP was trained to describe images, not to resist attacks. If the attack moves the features of CLIP a little in the right direction, the linear layer has no way to correct it.
 \end{itemize}
+
+% ---------------------------------------------------------------------------
+\subsection{FGSM and PGD}
+\label{sec:discussion-fgsm-pgd}
+
+PGD is always at least as strong as FGSM. This was expected: PGD takes 10 small steps and corrects the direction after each one (Section~\ref{sec:attacks-pgd}).
+
+A less expected result is that FGSM can get worse when $\varepsilon$ grows. This happens on UnivFD (ASR from 0.953 to 0.784) and on ResNet-18 on the crops (at most 0.23, while PGD reaches 0.97). FGSM computes the gradient only once, on the original image. Then it takes one step of size $\varepsilon$ in that direction. The gradient, however, describes the detector only close to the original image. With a large step, the image goes past the region where that direction was useful, and the detector can become more sure again. PGD does not have this problem, because it computes the gradient again after each small step. The same effect explains why the AUC of FGSM on UnivFD goes up with $\varepsilon$ (from 0.177 to 0.330).
+
+Generator by generator, FGSM on UnivFD is weakest on Firefly and DALL$\cdot$E 2. These are the generators on which UnivFD works best before the attack. A likely reason is that UnivFD is more sure on these images, so a single step is more often not enough.
+
+% ---------------------------------------------------------------------------
+\subsection{The attack goes beyond the threshold}
+\label{sec:discussion-auc}
+
+With PGD, the AUC after the attack goes well below 0.5: 0.111 on the CNN and 0.000 on UnivFD. So the attacked fake images do not just cross the threshold: they look more real than the real photos. The reason is that PGD makes the loss as small as possible, that is, $P(\text{fake})$ as close to 0 as possible. It does not stop at the threshold.
+
+For the attacker this does not matter: the image is classified as real in any case. It shows, however, that the attack changes the score much more than needed. An attacker could stop as soon as $P(\text{fake})$ goes below 0.5, and probably use an even smaller change.
+
+% ---------------------------------------------------------------------------
+\subsection{Transfer}
+\label{sec:discussion-transfer}
+
+\subsubsection{Between the CNN and ResNet-18}
+The transfer between the CNN and ResNet-18 is weak, but real: at 8/255 it fools 11--29\% of the fake images, against about 5\% for random noise. The two detectors are trained on the same data, CIFAKE. So they probably learn some of the same signs of a fake image, and an attack on one partly hits the other. But their architectures are very different, so most of the attack does not carry over.
+
+FGSM transfers better than PGD, even though PGD is the stronger white-box attack. Kurakin et al.~\cite{kurakin} observed the same effect. A likely explanation: PGD adapts the change to the details of the source detector, which the target does not share. FGSM makes a coarser change, which follows only the main direction of the gradient. This direction is more likely to be shared by two detectors trained on the same data.
+
+\subsubsection{Towards UnivFD}
+There is no transfer to UnivFD. The attacks built on the CNN and on ResNet-18 fool UnivFD less than random noise, and less and less when $\varepsilon$ grows. The opposite direction does not work either. This is not surprising: the detectors have almost nothing in common.
+\begin{itemize}
+  \item The training data are different: CIFAKE images of $32\times32$ pixels for the CNN and ResNet-18, ProGAN images for UnivFD.
+  \item The architectures are different: two small convolutional networks against CLIP, a large vision transformer.
+  \item The CNN and ResNet-18 see only a shrunk copy of the crop. So they build the change on that copy, and miss the fine details that UnivFD looks at.
+\end{itemize}
+Why the transfer is even below random noise, we do not know for sure. One possibility is that the change built on the CNN and ResNet-18 is smooth, because it passes through the shrinking of the image. UnivFD seems more sensitive to fine noise, like that of the control, than to smooth changes.
+
+In practice, an attacker who does not know UnivFD cannot fool it with these attacks, built on these detectors. A stronger black-box attack would need a source detector more similar to UnivFD, or several sources together.
+
+% ---------------------------------------------------------------------------
+\subsection{JPEG}
+\label{sec:discussion-jpeg}
+
+\subsubsection{On CIFAKE}
+On CIFAKE, the strongest effect does not come from the strongest compression. JPEG 75 almost erases the attacks, while JPEG 50 erases them less. The reason is that the CIFAKE images were already saved as JPEG with quality 75.
+\begin{itemize}
+  \item JPEG splits the image into blocks of $8\times8$ pixels, describes each block with its frequencies, and rounds them to a grid of allowed values. The grid depends on the quality.
+  \item Before the attack, the image already lies on the grid of quality 75. The attack moves it only a little. Compressing again with quality 75 rounds it back to almost the same point: the change of the attack disappears.
+  \item With quality 95 the grid is finer, so part of the change survives. With quality 50 the grid is different and coarser. It does not bring the image back to the original: it moves it somewhere else.
+\end{itemize}
+At small $\varepsilon$, JPEG 50 even increases the ASR: on the CNN, PGD at 1/255 goes from 0.215 to 0.450. JPEG 50 alone turns only 3\% of the fake images into ``real''. So the effect comes from the two changes together. A likely explanation: the attack has already pushed many fake images close to the threshold, and the further change of JPEG 50 pushes part of them over it.
+
+This result depends on how CIFAKE was built. On images never compressed, or compressed with another quality, JPEG 75 would probably not erase the attack in the same way.
+
+\subsubsection{On UnivFD}
+On the crops, the attacks survive JPEG well. PGD at 4/255 still fools UnivFD in 88\% of the cases after JPEG 75. At 8/255 the ASR stays at 0.988. With a small $\varepsilon$ the attack is weakened, but it is still above the baseline of JPEG alone.
+
+JPEG, however, is not a good defence for UnivFD. Alone, it already turns 29--37\% of the recognised fake images into ``real''. So it removes part of the small attacks, but it also damages the detector. An attacker who expects JPEG compression only needs to choose a larger $\varepsilon$, such as 4/255, which is still almost invisible.
