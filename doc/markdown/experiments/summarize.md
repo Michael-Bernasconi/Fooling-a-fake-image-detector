@@ -8,7 +8,7 @@ Source: [src/experiments/summarize.py](../../../src/experiments/summarize.py) ·
 
 **Turn the CSV files of the attacks into the tables and plots of the report.**
 
-It answers the three questions of the project with one table each (ε budget, transfer, JPEG), plus the plots and a figure with a few attacked images.
+It answers the three questions of the project (ε budget, transfer, JPEG) with tables, plots and a figure with a few attacked images, all in one folder ready for the report.
 
 ## Usage
 
@@ -34,7 +34,21 @@ The same as in the report (Sections Metrics and Experiments), with threshold 0.5
 
 ## Output
 
-In `results/experiments/summary/`:
+In `results/experiments/summary/`. The folder is **deleted and rebuilt** every time the script runs, so never put your own files in it.
+
+```
+summary/
+├── results.md        all the main tables, readable: start here when writing the report
+├── tables/           the complete tables as CSV
+├── plots/            the figures of the report, PNG (300 dpi) and PDF (vector, for LaTeX)
+└── examples/         attacked images
+```
+
+### `results.md`
+
+All the main numbers in markdown tables, in the order of the report: ASR, AUC before / after, PSNR / WPSNR, UnivFD per generator, transfer (one table per dataset and attack), JPEG (one table per detector, with the "JPEG alone" row) and the clean images after JPEG. If `noise_control.csv` exists, the ASR table also has a "random noise" row per detector.
+
+### `tables/`
 
 | File | Content |
 |---|---|
@@ -43,17 +57,40 @@ In `results/experiments/summary/`:
 | `transfer.csv` | for each dataset, source, target, attack and ε: fakes counted and ASR. Rows with `white_box = True` are the diagonal of the source → target table. |
 | `jpeg.csv` | ASR without JPEG and after JPEG 95 / 75 / 50, for each attack and ε, plus the rows `none (JPEG alone)` |
 | `jpeg_clean.csv` | clean images after JPEG: accuracy on the real images, fraction of the detected fakes still detected, AUC |
-| `asr_vs_eps.png`, `auc_vs_eps.png`, `psnr_vs_eps.png` | white-box metrics against ε, FGSM (dashed) and PGD (solid), one colour per detector |
-| `asr_vs_jpeg.png` | ASR of PGD against the JPEG quality, one panel per detector, with the "JPEG alone" line |
-| `examples_<source>_<data>.png` | original, PGD at ε = 8/255, and the change amplified (grey = no change) |
 
-The same tables are also printed in the terminal.
+### `plots/`
+
+| Figure | What it shows | Report section |
+|---|---|---|
+| `eps_asr` | ASR against ε, one panel per detector, FGSM dashed and PGD solid; grey dotted line = random noise (if `noise_control.csv` exists) | ε budget |
+| `eps_auc` | AUC after the attack against ε; dash-dot line = AUC before the attack, dotted line = 0.5 (chance) | ε budget |
+| `eps_psnr` | PSNR and WPSNR against ε, all detectors; dotted line = lowest PSNR the ε-ball allows | ε budget |
+| `univfd_per_generator` | ASR of FGSM on UnivFD, one group of bars per generator, with the number of fakes counted (PGD is 1.00 everywhere, written in the title) | ε budget |
+| `transfer` | source → target ASR at ε = 8/255, one matrix per dataset and attack; the diagonal (bold) is the white-box attack | transfer |
+| `jpeg` | ASR against the JPEG quality, one panel per detector and attack, one line per ε; dotted line = JPEG alone | JPEG |
+
+The ε values are evenly spaced on the x axis (each one is twice the previous one).
+
+### `examples/`
+
+| File | Content |
+|---|---|
+| `examples.png` / `.pdf` | for the report: one row per white-box detector (an image it recognised before the attack); columns: original, PGD at 1/255, PGD at 8/255, change at 8/255 amplified (grey = 0, white = +ε, black = −ε); P(fake) under each image |
+| `examples_<source>_<data>.png` | the same for all the saved examples of each run |
 
 ## Notes
 
-- On DALL·E 3 UnivFD recognises only 4 fakes: its ASR and AUC rest on 4 images and are not meaningful. They still enter the mean over the generators; `eps_budget_per_generator.csv` shows the count of every generator.
-- In the transfer on the crops, the attacked fakes are those UnivFD detected. The white-box rows of the CNN and ResNet-18 on the crops are therefore measured on that subset, and they are not the main white-box result (that is on CIFAKE).
+- On DALL·E 3 UnivFD recognises only 4 fakes: its ASR and AUC rest on 4 images and are not meaningful. They still enter the mean over the generators; the per-generator tables show the count of every generator.
+- In the transfer on the crops, the attacked fakes are those UnivFD detected. The white-box rows of the CNN and ResNet-18 on the crops are therefore measured on that subset, on images very different from CIFAKE. They are not the main white-box result (that is on CIFAKE).
+- In the JPEG test on the crops Firefly is excluded, so the "no JPEG" column of UnivFD (2,866 fakes) differs a little from the ASR table (3,721 fakes).
+- The random-noise control comes from a separate script, [noise_control.py](noise_control.md). Without it, the summary works and simply leaves out the grey line and the "random noise" rows.
 
 ## Check
 
-Tried on the results of the quick test (`run_attacks.py --limit 3` for the five runs): all the tables, the plots and the example figures are created, and the numbers match those printed at the end of each run.
+On the real results (2026-12-09, all five runs complete):
+
+- the fakes counted match the clean results of the detectors: 9,741 for the CNN and 9,850 for ResNet-18 on CIFAKE, 3,721 for UnivFD on the crops; of these 3,721, the CNN detects 940 and ResNet-18 3,550;
+- PSNR of FGSM: 48.17, 42.16, 36.15, 30.15 dB, just above the minimum possible (48.13, 42.11, 36.09, 30.07), as expected; PGD is always higher;
+- PGD is always at least as strong as FGSM in the white-box case, and reaches ASR 1.000 at 8/255 on all three detectors;
+- the "JPEG alone" row is 0 without JPEG, as it must be (only detected fakes count);
+- all the tables, plots and example figures are created, and the numbers of `results.md` match the CSV files.

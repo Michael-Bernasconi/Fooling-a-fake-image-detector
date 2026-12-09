@@ -55,8 +55,18 @@ Code: `src/experiments/run_attacks.py` (one run per source detector) and `src/ex
 - [x] Run: `python -m src.experiments.run_attacks small_cnn crops` (~25 min)
 - [x] Run: `python -m src.experiments.run_attacks resnet18 crops` (~25 min)
 - [x] Run: `python -m src.experiments.run_attacks univfd crops` (~7 h, can be stopped and resumed)
-- [ ] Run: `python -m src.experiments.summarize` → `results/experiments/summary/`
-- [ ] Check the results and write the "Check" sections of `run_attacks.md` / `summarize.md` with the real numbers
+- [x] Run: `python -m src.experiments.summarize` → `results/experiments/summary/`
+- [x] Check the results: counts match the clean results, PSNR above the minimum, PGD ≥ FGSM; "Check" section of `summarize.md` written with the real numbers
+- [x] Summary reorganised: `summary/results.md` (all tables), `tables/`, `plots/` (PNG + PDF), `examples/`
+- [x] Run: `python -m src.experiments.noise_control` (~10 min) → `results/experiments/noise_control.csv`, then `python -m src.experiments.summarize` again (adds the random-noise line and rows)
+- Points to comment in the report (from the results):
+  - CIFAKE is JPEG at quality 75: recompression at q75 almost erases the perturbation (ASR drops near 0 for ε ≤ 4/255); q50 instead raises the ASR at small ε
+  - UnivFD: PGD ASR 1.00 already at 1/255 and AUC after 0.000; FGSM ASR decreases with ε (0.953 → 0.784): one large step overshoots
+  - ResNet-18 on the crops: FGSM stays at 0.12–0.23 while PGD reaches 0.97 (same single-step problem)
+  - Transfer: CNN ↔ ResNet-18 weak (≤ 0.29 at 8/255), FGSM transfers better than PGD; → UnivFD negligible (≤ 0.05) and smaller as ε grows; compare with the random-noise control
+  - Random noise ±ε: CNN and ResNet-18 ≤ 0.05, UnivFD 0.05–0.10 → the attacks work because of the gradient; CNN ↔ ResNet-18 transfer is above the noise (real but weak), the transfer to UnivFD is below the noise at every ε
+  - JPEG alone already flips 29–37% of the UnivFD fakes: compare the ASR after JPEG with this baseline
+  - UnivFD AUC before (0.881) is on the detected fakes only; DALL·E 3 has only 4 detected fakes
 - What the runs measure:
   - **ε budget (white-box):** ε = 1, 2, 4, 8 /255, ASR, AUC (per generator on the crops) and PSNR / WPSNR, FGSM and PGD — CNN and ResNet-18 on CIFAKE, UnivFD on the crops
   - **Transfer:** CNN ↔ ResNet-18 on CIFAKE; CNN → UnivFD, ResNet-18 → UnivFD (and UnivFD → CNN / ResNet-18) on the crops, counting only the fakes the target detected; one source → target table (white-box on the diagonal); if the transfer is weak, comment it in the report

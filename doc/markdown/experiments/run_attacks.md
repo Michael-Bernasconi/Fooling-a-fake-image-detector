@@ -152,3 +152,5 @@ Before the real runs, all five runs were tried with `--limit 3` (3 images per so
 - PSNR at ε = 1, 2, 4, 8 /255 with FGSM is 48.15, 42.13, 36.11, 30.10 dB: just above the minimum possible (48.13, 42.11, 36.09, 30.07), as expected, because FGSM moves almost every value by exactly ε;
 - PGD has a higher PSNR than FGSM at the same ε, as expected;
 - `summarize.py` builds all the tables, plots and example figures from these results.
+
+On the real runs (2026-12-09), all five runs ended without errors. The number of rows is 80,000 for each CIFAKE run (10,000 fakes × 2 attacks × 4 ε) and 29,768 for each crops run (3,721 fakes × 8). The checks on the numbers are in [summarize.md](summarize.md#check).

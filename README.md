@@ -102,7 +102,8 @@ python -m src.experiments.run_attacks resnet18 cifake    # ~5-10 min
 python -m src.experiments.run_attacks small_cnn crops    # ~25 min (transfer CNN -> UnivFD)
 python -m src.experiments.run_attacks resnet18 crops     # ~25 min (transfer ResNet-18 -> UnivFD)
 python -m src.experiments.run_attacks univfd crops       # ~7 h, can be stopped and resumed
-python -m src.experiments.summarize                      # tables and plots in results/experiments/summary/
+python -m src.experiments.noise_control                  # ~10 min, control: random noise of the same size
+python -m src.experiments.summarize                      # results.md, tables/, plots/, examples/ in results/experiments/summary/
 ```
 
 ## Repository structure
@@ -116,6 +117,7 @@ python -m src.experiments.summarize                      # tables and plots in r
 │   │   └── compare_torchattacks.py  # check: our FGSM/PGD vs torchattacks
 │   ├── experiments/            #   the experiments
 │   │   ├── run_attacks.py      #     attacks + eps budget, transfer and JPEG measures, one source detector per run
+│   │   ├── noise_control.py    #     control: random +-eps noise instead of the gradient
 │   │   └── summarize.py        #     tables and plots from the results
 │   ├── common/                 #   shared code used by all the experiments
 │   │   ├── metrics.py          #     PSNR, WPSNR, ASR, AUC / ROC
@@ -135,7 +137,7 @@ python -m src.experiments.summarize                      # tables and plots in r
 │   └── weights/                #   small_cnn/, resnet18/ (our trained models), univfd/ (authors' linear layer)
 ├── results/                    # results saved by the code (CSV tables, plots)
 │   ├── detectors/              #   training history (small CNN, ResNet-18) and clean results on the crops (all three)
-│   └── experiments/            #   results of the attacks, one folder per run; summary/ with tables and plots
+│   └── experiments/            #   results of the attacks, one folder per run; summary/ with results.md, tables/, plots/, examples/
 ├── doc/
 │   ├── markdown/               #   all the Markdown documentation, one page per source file
 │   │   ├── project/            #     setup.md (environment + downloads), todo.md (task list), glossary.md
@@ -144,7 +146,7 @@ python -m src.experiments.summarize                      # tables and plots in r
 │   │   ├── detectors/          #     small_cnn.md, resnet18.md, univfd.md, eval_crops.md
 │   │   ├── attacks/            #     fgsm.md, pgd.md, compare_torchattacks.md
 │   │   ├── evaluation/         #     metrics.md, transforms.md
-│   │   └── experiments/        #     run_attacks.md, summarize.md
+│   │   └── experiments/        #     run_attacks.md, noise_control.md, summarize.md
 │   ├── report/                 #   report (LaTeX + PDF)
 │   └── presentation/           #   slides (LaTeX + PDF)
 ├── requirements.txt            # Python dependencies
@@ -191,6 +193,7 @@ All the Markdown documentation is in [`doc/markdown/`](doc/markdown/), split int
   - [transforms.md](doc/markdown/evaluation/transforms.md): post-attack transformations (JPEG, blur, resize, noise)
 - **Experiments** ([`experiments/`](doc/markdown/experiments/))
   - [run_attacks.md](doc/markdown/experiments/run_attacks.md): the attacks of the experiments (ε budget, transfer, JPEG), commands, settings, output
+  - [noise_control.md](doc/markdown/experiments/noise_control.md): control experiment, random noise with the same budget as the attacks
   - [summarize.md](doc/markdown/experiments/summarize.md): tables and plots of the experiments
 
 ## References
