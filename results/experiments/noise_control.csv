@@ -1,0 +1,13 @@
+detector,data,eps_255,fakes_counted,asr
+small_cnn,cifake,1,9741,0.0016
+small_cnn,cifake,2,9741,0.0045
+small_cnn,cifake,4,9741,0.0155
+small_cnn,cifake,8,9741,0.051
+resnet18,cifake,1,9850,0.0011
+resnet18,cifake,2,9850,0.005
+resnet18,cifake,4,9850,0.015
+resnet18,cifake,8,9850,0.047
+univfd,crops,1,3721,0.05
+univfd,crops,2,3721,0.0908
+univfd,crops,4,3721,0.0986
+univfd,crops,8,3721,0.0833

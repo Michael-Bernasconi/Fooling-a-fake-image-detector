@@ -1,0 +1,109 @@
+detector,data,attack,eps_255,quality,fakes_counted,asr,partial_run
+small_cnn,cifake,none (JPEG alone),0,no JPEG,9741,0.0,False
+small_cnn,cifake,none (JPEG alone),0,95,9741,0.003,False
+small_cnn,cifake,none (JPEG alone),0,75,9741,0.001,False
+small_cnn,cifake,none (JPEG alone),0,50,9741,0.034,False
+small_cnn,cifake,fgsm,1,no JPEG,9741,0.178,False
+small_cnn,cifake,fgsm,1,95,9741,0.044,False
+small_cnn,cifake,fgsm,1,75,9741,0.001,False
+small_cnn,cifake,fgsm,1,50,9741,0.418,False
+small_cnn,cifake,fgsm,2,no JPEG,9741,0.469,False
+small_cnn,cifake,fgsm,2,95,9741,0.239,False
+small_cnn,cifake,fgsm,2,75,9741,0.007,False
+small_cnn,cifake,fgsm,2,50,9741,0.521,False
+small_cnn,cifake,fgsm,4,no JPEG,9741,0.86,False
+small_cnn,cifake,fgsm,4,95,9741,0.726,False
+small_cnn,cifake,fgsm,4,75,9741,0.109,False
+small_cnn,cifake,fgsm,4,50,9741,0.609,False
+small_cnn,cifake,fgsm,8,no JPEG,9741,0.985,False
+small_cnn,cifake,fgsm,8,95,9741,0.967,False
+small_cnn,cifake,fgsm,8,75,9741,0.757,False
+small_cnn,cifake,fgsm,8,50,9741,0.806,False
+small_cnn,cifake,pgd,1,no JPEG,9741,0.215,False
+small_cnn,cifake,pgd,1,95,9741,0.048,False
+small_cnn,cifake,pgd,1,75,9741,0.001,False
+small_cnn,cifake,pgd,1,50,9741,0.45,False
+small_cnn,cifake,pgd,2,no JPEG,9741,0.623,False
+small_cnn,cifake,pgd,2,95,9741,0.259,False
+small_cnn,cifake,pgd,2,75,9741,0.007,False
+small_cnn,cifake,pgd,2,50,9741,0.595,False
+small_cnn,cifake,pgd,4,no JPEG,9741,0.977,False
+small_cnn,cifake,pgd,4,95,9741,0.848,False
+small_cnn,cifake,pgd,4,75,9741,0.049,False
+small_cnn,cifake,pgd,4,50,9741,0.716,False
+small_cnn,cifake,pgd,8,no JPEG,9741,1.0,False
+small_cnn,cifake,pgd,8,95,9741,1.0,False
+small_cnn,cifake,pgd,8,75,9741,0.295,False
+small_cnn,cifake,pgd,8,50,9741,0.769,False
+resnet18,cifake,none (JPEG alone),0,no JPEG,9850,0.0,False
+resnet18,cifake,none (JPEG alone),0,95,9850,0.004,False
+resnet18,cifake,none (JPEG alone),0,75,9850,0.001,False
+resnet18,cifake,none (JPEG alone),0,50,9850,0.022,False
+resnet18,cifake,fgsm,1,no JPEG,9850,0.167,False
+resnet18,cifake,fgsm,1,95,9850,0.055,False
+resnet18,cifake,fgsm,1,75,9850,0.005,False
+resnet18,cifake,fgsm,1,50,9850,0.267,False
+resnet18,cifake,fgsm,2,no JPEG,9850,0.403,False
+resnet18,cifake,fgsm,2,95,9850,0.212,False
+resnet18,cifake,fgsm,2,75,9850,0.028,False
+resnet18,cifake,fgsm,2,50,9850,0.381,False
+resnet18,cifake,fgsm,4,no JPEG,9850,0.69,False
+resnet18,cifake,fgsm,4,95,9850,0.596,False
+resnet18,cifake,fgsm,4,75,9850,0.158,False
+resnet18,cifake,fgsm,4,50,9850,0.506,False
+resnet18,cifake,fgsm,8,no JPEG,9850,0.818,False
+resnet18,cifake,fgsm,8,95,9850,0.87,False
+resnet18,cifake,fgsm,8,75,9850,0.635,False
+resnet18,cifake,fgsm,8,50,9850,0.712,False
+resnet18,cifake,pgd,1,no JPEG,9850,0.284,False
+resnet18,cifake,pgd,1,95,9850,0.063,False
+resnet18,cifake,pgd,1,75,9850,0.005,False
+resnet18,cifake,pgd,1,50,9850,0.305,False
+resnet18,cifake,pgd,2,no JPEG,9850,0.727,False
+resnet18,cifake,pgd,2,95,9850,0.239,False
+resnet18,cifake,pgd,2,75,9850,0.015,False
+resnet18,cifake,pgd,2,50,9850,0.477,False
+resnet18,cifake,pgd,4,no JPEG,9850,0.987,False
+resnet18,cifake,pgd,4,95,9850,0.754,False
+resnet18,cifake,pgd,4,75,9850,0.047,False
+resnet18,cifake,pgd,4,50,9850,0.597,False
+resnet18,cifake,pgd,8,no JPEG,9850,1.0,False
+resnet18,cifake,pgd,8,95,9850,0.993,False
+resnet18,cifake,pgd,8,75,9850,0.165,False
+resnet18,cifake,pgd,8,50,9850,0.586,False
+univfd,crops,none (JPEG alone),0,no JPEG,2866,0.0,False
+univfd,crops,none (JPEG alone),0,95,2866,0.289,False
+univfd,crops,none (JPEG alone),0,75,2866,0.312,False
+univfd,crops,none (JPEG alone),0,50,2866,0.367,False
+univfd,crops,fgsm,1,no JPEG,2866,0.971,False
+univfd,crops,fgsm,1,95,2866,0.939,False
+univfd,crops,fgsm,1,75,2866,0.672,False
+univfd,crops,fgsm,1,50,2866,0.534,False
+univfd,crops,fgsm,2,no JPEG,2866,0.974,False
+univfd,crops,fgsm,2,95,2866,0.978,False
+univfd,crops,fgsm,2,75,2866,0.834,False
+univfd,crops,fgsm,2,50,2866,0.664,False
+univfd,crops,fgsm,4,no JPEG,2866,0.941,False
+univfd,crops,fgsm,4,95,2866,0.968,False
+univfd,crops,fgsm,4,75,2866,0.904,False
+univfd,crops,fgsm,4,50,2866,0.794,False
+univfd,crops,fgsm,8,no JPEG,2866,0.837,False
+univfd,crops,fgsm,8,95,2866,0.878,False
+univfd,crops,fgsm,8,75,2866,0.844,False
+univfd,crops,fgsm,8,50,2866,0.83,False
+univfd,crops,pgd,1,no JPEG,2866,1.0,False
+univfd,crops,pgd,1,95,2866,0.966,False
+univfd,crops,pgd,1,75,2866,0.559,False
+univfd,crops,pgd,1,50,2866,0.465,False
+univfd,crops,pgd,2,no JPEG,2866,1.0,False
+univfd,crops,pgd,2,95,2866,0.995,False
+univfd,crops,pgd,2,75,2866,0.686,False
+univfd,crops,pgd,2,50,2866,0.521,False
+univfd,crops,pgd,4,no JPEG,2866,1.0,False
+univfd,crops,pgd,4,95,2866,1.0,False
+univfd,crops,pgd,4,75,2866,0.881,False
+univfd,crops,pgd,4,50,2866,0.65,False
+univfd,crops,pgd,8,no JPEG,2866,1.0,False
+univfd,crops,pgd,8,95,2866,1.0,False
+univfd,crops,pgd,8,75,2866,0.988,False
+univfd,crops,pgd,8,50,2866,0.841,False

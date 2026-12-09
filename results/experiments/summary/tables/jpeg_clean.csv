@@ -1,0 +1,13 @@
+detector,data,quality,real_images,accuracy_real,detected_fakes,still_detected,auc
+small_cnn,cifake,no JPEG,10000,0.968,9741,1.0,0.998
+small_cnn,cifake,95,10000,0.97,9741,0.997,0.998
+small_cnn,cifake,75,10000,0.968,9741,0.999,0.998
+small_cnn,cifake,50,10000,0.941,9741,0.966,0.992
+resnet18,cifake,no JPEG,10000,0.985,9850,1.0,0.999
+resnet18,cifake,95,10000,0.987,9850,0.996,0.999
+resnet18,cifake,75,10000,0.985,9850,0.999,0.999
+resnet18,cifake,50,10000,0.977,9850,0.978,0.998
+univfd,crops,no JPEG,999,0.687,2866,1.0,0.898
+univfd,crops,95,999,0.736,2866,0.711,0.819
+univfd,crops,75,999,0.685,2866,0.688,0.769
+univfd,crops,50,999,0.725,2866,0.633,0.752
