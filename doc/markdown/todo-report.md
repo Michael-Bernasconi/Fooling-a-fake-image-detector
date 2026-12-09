@@ -84,10 +84,10 @@ For every file check: it matches the code and the report (same numbers, same set
 - [x] [glossary.md](glossary.md)
 - [x] [todo.md](todo.md): nothing important left open
 - [x] [data.md](data.md)
-- [ ] [detectors.md](detectors.md)
-- [ ] [attacks.md](attacks.md)
-- [ ] [evaluation.md](evaluation.md)
-- [ ] [experiments.md](experiments.md)
+- [x] [detectors.md](detectors.md)
+- [x] [attacks.md](attacks.md)
+- [x] [evaluation.md](evaluation.md)
+- [x] [experiments.md](experiments.md)
 
 ## 5. Presentation (`doc/presentation/`)
 
