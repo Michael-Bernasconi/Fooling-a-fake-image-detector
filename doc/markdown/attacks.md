@@ -54,7 +54,8 @@ Checks that our FGSM and PGD are correct, by comparing them with the torchattack
 - It trains a small throwaway CNN on CIFAKE and attacks 500 fake images with the two implementations.
 - Our model gives one logit, torchattacks wants two. An adapter turns z into [0, z]: the loss is the same, so the two implementations follow the same gradient.
 - It first checks the constraints of every output, then compares the ASR.
-- Result: FGSM and PGD give exactly the same ASR as torchattacks at every ε (`MATCH`). Very few pixels differ, because of tiny rounding errors.
+- It compares three cases. FGSM and PGD without random start (returning the last step) have no randomness, so they must match: at every ε they give exactly the same ASR as torchattacks (`MATCH`). Very few pixels differ, because of tiny rounding errors.
+- The third case is PGD as used in the experiments (random start, best step). It is only for information (`info`), because torchattacks returns the last step. The ASR is the same here too.
 
 ```bash
 python -m src.attacks.compare_torchattacks

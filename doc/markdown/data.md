@@ -23,7 +23,7 @@ We use three sources of images.
 |---|---|---|---|
 | Content | 60,000 real + 60,000 fake | 9,000 fake (9 generators × 1,000) | 1,000 real photos |
 | Where they come from | real from CIFAR-10, fake from Stable Diffusion 1.4 | DALL·E 2 and 3, Firefly, Midjourney v5, GLIDE, Stable Diffusion 1.3, 1.4, 2, XL | Nikon cameras |
-| Size | 32×32 | from 256×256 to 2688×1536 | about 16 megapixels |
+| Size | 32×32 | from 256×256 (GLIDE) to 2688×1536 and 2048×2048 (Firefly) | 6 to 16 megapixels (up to 4928×3264) |
 | Format | JPEG | PNG (Firefly is actually JPEG) | lossless TIFF |
 | Used for | training and attacking the small CNN and ResNet-18 | fake images for UnivFD | real images for Synthbuster |
 
@@ -84,7 +84,7 @@ Loads CIFAKE and splits it into three parts.
 |---|---|---|
 | train | 90,000 | the detector learns from these |
 | validation | 10,000 | used to choose the best epoch |
-| test | 20,000 | measures the detector on images it has never seen. These are also the images we attack. |
+| test | 20,000 | measures the detector on images it has never seen. Its 10,000 fake images are the ones we attack. |
 
 - The images are tensors with values in [0, 1], with no normalisation: the normalisation is inside the models.
 - Labels: REAL = 0, FAKE = 1.

@@ -17,11 +17,11 @@ Dataset contents and notes: [data.md: Datasets](data.md#datasets).
 |---|---|
 | [1](#1-clone-the-repository)–[2](#2-python-environment-venv) | repository and Python environment |
 | [3](#3-datasets) | download CIFAKE, Synthbuster, RAISE-1k |
-| [4](#4-check-the-downloads) | check the downloaded files | seconds |
-| [5](#5-prepare-the-data) | RAISE TIFF → sRGB PNG, 224×224 crops, caches | 
-| [6](#6-train-and-load-the-detectors) | train the small CNN and ResNet-18, download UnivFD | 
-| [7](#7-check-the-attack-code) | compare our FGSM / PGD with torchattacks | 
-| [8](#8-evaluate-the-detectors-on-the-clean-crops) | clean accuracy and AUC of the three detectors 
+| [4](#4-check-the-downloads) | check the downloaded files |
+| [5](#5-prepare-the-data) | RAISE TIFF → sRGB PNG, 224×224 crops, caches |
+| [6](#6-train-and-load-the-detectors) | train the small CNN and ResNet-18, download UnivFD |
+| [7](#7-check-the-attack-code) | compare our FGSM / PGD with torchattacks |
+| [8](#8-evaluate-the-detectors-on-the-clean-crops) | clean accuracy and AUC of the three detectors |
 | [9](#9-run-the-experiments) | attacks: ε budget, transfer, JPEG, noise control |
 | [10](#10-tables-and-plots) | tables, plots and examples for the report |
 

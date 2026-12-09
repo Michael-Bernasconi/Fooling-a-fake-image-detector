@@ -20,7 +20,7 @@ The metrics that turn the results of the attacks into the numbers of the report.
 | Can you see that the image was changed? | PSNR and WPSNR, in dB | higher = less visible. Above about 40 dB the change is practically invisible. |
 
 - The ASR counts only the fake images that the detector recognised before the attack. An image that was already wrong before is not a success of the attack.
-- WPSNR is the PSNR weighted the way the human eye sees. It comes from the watermarking lab of the course. Here it is computed on the luminance and with FFTs: same result, about 25 times faster.
+- WPSNR is the PSNR weighted the way the human eye sees. It comes from the watermarking lab of the course. Here it is computed on the luminance and with FFTs: same result, much faster (on our PC about 8 times on a 32×32 image and about 50 times on a 224×224 crop).
 - Conventions: labels REAL = 0, FAKE = 1. An image is FAKE when P(fake) ≥ 0.5.
 
 Code: [metrics.py](../../src/common/metrics.py)

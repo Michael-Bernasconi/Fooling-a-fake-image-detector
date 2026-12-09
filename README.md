@@ -159,7 +159,7 @@ python -m src.experiments.summarize                      # results.md, tables/, 
 | Dataset | Content | Resolution | Size | Used for |
 |---|---|---|---|---|
 | [CIFAKE](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images) | 60k real (CIFAR-10) + 60k fake (Stable Diffusion 1.4) | 32×32 | ~470 MB | small CNN, ResNet-18 |
-| [Synthbuster](https://zenodo.org/records/10066460) | 9,000 fake, 9 generators | 256×256 to 2688×1536 | ~13 GB | UnivFD; transfer attacks (fake, 224×224 crops) |
+| [Synthbuster](https://zenodo.org/records/10066460) | 9,000 fake, 9 generators | 256×256 to 2688×1536 and 2048×2048 | ~13 GB | UnivFD; transfer attacks (fake, 224×224 crops) |
 | [RAISE-1k](http://loki.disi.unitn.it/RAISE/download.html) | 1,000 real camera photos | up to 4928×3264 | ~22 GB | UnivFD; transfer attacks (real, 224×224 crops) |
 
 - **How to download:** [doc/markdown/setup-fullrun.md](doc/markdown/setup-fullrun.md#3-datasets)
