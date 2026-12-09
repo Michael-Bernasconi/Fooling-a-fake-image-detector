@@ -17,7 +17,7 @@ How to download everything: [setup-fullrun.md](setup-fullrun.md#3-datasets).
 
 ## Datasets
 
-We use three sources of images.
+Three sources of images are used.
 
 | | CIFAKE | Synthbuster | RAISE-1k |
 |---|---|---|---|
@@ -43,7 +43,7 @@ Things to know:
 Downloads the 1,000 TIFF photos of RAISE-1k (about 22 GB), reading the links from the file `RAISE_1k.csv`.
 
 - The server is slow, so it downloads several files in parallel.
-- If it stops, just run it again: it continues from where it stopped.
+- If it stops, it can simply be run again: it continues from where it stopped.
 - It first writes to a `.part` file and renames it only when it is complete.
 
 Code: [download_raise.py](../../src/datasets_managed/download_raise.py)
@@ -70,7 +70,7 @@ Builds the set of images shared by the three detectors: a 224×224 center crop o
 - The small CNN and ResNet-18 shrink the crop inside the model. So the attack always works on the same 224×224 pixels.
 - Result in `data/crops224/`: 999 real crops, 1,000 for each generator, 9,999 in total.
 - The file `index.csv` describes every crop: source, label, whether the source was already JPEG (Firefly), whether it has its matching real photo.
-- Limitation to remember: a crop of a RAISE photo shows a small detail of the scene, while a crop of a fake shows a larger part of it.
+- A limitation: a crop of a RAISE photo shows a small detail of the scene, while a crop of a fake shows a larger part of it.
 
 Code: [prepare_crops.py](../../src/datasets_managed/prepare_crops.py)
 
@@ -84,7 +84,7 @@ Loads CIFAKE and splits it into three parts.
 |---|---|---|
 | train | 90,000 | the detector learns from these |
 | validation | 10,000 | used to choose the best epoch |
-| test | 20,000 | measures the detector on images it has never seen. Its 10,000 fake images are the ones we attack. |
+| test | 20,000 | measures the detector on images it has never seen. Its 10,000 fake images are the ones that are attacked. |
 
 - The images are tensors with values in [0, 1], with no normalisation: the normalisation is inside the models.
 - Labels: REAL = 0, FAKE = 1.

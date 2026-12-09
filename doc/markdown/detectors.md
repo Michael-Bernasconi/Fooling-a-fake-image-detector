@@ -17,15 +17,15 @@ All three follow the same rules, so the same attack code works on all of them:
 
 | Detector | Parameters | Training | Test on CIFAKE | Mean AUC on the crops |
 |---|---|---|---|---|
-| Small CNN | 0.29 M | from scratch, by us, on CIFAKE | accuracy 0.971, AUC 0.996 | 0.689 |
-| ResNet-18 | 11.2 M | ImageNet weights, fine-tuned by us on CIFAKE | accuracy 0.985, AUC 0.999 | 0.673 |
+| Small CNN | 0.29 M | from scratch, on CIFAKE | accuracy 0.971, AUC 0.996 | 0.689 |
+| ResNet-18 | 11.2 M | ImageNet weights, fine-tuned on CIFAKE | accuracy 0.985, AUC 0.999 | 0.673 |
 | UnivFD | 304 M | none: weights of the authors | not used | 0.539 |
 
 ---
 
 ## `src/detectors/small_cnn.py`
 
-A small convolutional network written and trained by us on CIFAKE.
+A small convolutional network, written for this project and trained on CIFAKE.
 
 - Structure: resize to 32×32, then 3 convolutional blocks (32, 64, 128 channels), global average, one linear layer.
 - The first step brings the image to 32×32. On CIFAKE it does nothing; on a 224×224 crop it shrinks it. The gradient still reaches all the 224×224 pixels.
@@ -39,7 +39,7 @@ Code: [small_cnn.py](../../src/detectors/small_cnn.py) · command: `python -m sr
 
 ## `src/detectors/resnet18.py`
 
-The ResNet-18 of torchvision, already trained on ImageNet, with a new 2-class last layer, fine-tuned by us on CIFAKE. These are the instructions of the professor.
+The ResNet-18 of torchvision, already trained on ImageNet, with a new 2-class last layer, fine-tuned on CIFAKE. These are the instructions of the professor.
 
 - Inside the model: resize to 64×64, ImageNet normalisation, ResNet-18.
 - CIFAKE images (32×32) are enlarged to 64×64, because at 32×32 the network shrinks them too much. The 224×224 crops are shrunk to 64×64.
@@ -54,7 +54,7 @@ Code: [resnet18.py](../../src/detectors/resnet18.py) · command: `python -m src.
 
 ## `src/detectors/univfd.py`
 
-The detector published by Ojha, Li and Lee (CVPR 2023), used exactly as the authors released it. We do not train it.
+The detector published by Ojha, Li and Lee (CVPR 2023), used exactly as the authors released it. It is not trained in this project.
 
 - It is made of two blocks: CLIP ViT-L/14 by OpenAI, which turns the image into 768 numbers, and a linear layer by the authors, which decides real or fake.
 - The whole of CLIP is needed, not only the linear layer: the attack needs the gradient with respect to the pixels, and the gradient must go through CLIP.

@@ -1,32 +1,32 @@
 # Final review: what to read before submitting
 
-A checklist of everything to read once, from start to end, before the submission. Tick a file when you have read it and fixed what was wrong. The task list of the project is in [todo.md](todo.md).
+A checklist of everything to read once, from start to end, before the submission. A file is ticked once it has been read and what was wrong has been fixed. The task list of the project is in [todo.md](todo.md).
 
 Order: first the report (it is what gets graded), then the results it uses, then the code it describes, then the markdown docs, then the slides.
 
 ## 1. Report (`doc/report/`)
 
-Compile first, then read the PDF, not the `.tex`:
+The report is compiled first, then the PDF is read, not the `.tex`:
 
 ```bash
 cd doc/report
 pdflatex Michael-Bernasconi-267681-Report.tex   # twice, for the references
 ```
 
-For every chapter check: English, simple short sentences, good punctuation, no bold, numbers equal to those of the results, every table and figure cited in the text.
+Checks for every chapter: English, simple short sentences, good punctuation, no bold, numbers equal to those of the results, every table and figure cited in the text.
 
 - [ ] [Michael-Bernasconi-267681-Report.tex](../report/Michael-Bernasconi-267681-Report.tex): title, author, packages, `\graphicspath` (figures from `results/experiments/summary/`)
 - [ ] [00-front-matter.tex](../report/chapters/00-front-matter.tex): AI statement (true to how AI was used), abstract (main results match Section VII), index terms
-- [ ] [01-introduction.tex](../report/chapters/01-introduction.tex): context, the 3 questions, what we do, main results in short, structure of the report
+- [ ] [01-introduction.tex](../report/chapters/01-introduction.tex): context, the 3 questions, what the project does, main results in short, structure of the report
 - [ ] [02-datasets.tex](../report/chapters/02-datasets.tex): CIFAKE, Synthbuster, RAISE-1k, the crops; counts (999 real, 9 × 1,000 fakes), Firefly = JPEG quality 95
 - [ ] [03-detectors.tex](../report/chapters/03-detectors.tex): the three detectors, clean results (Tables of CIFAKE and of the crops), why each detector is attacked on its data
 - [ ] [04-attacks.tex](../report/chapters/04-attacks.tex): FGSM, PGD, settings, checks with torchattacks
 - [ ] [05-metrics.tex](../report/chapters/05-metrics.tex): ASR, AUC, PSNR / WPSNR, quantisation, JPEG; still open: the "40 dB" rule of thumb has no citation
 - [ ] [06-experiments.tex](../report/chapters/06-experiments.tex): data per experiment, common rules, settings table, counted fakes (9,741 / 9,850 / 3,721), noise control, the five runs
-- [ ] [07-results.tex](../report/chapters/07-results.tex): 7 figures and 6 tables; check every number against [results.md](../../results/experiments/summary/results.md)
-- [ ] [08-discussion.tex](../report/chapters/08-discussion.tex): the explanations marked "likely" are hypotheses: decide if you agree with each one
+- [ ] [07-results.tex](../report/chapters/07-results.tex): 7 figures and 6 tables; every number compared with [results.md](../../results/experiments/summary/results.md)
+- [ ] [08-discussion.tex](../report/chapters/08-discussion.tex): the explanations marked "likely" are hypotheses: each one must be confirmed or removed
 - [ ] [09-conclusions.tex](../report/chapters/09-conclusions.tex): answers to the 3 questions, limitations, future work
-- [ ] [references.tex](../report/chapters/references.tex): every entry cited at least once; check CIFAKE (IEEE Access 2024), Synthbuster (IEEE OJSP 2023), Kurakin et al. (ICLR 2017); keep or drop CIFAR-10
+- [ ] [references.tex](../report/chapters/references.tex): every entry cited at least once; details of CIFAKE (IEEE Access 2024), Synthbuster (IEEE OJSP 2023), Kurakin et al. (ICLR 2017) verified; CIFAR-10 kept or dropped
 - [ ] Whole PDF: table of contents, page numbers, no red `\todo`, no figure or table on the wrong page, links to the repository work
 
 ## 2. Results used in the report (`results/`)
@@ -40,7 +40,7 @@ For every chapter check: English, simple short sentences, good punctuation, no b
 
 ## 3. Code (`src/`)
 
-For every file check: the docstring at the top says what the file does and how to run it, the comments are in English and still true, no dead code, no paths that work only on your PC.
+Checks for every file: the docstring at the top says what the file does and how to run it, the comments are in English and still true, no dead code, no paths that work only on one PC.
 
 Datasets (`src/datasets_managed/`):
 - [x] [cifake.py](../../src/datasets_managed/cifake.py)
@@ -76,9 +76,9 @@ Other:
 
 ## 4. Markdown documentation (`doc/markdown/` and README)
 
-For every file check: it matches the code and the report (same numbers, same settings), the commands work, the links open.
+Checks for every file: it matches the code and the report (same numbers, same settings), the commands work, the links open.
 
-- [ ] [README.md](../../README.md): how to install and run everything, repository structure, links to all the docs
+- [ ] [README.md](../../README.md): short overview of the project: goal, what was done, main results, links to the report and to the docs
 
 - [x] [setup-fullrun.md](setup-fullrun.md): full procedure, from zero to the tables and plots
 - [x] [todo.md](todo.md): nothing important left open
@@ -90,12 +90,12 @@ For every file check: it matches the code and the report (same numbers, same set
 
 ## 5. Presentation (`doc/presentation/`)
 
-Only the title slide is done: the rest is still to write (see section 6 of [todo.md](todo.md)). When it is written:
+Only the title slide is done: the rest is still to be written (listed in section 6 of [todo.md](todo.md)). When it is written:
 
 - [ ] [Michael-Bernasconi-267681-Presentation.tex](../presentation/Michael-Bernasconi-267681-Presentation.tex): same order and same numbers as the report
-- [ ] Figures of the slides: reuse the PDFs of `results/experiments/summary/plots/`
+- [ ] Figures of the slides: the PDFs of `results/experiments/summary/plots/` reused
 - [ ] Compiled PDF: every slide readable from far away, not too much text
-- [ ] Rehearse the talk and time it
+- [ ] Talk rehearsed and timed
 
 ## 6. Last checks before submitting
 
