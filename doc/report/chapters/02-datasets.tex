@@ -124,7 +124,7 @@ RAISE-1k needs two more steps before it can be used together with Synthbuster.
 The RAISE website does not offer a single archive. It offers a CSV file, with one link per photo. The file \repolink{src/datasets_managed/download_raise.py} reads the CSV and downloads the 1,000 TIFF files, about 22~GB.
 
 \subsubsection{Convert to sRGB PNG}
-The fake images of Synthbuster are PNG. If the real ones had another format, a detector could recognise the format instead of the content. This is why the file \repolink{src/datasets_managed/convert_raise.py} converts the TIFF files to PNG. PNG is lossless. All the TIFF files were RGB, with 8 bits per colour (levels from 0 to 255).
+The fake images of Synthbuster are PNG. If the real ones had another format, a detector could recognise the format instead of the content. This is why the file \repolink{src/datasets_managed/convert_raise.py} converts the TIFF files to PNG. PNG is lossless. All the TIFF files were RGB, with 8 bits per colour (levels from 0 to 255). The PNG files use the same levels: they are divided by 255, and so brought between 0 and 1, only later, when the crops are loaded as PyTorch tensors (Section~\ref{sec:datasets-pipeline}).
 
 The same file also makes the colours uniform. An image is made of numbers, and the colour profile says which colour each number stands for. The fake images are in sRGB. The 256 photos in Adobe RGB, if copied as they are, would be read on the wrong scale: their colours would look faded. A detector could then learn that \emph{faded colours} means \emph{real photo}. This is why:
 \begin{itemize}

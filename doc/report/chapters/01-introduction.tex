@@ -31,7 +31,7 @@ The work is divided into five parts.
   \item Experiments. There are three, one for each question. In the first, every detector is attacked with larger and larger changes. In the second, the images attacked on one detector are given to another one, as an attacker would do without knowing the detector to fool. In the third, the attacked images are compressed to JPEG and judged again. As a control, random noise of the same size is also tried in place of the attack.
 \end{itemize}
 
-There are three main results. First: if the attacker knows the detector, a very small change is enough to fool all three detectors: each colour of a pixel, which goes from 0 to 255, changes by at most 8 ($\varepsilon = 8/255$). Second: the attacks transfer poorly. Between the CNN and ResNet-18 they succeed in at most 29\% of the cases; towards UnivFD in less than 5\%, that is, less than random noise. Third: JPEG compression is not a reliable defence. On CIFAKE it can erase most of the attack, but on UnivFD the attack survives.
+There are three main results. First: if the attacker knows the detector, a very small change is enough to fool all three detectors. Each colour of a pixel goes from 0 to 255, and changes by at most 8 levels. The code divides these values by 255, to bring them between 0 and 1, so the largest change is written $\varepsilon = 8/255$. Second: the attacks transfer poorly. Between the CNN and ResNet-18 they succeed in at most 29\% of the cases; towards UnivFD in less than 5\%, that is, less than random noise. Third: JPEG compression is not a reliable defence. On CIFAKE it can erase most of the attack, but on UnivFD the attack survives.
 
 % ---------------------------------------------------------------------------
 \subsection{Structure of the report}
