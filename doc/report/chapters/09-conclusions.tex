@@ -9,16 +9,16 @@
 We implemented FGSM and PGD from scratch, and we checked them against torchattacks. Then we attacked three fake-image detectors: a small CNN and a ResNet-18, trained by us on CIFAKE, and UnivFD, trained by its authors. Here are the short answers to the three questions of the introduction.
 
 \subsubsection{How large must the change be?}
-Very small. When the attacker knows the detector, PGD with $\varepsilon = 4/255$ makes the CNN and ResNet-18 take 98--99\% of the fake images for real. UnivFD is fooled in 100\% of the cases already at $\varepsilon = 1/255$, the smallest change possible. These changes cannot be seen: the PSNR is above 37~dB. Random noise of the same size, instead, fools the detectors in at most 10\% of the cases: the attacks work because they follow the gradient.
+Small. When the attacker knows the detector, PGD with $\varepsilon = 8/255$, the largest budget, makes all three detectors take 100\% of the fake images for real. UnivFD is fooled in 100\% of the cases already at $\varepsilon = 1/255$, the smallest change possible. Even at $\varepsilon = 8/255$ the change is hard to notice: the PSNR is above 33~dB, and only a light grain appears. Random noise of the same size, instead, fools the detectors in at most 10\% of the cases: the attacks work because they follow the gradient.
 
 \subsubsection{Does an attack built on one detector also fool the others?}
 Only a little, and only between similar detectors. Between the CNN and ResNet-18, trained on the same data, the transfer fools at most 29\% of the fake images. Towards UnivFD there is no transfer: the attacked images fool it less than random noise. FGSM transfers better than PGD.
 
 \subsubsection{Does the attack survive JPEG compression?}
-It depends on the images and on $\varepsilon$. On CIFAKE, JPEG 75 almost erases the attacks, because the images were already saved with that quality. On the crops, the attacks on UnivFD survive JPEG well: with $\varepsilon = 4/255$, PGD still fools it in 88\% of the cases after JPEG 75. JPEG is not a good defence for UnivFD: alone, it already makes it miss 29--37\% of the fake images.
+It depends on the images and on $\varepsilon$. On CIFAKE, JPEG 75 erases most of the PGD attack, because the images were already saved with that quality: with $\varepsilon = 8/255$, the success drops from 100\% to 30\% on the CNN and to 17\% on ResNet-18. On the crops, the attacks on UnivFD survive JPEG well: with $\varepsilon = 8/255$, PGD still fools it in 99\% of the cases after JPEG 75. JPEG is not a good defence for UnivFD: alone, it already makes it miss 29--37\% of the fake images.
 
 \subsubsection{In short}
-A detector that the attacker knows can be fooled easily and without visible changes. The most modern detector of the three, UnivFD, is the easiest to fool. Without access to the detector, however, our attacks do not work: this is the strongest protection we found.
+A detector that the attacker knows can be fooled easily, with a small change. The most modern detector of the three, UnivFD, is the easiest to fool. Without access to the detector, however, our attacks do not work: this is the strongest protection we found.
 
 % ---------------------------------------------------------------------------
 \subsection{Limitations}

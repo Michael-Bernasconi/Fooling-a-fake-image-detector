@@ -16,7 +16,7 @@ pdflatex Michael-Bernasconi-267681-Report.tex   # twice, for the references
 Checks for every chapter: English, simple short sentences, good punctuation, no bold, numbers equal to those of the results, every table and figure cited in the text.
 
 - [ ] [Michael-Bernasconi-267681-Report.tex](../report/Michael-Bernasconi-267681-Report.tex): title, author, packages, `\graphicspath` (figures from `results/experiments/summary/`)
-- [ ] [00-front-matter.tex](../report/chapters/00-front-matter.tex): AI statement (true to how AI was used), abstract (main results match Section VII), index terms
+- [x] [00-front-matter.tex](../report/chapters/00-front-matter.tex): AI statement (true to how AI was used), abstract (main results match Section VII), index terms
 - [ ] [01-introduction.tex](../report/chapters/01-introduction.tex): context, the 3 questions, what the project does, main results in short, structure of the report
 - [ ] [02-datasets.tex](../report/chapters/02-datasets.tex): CIFAKE, Synthbuster, RAISE-1k, the crops; counts (999 real, 9 × 1,000 fakes), Firefly = JPEG quality 95
 - [ ] [03-detectors.tex](../report/chapters/03-detectors.tex): the three detectors, clean results (Tables of CIFAKE and of the crops), why each detector is attacked on its data
@@ -28,6 +28,7 @@ Checks for every chapter: English, simple short sentences, good punctuation, no 
 - [ ] [09-conclusions.tex](../report/chapters/09-conclusions.tex): answers to the 3 questions, limitations, future work
 - [ ] [references.tex](../report/chapters/references.tex): every entry cited at least once; details of CIFAKE (IEEE Access 2024), Synthbuster (IEEE OJSP 2023), Kurakin et al. (ICLR 2017) verified; CIFAR-10 kept or dropped
 - [ ] Whole PDF: table of contents, page numbers, no red `\todo`, no figure or table on the wrong page, links to the repository work
+- [ ] README.md
 
 ## 2. Results used in the report (`results/`)
 

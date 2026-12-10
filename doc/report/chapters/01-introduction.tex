@@ -27,7 +27,7 @@ The goal of the project is to check how easy it is to fool a fake-image detector
   \item We attack three detectors. We train two of them on CIFAKE~\cite{cifake}: a small CNN and a ResNet-18. The third is UnivFD~\cite{ojha}, already trained by its authors.
   \item We evaluate UnivFD on fake images from Synthbuster~\cite{synthbuster} and real photos from RAISE-1k~\cite{raise}.
 \end{itemize}
-In short: when the attacker knows the detector, a change that cannot be seen is enough to fool all three detectors. Without access to the detector, instead, our attacks do not transfer to UnivFD.
+In short: when the attacker knows the detector, a small change, of at most $\varepsilon = 8/255$ on each value, is enough to fool all three detectors. Without access to the detector, instead, our attacks do not transfer to UnivFD.
 
 % ---------------------------------------------------------------------------
 \subsection{Structure of the report}

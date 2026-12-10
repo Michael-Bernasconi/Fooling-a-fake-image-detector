@@ -45,7 +45,7 @@ UnivFD    & FGSM          & 0.953 & 0.945 & 0.905 & 0.784 \\
 What we see:
 \begin{itemize}
   \item All three detectors can be fooled. With PGD and $\varepsilon = 8/255$, the ASR is 1.000 for all of them: every recognised fake image becomes ``real''.
-  \item On the CNN and ResNet-18, the ASR grows quickly with $\varepsilon$. With PGD it goes from about 0.2--0.3 at 1/255 to almost 1 at 4/255.
+  \item On the CNN and ResNet-18, the ASR grows quickly with $\varepsilon$. With PGD it goes from about 0.2--0.3 at 1/255 to 1.000 at 8/255.
   \item UnivFD is much easier to fool. PGD reaches 1.000 already at $\varepsilon = 1/255$, the smallest possible change of an 8-bit image.
   \item PGD is always stronger than FGSM. The gap is largest on ResNet-18: at 8/255, 1.000 against 0.818.
   \item On UnivFD, the ASR of FGSM goes down when $\varepsilon$ grows: from 0.953 to 0.784. A larger change gives a worse result.
@@ -129,7 +129,7 @@ What we see:
 \begin{itemize}
   \item FGSM is always just above the minimum PSNR: 48.17, 42.16, 36.15 and 30.15~dB for the CNN, and almost the same for the other two. It moves almost every value by the whole $\varepsilon$.
   \item PGD always has a higher PSNR than FGSM, and the gap grows with $\varepsilon$: at 8/255 it is about 3--4~dB. PGD moves many values by less than $\varepsilon$.
-  \item Up to $\varepsilon = 4/255$, PGD stays at about 37--40~dB of PSNR, close to the 40~dB at which a change is practically invisible. The WPSNR is always above 50~dB.
+  \item At $\varepsilon = 8/255$, the largest budget, PGD stays at about 33--34~dB of PSNR. This is below the 40~dB above which a change is practically invisible: a light grain can be seen. The WPSNR of PGD is always above 50~dB.
   \item UnivFD has the highest PSNR. It is fooled with smaller changes than the other two.
 \end{itemize}
 
@@ -256,7 +256,7 @@ What we see on CIFAKE (CNN and ResNet-18):
 \begin{itemize}
   \item JPEG alone changes almost nothing: at most 3\% of the fake images become ``real'', at quality 50.
   \item JPEG 95 weakens the attacks with a small $\varepsilon$. For example, PGD at 2/255 on the CNN drops from 0.623 to 0.259.
-  \item JPEG 75 almost erases the attacks. With PGD up to $\varepsilon = 4/255$, the ASR drops below 0.05; FGSM keeps a little more (0.11--0.16 at 4/255). Even at 8/255 PGD keeps only 0.295 on the CNN and 0.165 on ResNet-18.
+  \item JPEG 75 erases most of the PGD attack. At $\varepsilon = 8/255$ the ASR drops from 1.000 to 0.295 on the CNN and to 0.165 on ResNet-18. With a smaller $\varepsilon$ it drops below 0.05. FGSM resists more: at 8/255 it keeps 0.757 on the CNN and 0.635 on ResNet-18.
   \item JPEG 50, the strongest compression, erases the attacks less than JPEG 75. At small $\varepsilon$ the ASR is even higher than without JPEG: on the CNN, PGD at 1/255 goes from 0.215 to 0.450.
 \end{itemize}
 What we see on the crops (UnivFD):

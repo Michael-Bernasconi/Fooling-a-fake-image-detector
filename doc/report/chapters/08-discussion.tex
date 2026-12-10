@@ -8,7 +8,7 @@ In this section we explain the results of Section~\ref{sec:results}: what works,
 \subsection{White-box attacks work, and they work because of the gradient}
 \label{sec:discussion-whitebox}
 
-All three detectors are fooled by changes that cannot be seen. With PGD at $\varepsilon = 4/255$, the PSNR is 37--40~dB, and the ASR is 0.98--1.00. So the first answer is clear: when the attacker knows the detector, a very small change is enough.
+All three detectors are fooled by small changes. With PGD at $\varepsilon = 8/255$, the largest budget, the ASR is 1.000 on all of them. The PSNR is 33--34~dB: only a light grain appears. So the first answer is clear: when the attacker knows the detector, a small change is enough.
 
 The control with random noise tells us why. A random change of the same size fools the detectors in at most 10\% of the cases. FGSM and PGD, with the same size, fool them almost always. So it is not the size of the change that matters, but its direction. The gradient finds the few directions in which the detector is sensitive. A random change almost never follows them.
 
@@ -18,7 +18,7 @@ Goodfellow et al.~\cite{goodfellow} give a simple reason for this. A network beh
 \subsection{Why UnivFD is the easiest to fool}
 \label{sec:discussion-univfd}
 
-UnivFD is fooled by PGD at $\varepsilon = 1/255$, the smallest change possible on an 8-bit image. The CNN and ResNet-18 need about 4/255. We see two likely reasons.
+UnivFD is fooled by PGD at $\varepsilon = 1/255$, the smallest change possible on an 8-bit image. The CNN and ResNet-18 are fooled in all the cases only at $\varepsilon = 8/255$. We see two likely reasons.
 \begin{itemize}
   \item The size of the input. UnivFD looks at $224\times224$ images, that is, 150,528 values. The CNN and ResNet-18 look at $32\times32$ CIFAKE images, that is, 3,072 values: 49 times fewer. Following the linear explanation above, the same $\varepsilon$ gives a much larger total effect on UnivFD.
   \item The structure of the detector. UnivFD decides with a single linear layer, on top of the features of CLIP. CLIP was trained to describe images, not to resist attacks. If the attack moves the features of CLIP a little in the right direction, the linear layer has no way to correct it.
@@ -78,6 +78,6 @@ At small $\varepsilon$, JPEG 50 even increases the ASR: on the CNN, PGD at 1/255
 This result depends on how CIFAKE was built. On images never compressed, or compressed with another quality, JPEG 75 would probably not erase the attack in the same way.
 
 \subsubsection{On UnivFD}
-On the crops, the attacks survive JPEG well. PGD at 4/255 still fools UnivFD in 88\% of the cases after JPEG 75. At 8/255 the ASR stays at 0.988. With a small $\varepsilon$ the attack is weakened, but it is still above the baseline of JPEG alone.
+On the crops, the attacks survive JPEG well. PGD at $\varepsilon = 8/255$ still fools UnivFD in 99\% of the cases after JPEG 75, and in 84\% after JPEG 50. With a small $\varepsilon$ the attack is weakened, but it is still above the baseline of JPEG alone.
 
-JPEG, however, is not a good defence for UnivFD. Alone, it already turns 29--37\% of the recognised fake images into ``real''. So it removes part of the small attacks, but it also damages the detector. An attacker who expects JPEG compression only needs to choose a larger $\varepsilon$, such as 4/255, which is still almost invisible.
+JPEG, however, is not a good defence for UnivFD. Alone, it already turns 29--37\% of the recognised fake images into ``real''. So it removes part of the small attacks, but it also damages the detector. An attacker who expects JPEG compression only needs to choose a larger $\varepsilon$, such as 8/255, which adds only a light grain.
