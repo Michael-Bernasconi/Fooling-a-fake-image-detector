@@ -18,7 +18,7 @@ Checks for every chapter: English, simple short sentences, good punctuation, no 
 - [ ] [Michael-Bernasconi-267681-Report.tex](../report/Michael-Bernasconi-267681-Report.tex): title, author, packages, `\graphicspath` (figures from `results/experiments/summary/`)
 - [x] [00-front-matter.tex](../report/chapters/00-front-matter.tex): AI statement (true to how AI was used), abstract (main results match Section VII), index terms
 - [x] [01-introduction.tex](../report/chapters/01-introduction.tex): context, the 3 questions, what the project does, main results in short, structure of the report
-- [ ] [02-datasets.tex](../report/chapters/02-datasets.tex): CIFAKE, Synthbuster, RAISE-1k, the crops; counts (999 real, 9 × 1,000 fakes), Firefly = JPEG quality 95
+- [x] [02-datasets.tex](../report/chapters/02-datasets.tex): CIFAKE, Synthbuster, RAISE-1k, the crops; counts (999 real, 9 × 1,000 fakes), Firefly = JPEG quality 95
 - [ ] [03-detectors.tex](../report/chapters/03-detectors.tex): the three detectors, clean results (Tables of CIFAKE and of the crops), why each detector is attacked on its data
 - [ ] [04-attacks.tex](../report/chapters/04-attacks.tex): FGSM, PGD, settings, checks with torchattacks
 - [ ] [05-metrics.tex](../report/chapters/05-metrics.tex): ASR, AUC, PSNR / WPSNR, quantisation, JPEG; still open: the "40 dB" rule of thumb has no citation
