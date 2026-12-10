@@ -32,7 +32,7 @@ Author: Michael Bernasconi
 To reproduce the results from scratch: [setup-fullrun.md](doc/markdown/setup-fullrun.md).
 
 ## AI statement
-In this project we used an AI assistant (Claude, by Anthropic) for three purposes: (i) support in writing and debugging the code; (ii) searching for sources and papers for the state of the art; (iii) mathematical and grammatical correction of the report. The design choices, the experiments and the analysis of the results are our own, and we reviewed the output of the assistant.
+In this project, an AI assistant (Claude, by Anthropic) was used for three purposes: (i) support in writing and debugging the code; (ii) searching for sources and papers for the state of the art; (iii) mathematical and grammatical correction of the report. The design choices, the experiments and the analysis of the results are the author's own work, and the output of the assistant was reviewed by the author.
 
 ## Objective
 
