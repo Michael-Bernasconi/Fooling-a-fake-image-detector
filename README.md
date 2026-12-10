@@ -66,18 +66,18 @@ To do this, two classic attacks, FGSM and PGD, were implemented from scratch and
 | ResNet-18 | network pre-trained on ImageNet, adapted to CIFAKE in this project (fine-tuning) | 11.2 M | accuracy 0.985, AUC 0.999 | 0.673 |
 | UnivFD | published detector (Ojha et al., CVPR 2023): CLIP ViT-L/14 by OpenAI + a linear layer, used with the weights of the authors, without any further training | 304 M | not used | 0.539 |
 
-- The three detectors follow the same rules: they take an image with values in [0, 1], of any size, and return a single number, positive if the image is fake. Resizing and normalisation are inside the model. In this way the same attack code works on all three.
+- The three detectors follow the same rules: they take an image of any size and return a single number, positive if the image is fake. The colours of each pixel, from 0 to 255 in the file, are divided by 255, so the values go from 0 to 1. Resizing and normalisation are inside the model. In this way the same attack code works on all three.
 - The small CNN and ResNet-18 work very well on CIFAKE, but poorly on the Synthbuster and RAISE crops: the first almost always says "real", the second almost always "fake". This is why their direct attack is measured on CIFAKE. On the crops they are used only as a starting point for the transfer towards UnivFD.
 - UnivFD works well only on Firefly and DALL·E 2. Before any attack it recognises 3,721 fake images out of 9,000. The attacks on UnivFD count only these.
 
 ### Attacks
 
-ε is the maximum change allowed for each pixel: with ε = 4/255 no pixel changes by more than 4 levels out of 255. The attacks are "white-box": they know the detector and use its gradient, that is, the direction in which to change each pixel to push the detector towards "real".
+ε is the maximum change allowed for each colour of a pixel: with ε = 4/255 no colour changes by more than 4 levels out of 255. The attacks are "white-box": they know the detector and use its gradient, that is, the direction in which to change each pixel to push the detector towards "real".
 
-- FGSM (Goodfellow et al., 2015): one single step. Every pixel changes by ε, in the direction given by the gradient.
+- FGSM (Goodfellow et al., 2015): one single step. Every colour value changes by ε, in the direction given by the gradient.
 - PGD (Madry et al., 2018): the main attack. It starts from a random point close to the image, then takes 10 small FGSM steps. After each step it brings the image back within ε of the original. At the end it keeps, for every image, the best step.
 
-After each attack it is checked that no pixel changed by more than ε, and the image is rounded to 8 bits, as when a PNG is saved. The implementations of the project give the same results as the torchattacks library.
+After each attack it is checked that no colour value changed by more than ε, and each value is rounded to the nearest of the 256 levels (8 bits), as when a PNG is saved. The implementations of the project give the same results as the torchattacks library.
 
 ### Experiments
 

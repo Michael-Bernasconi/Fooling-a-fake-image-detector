@@ -11,7 +11,7 @@ Contents:
 
 All three follow the same rules, so the same attack code works on all of them:
 
-- the input is an image with values in [0, 1], of any size;
+- the input is an image of any size, with values from 0 to 1 (the colours, from 0 to 255 in the file, divided by 255);
 - resizing and normalisation are inside the model, so the attack changes the pixels directly;
 - the output is one number (logit) per image: greater than 0 means FAKE. P(fake) = sigmoid(logit).
 

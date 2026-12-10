@@ -39,7 +39,7 @@ python -m src.experiments.run_attacks univfd crops       # ~7 hours, can be stop
 Settings, the same for all runs:
 
 - ε = 1, 2, 4, 8 /255; FGSM and PGD attacks (10 steps, random start, best step); seed 0; threshold 0.5.
-- Every attacked image is rounded to 8 bits and the constraints are checked again.
+- Every attacked image is rounded to 8 bits (256 levels per colour) and the constraints are checked again.
 - The real images are never attacked: they are used only as a reference for the AUC.
 - The work is saved in parts in `results/experiments/<source>_<data>/`. If the command stops, running it again restarts from the first missing part, with the same result.
 

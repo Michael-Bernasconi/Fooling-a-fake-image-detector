@@ -86,7 +86,7 @@ Loads CIFAKE and splits it into three parts.
 | validation | 10,000 | used to choose the best epoch |
 | test | 20,000 | measures the detector on images it has never seen. Its 10,000 fake images are the ones that are attacked. |
 
-- The images are tensors with values in [0, 1], with no normalisation: the normalisation is inside the models.
+- The colours of each pixel, from 0 to 255 in the file, are divided by 255: the images become tensors with values from 0 to 1. There is no other change of scale here: the normalisation is inside the models.
 - Labels: REAL = 0, FAKE = 1.
 - The images are decoded once and saved in `data/cache/`. The next times, loading takes about 1 second.
 - The only augmentation is the horizontal flip, because it does not change the generation traces.
@@ -105,7 +105,7 @@ Loads the 9,999 crops into memory (about 1.5 GB) and makes it easy to pick the s
 | Attacks | the fakes only |
 | JPEG test | the fakes without Firefly (8,000) |
 
-- Same conventions as CIFAKE: values in [0, 1], REAL = 0, FAKE = 1.
+- Same conventions as CIFAKE: values from 0 to 1 (divided by 255), REAL = 0, FAKE = 1.
 - There is a cache in `data/cache/` here too, and it rebuilds itself if the crops change.
 
 Code: [crops.py](../../src/datasets_managed/crops.py)

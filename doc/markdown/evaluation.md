@@ -32,7 +32,7 @@ Code: [metrics.py](../../src/common/metrics.py)
 The transformations that an attacked image can go through in real life: saving, sharing on social networks or chats, recompression.
 
 - They are not attacks: they usually erase part of the perturbation, so they work against the attacker. The question is whether the attack survives them.
-- `quantize`: rounds to 8 bits, as when a PNG is saved. In the experiments it is applied to every attacked image.
+- `quantize`: rounds each colour value to the nearest of the 256 levels (8 bits), as when a PNG is saved. In the experiments it is applied to every attacked image.
 - `jpeg`: JPEG compression in memory, with quality from 1 to 100. The experiments use 95, 75 and 50.
 - There are also `blur`, `resize` and `gaussian_noise`, not used in the final experiments.
 
