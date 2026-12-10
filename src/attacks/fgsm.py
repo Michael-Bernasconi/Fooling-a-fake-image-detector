@@ -5,7 +5,7 @@ One step of size eps in the direction of the sign of the gradient:
     x_adv = clip_[0,1]( x - eps * sign( grad_x L(f(x), y_target) ) )
 
 L is the binary cross-entropy between the detector output and the TARGET label.
-We want a FAKE image to be classified as REAL, so the target is REAL and we move
+I want a FAKE image to be classified as REAL, so the target is REAL and I move
 x so that the loss towards REAL DECREASES (hence the minus sign: targeted attack).
 
 Conventions (same as src/common/metrics.py):

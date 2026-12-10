@@ -1,4 +1,4 @@
-"""ResNet-18 detector: ImageNet pre-trained weights, fine-tuned by us on CIFAKE.
+"""ResNet-18 detector: ImageNet pre-trained weights, fine-tuned by me on CIFAKE.
 
     image in [0, 1], any size -> [resize to 64x64] -> ImageNet normalisation
                               -> ResNet-18 (ImageNet weights, fine-tuned) -> Linear(512 -> 2)
@@ -57,7 +57,7 @@ class ResNet18Detector(nn.Module):
         if size < 64:
             raise ValueError(f"size must be at least 64 (instructions of the professor), got {size}")
         self.size = size
-        # pretrained=False is used only when loading our own fine-tuned weights (no download).
+        # pretrained=False is used only when loading my own fine-tuned weights (no download).
         self.net = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1 if pretrained else None)
         self.net.fc = nn.Linear(self.net.fc.in_features, 2)  # 512 -> [z_real, z_fake]
         # buffers: saved with the model and moved with .to(device), but not trained;
@@ -95,7 +95,7 @@ class ResNet18Detector(nn.Module):
 def load_resnet18(path=WEIGHTS_PATH, device="cpu"):
     """Fine-tuned ResNet18Detector in eval mode, parameters frozen (for evaluation and attacks)."""
     ckpt = torch.load(path, map_location=device)
-    # pretrained=False: the ImageNet weights are not needed, they are overwritten by ours
+    # pretrained=False: the ImageNet weights are not needed, they are overwritten by mine
     model = ResNet18Detector(size=ckpt["config"]["model"]["size"], pretrained=False)
     model.load_state_dict(ckpt["state_dict"])
     # frozen weights: the attacks compute the gradient only with respect to the input

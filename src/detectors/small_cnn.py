@@ -1,4 +1,4 @@
-"""Small CNN detector, written and trained by us on CIFAKE (32x32 images).
+"""Small CNN detector, written and trained by me on CIFAKE (32x32 images).
 
     image in [0, 1], any size -> [resize to 32x32] -> 3 convolutional blocks -> 1 logit
 

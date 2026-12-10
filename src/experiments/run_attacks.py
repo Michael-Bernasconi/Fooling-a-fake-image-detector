@@ -79,7 +79,7 @@ def load_data(data, limit=None):
     if data == "cifake":
         images, labels, ids = load_split("test")
         sources = ["cifake"] * len(ids)
-        jpeg_ok = [True] * len(ids)  # CIFAKE is already JPEG: our compression is always the second one
+        jpeg_ok = [True] * len(ids)  # CIFAKE is already JPEG: my compression is always the second one
     else:
         from src.datasets_managed.crops import Crops
         crops = Crops()

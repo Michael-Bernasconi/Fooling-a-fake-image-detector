@@ -1,4 +1,4 @@
-"""Compare our FGSM and PGD (written from scratch) with the torchattacks library.
+"""Compare my FGSM and PGD (written from scratch) with the torchattacks library.
 
 Same model, same images, same eps: the two implementations must give the same ASR.
 
@@ -10,10 +10,10 @@ Same model, same images, same eps: the two implementations must give the same AS
 Three comparisons per eps:
 - FGSM                                   -> deterministic: must match (same pixels);
 - PGD without random start, last iterate -> deterministic: must match (same pixels);
-- PGD with random start                  -> same seed, so the same random start; our version
-  returns the best iterate (torchattacks the last one): ASR close, ours >= theirs.
+- PGD with random start                  -> same seed, so the same random start; my version
+  returns the best iterate (torchattacks the last one): ASR close, mine >= theirs.
 
-Our model returns ONE logit (logit > 0 = FAKE) and uses binary cross-entropy.
+My model returns ONE logit (logit > 0 = FAKE) and uses binary cross-entropy.
 torchattacks wants one logit PER CLASS and uses cross-entropy. The wrapper TwoLogits
 returns [0, z]: then CE([0, z], REAL) = log(1 + e^z) = BCE(z, REAL), the SAME loss,
 so the two attacks follow the same gradient.
@@ -166,7 +166,7 @@ def main():
     rows = []
     for e in tqdm(a.eps, desc="eps", unit="eps"):
         eps = e / 255
-        alpha = 2.5 * eps / a.steps  # our default, given explicitly to torchattacks
+        alpha = 2.5 * eps / a.steps  # my default, given explicitly to torchattacks
 
         # (a) FGSM: no randomness, the two outputs must be identical
         ta = torchattacks.FGSM(wrapped, eps=eps)
