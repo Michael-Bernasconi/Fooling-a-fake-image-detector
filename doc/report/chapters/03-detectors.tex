@@ -2,7 +2,7 @@
 \section{Detectors}
 \label{sec:detectors}
 
-A detector is a network that receives an image and decides whether it is real or generated. The project uses three detectors: a small CNN, ResNet-18~\cite{resnet} and UnivFD~\cite{ojha}. In this section I explain how each one is made, how I prepared it and how well it works before the attacks.
+A detector is a network that receives an image and decides whether it is real or generated. The project uses three detectors: a small CNN, ResNet-18~\cite{resnet} and UnivFD~\cite{ojha}. This section explains how each one is made, how it was prepared and how well it works before the attacks.
 
 % ---------------------------------------------------------------------------
 \subsection{The three detectors}
@@ -10,9 +10,9 @@ A detector is a network that receives an image and decides whether it is real or
 
 The three detectors differ in origin and in size.
 \begin{itemize}
-  \item The small CNN is written by me. I train it from scratch, on CIFAKE.
-  \item ResNet-18 is a network already trained on ImageNet~\cite{imagenet}, a large collection of photos of objects. I train it again on CIFAKE, so that it learns to tell real and fake images apart.
-  \item UnivFD is a detector published by other researchers. I use it as it is, with their weights, without training it. It is the real detector that I want to fool.
+  \item The small CNN is written in this project and trained from scratch, on CIFAKE.
+  \item ResNet-18 is a network already trained on ImageNet~\cite{imagenet}, a large collection of photos of objects. It is trained again on CIFAKE, so that it learns to tell real and fake images apart.
+  \item UnivFD is a detector published by other researchers. It is used as it is, with their weights, without training it. It is the real detector to fool.
 \end{itemize}
 Table~\ref{tab:detectors} compares them. The parameters are the numbers that a network learns: more parameters mean a larger network, slower to train and to attack.
 
@@ -40,7 +40,7 @@ Analyses the image at  & $32\times32$ pixels        & $64\times64$ pixels       
 The three detectors receive the images and return the result in the same way. So the same attack code works on all three.
 
 \subsubsection{The images they receive}
-The detectors receive two kinds of images. In both cases, the pixel values go from 0 to 1.
+The detectors receive two kinds of images. In both cases the colours of the pixels, from 0 to 255 in the file, have already been divided by 255: their values go from 0 to 1 (Section~\ref{sec:datasets-cifake}).
 \begin{itemize}
   \item The CIFAKE images, of $32\times32$ pixels. Only the CNN and ResNet-18 receive them: they are trained and attacked on these images.
   \item The Synthbuster and RAISE crops, of $224\times224$ pixels (Section~\ref{sec:datasets-pipeline}). All three detectors receive them. They are used to compare the three detectors on the same images, and to try on UnivFD an attack built on the CNN or on ResNet-18.
@@ -49,7 +49,7 @@ The detectors receive two kinds of images. In both cases, the pixel values go fr
 \subsubsection{The first step: bringing the image to the right size}
 Each detector always analyses images at the same size: the size of the images it learned on. The CNN analyses images of $32\times32$ pixels, ResNet-18 of $64\times64$, UnivFD of $224\times224$. So, as its first step, each detector changes the size of the image it receives, if it is not already the right one.
 
-Changing the size does not mean cropping. The cropping was already done before, when I prepared the crops. Here the whole image is shrunk or enlarged: the scene stays the same, only the number of pixels changes. For example, the CNN reduces a crop of $224\times224$ pixels to $32\times32$, that is, 7 times smaller. The result is a thumbnail of the crop.
+Changing the size does not mean cropping. The cropping was already done before, when the crops were prepared. Here the whole image is shrunk or enlarged: the scene stays the same, only the number of pixels changes. For example, the CNN reduces a crop of $224\times224$ pixels to $32\times32$, that is, 7 times smaller. The result is a thumbnail of the crop.
 
 To change the size, the CNN and ResNet-18 use bilinear interpolation, with antialiasing. In simple words: each new pixel is a weighted average of the nearby pixels of the original image. UnivFD would use another method, bicubic interpolation, but it never needs it: the crops already have the right size. The attack can pass through this step: it knows how each original pixel affects the result.
 
@@ -73,26 +73,26 @@ UnivFD    & crop, $224\times224$   & nothing: it already has the right size \\
 \end{table}
 
 \subsubsection{Why the first step is inside the detector}
-I could change the size of the image before giving it to the detector. I do not, because of the attack.
+The size of the image could be changed before giving it to the detector. This is not done, because of the attack.
 \begin{itemize}
   \item The attack changes the pixels of the image that the detector receives. For the crops, these are the pixels of the $224\times224$ image.
-  \item If I shrank the crop before, the attack would change the $32\times32$ thumbnail. But UnivFD receives the $224\times224$ crop: the attacked thumbnail could not be given to UnivFD.
+  \item If the crop were shrunk before, the attack would change the $32\times32$ thumbnail. But UnivFD receives the $224\times224$ crop: the attacked thumbnail could not be given to UnivFD.
   \item With the first step inside the detector, the attack changes the $224\times224$ crop directly. The same attacked crop can then be given to any detector.
 \end{itemize}
-For the same reason, the normalisation is inside the detector too. The normalisation brings the pixel values to the scale that the network expects: ResNet-18 wants the ImageNet scale, UnivFD the CLIP scale. So the attack always works on the original pixels, between 0 and 1.
+For the same reason, the normalisation is inside the detector too. The normalisation is a second change of scale, after the division by 255: it brings the values to the scale that the network expects. ResNet-18 wants the ImageNet scale, UnivFD the CLIP scale. The attack changes the image before the normalisation, so it always works on values from 0 to 1.
 
 \subsubsection{The result}
 Each detector returns a single number per image, the logit $z$.
 \begin{itemize}
   \item If $z > 0$, the detector says that the image is fake. If $z < 0$, it says that it is real.
-  \item From the logit I get the probability that the image is fake: $P(\text{fake}) = \sigma(z)$, where $\sigma$ is the sigmoid function. The detector says ``fake'' when this probability is at least 0.5.
+  \item The logit gives the probability that the image is fake: $P(\text{fake}) = \sigma(z)$, where $\sigma$ is the sigmoid function. The detector says ``fake'' when this probability is at least 0.5.
 \end{itemize}
 
 % ---------------------------------------------------------------------------
 \subsection{Small CNN}
 \label{sec:detectors-cnn}
 
-In short: a small network, written and trained by me on CIFAKE.
+In short: a small network, written in this project and trained on CIFAKE.
 
 \subsubsection{How it is made}
 The image goes through the network in four steps.
@@ -135,24 +135,24 @@ Image received       & crop or CIFAKE image                      & $3\times224\t
 \end{tabular}
 \end{table}
 
-The network has 287,585 parameters. It is small on purpose: the CIFAKE images are small, and a small network is fast to train and to attack. The CNN uses no normalisation: it learns directly on the pixels between 0 and 1.
+The network has 287,585 parameters. It is small on purpose: the CIFAKE images are small, and a small network is fast to train and to attack. The CNN uses no normalisation: it learns directly on the values from 0 to 1.
 
 \subsubsection{How it is trained}
-The CNN learns from the 90,000 CIFAKE training images, starting from random weights. The CNN gives a single number, the logit. During training, its error is measured with the binary cross-entropy, computed directly on the logit. ResNet-18, instead, gives two numbers, one per class, and uses the cross-entropy over two classes. The other settings are in Table~\ref{tab:training}. Training lasts 20 epochs, that is, 20 full passes over the training images. After each epoch I measure the accuracy on the validation set, and at the end I keep the best epoch: epoch 19, with accuracy 0.972. Training takes 2.5 minutes.
+The CNN learns from the 90,000 CIFAKE training images, starting from random weights. The CNN gives a single number, the logit. During training, its error is measured with the binary cross-entropy, computed directly on the logit. ResNet-18, instead, gives two numbers, one per class, and uses the cross-entropy over two classes. The other settings are in Table~\ref{tab:training}. Training lasts 20 epochs, that is, 20 full passes over the training images. After each epoch the accuracy is measured on the validation set, and at the end the best epoch is kept: epoch 19, with accuracy 0.972. Training takes 2.5 minutes.
 
-During training I use data augmentation: each training image is flipped horizontally, at random, one time out of two. So the network sees more variety and overfits less. I use no other changes, such as crops, blur or colour changes: they could erase the traces left by the generator, which is exactly what the network must learn. The flip, instead, moves the pixels without changing them. ResNet-18 uses the same data augmentation.
+Training uses data augmentation: each training image is flipped horizontally, at random, one time out of two. So the network sees more variety and overfits less. No other changes are used, such as crops, blur or colour changes: they could erase the traces left by the generator, which is exactly what the network must learn. The flip, instead, moves the pixels without changing them. ResNet-18 uses the same data augmentation.
 
 % ---------------------------------------------------------------------------
 \subsection{ResNet-18}
 \label{sec:detectors-resnet}
 
-In short: a larger network, already trained on photos of objects, that I train again on CIFAKE.
+In short: a larger network, already trained on photos of objects and trained again on CIFAKE.
 
 \subsubsection{Where it starts from}
-ResNet-18~\cite{resnet} is a widely used network for recognising the content of images. It has 18 layers. I use the one from the \texttt{torchvision} library, already trained on ImageNet: 1.2 million photos of 1,000 kinds of objects. To recognise these objects, the network has already learned to see edges, textures and shapes. I train it again on CIFAKE: this is easier than starting from scratch, because the network already knows how to ``see''. This is called fine-tuning.
+ResNet-18~\cite{resnet} is a widely used network for recognising the content of images. It has 18 layers. The version used is that of the \texttt{torchvision} library, already trained on ImageNet: 1.2 million photos of 1,000 kinds of objects. To recognise these objects, the network has already learned to see edges, textures and shapes. It is then trained again on CIFAKE: this is easier than starting from scratch, because the network already knows how to ``see''. This is called fine-tuning.
 
 \subsubsection{The last layer}
-The original last layer chooses among the 1,000 ImageNet objects. I replace it with a layer that chooses between two classes, real and fake. This layer gives two numbers, one per class: $z_{\text{real}}$ and $z_{\text{fake}}$. The detector returns their difference:
+The original last layer chooses among the 1,000 ImageNet objects. It is replaced with a layer that chooses between two classes, real and fake. This layer gives two numbers, one per class: $z_{\text{real}}$ and $z_{\text{fake}}$. The detector returns their difference:
 \begin{equation}
 z = z_{\text{fake}} - z_{\text{real}}.
 \end{equation}
@@ -162,12 +162,12 @@ If the number of the fake class is larger, $z$ is positive, and the detector say
 ResNet-18 analyses images at $64\times64$ pixels, not at $32\times32$ like the CNN. The reason is its structure: its first layers shrink the image 4 times. An image of $32\times32$ pixels would become only $8\times8$, too small for the next layers. An image of $64\times64$ becomes $16\times16$. This is why the CIFAKE images are enlarged to $64\times64$. Enlarging adds no detail: it only gives the network an image of a suitable size. After the first step, ResNet-18 applies the ImageNet normalisation.
 
 \subsubsection{How it is trained}
-I train the whole network again on CIFAKE, for 10 epochs (Table~\ref{tab:training}). The main difference from the CNN is the speed at which the weights are updated, the learning rate.
+The whole network is trained again on CIFAKE, for 10 epochs (Table~\ref{tab:training}). The main difference from the CNN is the speed at which the weights are updated, the learning rate.
 \begin{itemize}
-  \item The layers that come from ImageNet are already good. I update them slowly (learning rate $10^{-4}$), so they do not forget what they know.
-  \item The new last layer starts from scratch. I update it faster (learning rate $10^{-3}$).
+  \item The layers that come from ImageNet are already good. They are updated slowly (learning rate $10^{-4}$), so they do not forget what they know.
+  \item The new last layer starts from scratch. It is updated faster (learning rate $10^{-3}$).
 \end{itemize}
-The best epoch is epoch 9, with accuracy 0.984 on the validation set. Training takes 4.8 minutes. From the third epoch on, there is some overfitting. On the training images the error keeps going down. On the validation images it goes up a little, from 0.053 to about 0.07. Yet the accuracy keeps growing until epoch 9. The reason: on the few images it gets wrong, the network becomes too sure of itself, and this raises the error. But almost all its answers stay on the right side of 0.5, so they stay correct. Since I keep the epoch with the best accuracy, this is not a problem.
+The best epoch is epoch 9, with accuracy 0.984 on the validation set. Training takes 4.8 minutes. From the third epoch on, there is some overfitting. On the training images the error keeps going down. On the validation images it goes up a little, from 0.053 to about 0.07. Yet the accuracy keeps growing until epoch 9. The reason: on the few images it gets wrong, the network becomes too sure of itself, and this raises the error. But almost all its answers stay on the right side of 0.5, so they stay correct. Since the epoch with the best accuracy is kept, this is not a problem.
 
 Table~\ref{tab:training} compares the settings of the two networks.
 
@@ -201,7 +201,7 @@ Duration (RTX 4050 Laptop GPU) & 2.5 minutes          & 4.8 minutes \\
 \subsection{UnivFD}
 \label{sec:detectors-univfd}
 
-In short: a published detector, made of CLIP and a linear layer. I use it with the weights of its authors, without training it.
+In short: a published detector, made of CLIP and a linear layer. It is used with the weights of its authors, without training it.
 
 \subsubsection{How it is made}
 UnivFD~\cite{ojha} is made of two blocks, one after the other.
@@ -215,32 +215,32 @@ The authors trained the linear layer on the images of Wang et al.~\cite{wang}: r
 \begin{itemize}
   \item ProGAN (Progressive Growing of GANs) is a GAN from 2018. GAN stands for Generative Adversarial Network. A GAN generates the image in a single pass. During its training, a second network tries to recognise the fake images, and the GAN learns to fool it.
   \item The Synthbuster generators are almost all diffusion models, which are more recent. A diffusion model starts from an image of pure noise, and removes it little by little, in many steps.
-  \item The two kinds of generator leave different traces in the images. The authors show that UnivFD also recognises well generators that it has never seen. On Synthbuster, however, this is not guaranteed: I check it in Section~\ref{sec:detectors-clean}.
+  \item The two kinds of generator leave different traces in the images. The authors show that UnivFD also recognises well generators that it has never seen. On Synthbuster, however, this is not guaranteed: it is checked in Section~\ref{sec:detectors-clean}.
 \end{itemize}
 
 \subsubsection{Why CLIP is needed}
-The authors release only the linear layer. This layer, however, does not read the image: it reads the 768 numbers produced by CLIP. So I need CLIP at two moments.
+The authors release only the linear layer. This layer, however, does not read the image: it reads the 768 numbers produced by CLIP. So CLIP is needed at two moments.
 \begin{itemize}
   \item To classify an image: CLIP must first compute its 768 numbers.
   \item To attack it: the attack must know how to change the pixels. This information, the gradient, starts from the result and goes back through the whole of CLIP, down to the pixels.
 \end{itemize}
-I use the \texttt{clip} library by OpenAI, the same one used by the authors.
+The \texttt{clip} library by OpenAI is used, the same one used by the authors.
 
-\subsubsection{Why I do not train it}
-I want to fool a real detector, as it was published. If I trained it myself, it would become a model of mine, and the results would no longer hold for UnivFD.
+\subsubsection{Why it is not trained}
+The goal is to fool a real detector, as it was published. If it were trained again, it would become a different model, and the results would no longer hold for UnivFD.
 
-\subsubsection{How I use it}
+\subsubsection{How it is used}
 \begin{itemize}
   \item UnivFD receives only the $224\times224$ crops. CLIP analyses images exactly at this size, so the crops are neither shrunk nor enlarged. The authors also evaluate UnivFD on central crops of $224\times224$ pixels.
-  \item My version of UnivFD gives the same result as the official code of the authors. On a test crop, both return the logit $-3.8907$.
-  \item UnivFD is very heavy. With the 6~GB of memory of my GPU, I can attack 8 images at a time.
+  \item The version of UnivFD used in the project gives the same result as the official code of the authors. On a test crop, both return the logit $-3.8907$.
+  \item UnivFD is very heavy. With the 6~GB of memory of the GPU used, 8 images can be attacked at a time.
 \end{itemize}
 
 % ---------------------------------------------------------------------------
 \subsection{How well they work before the attacks}
 \label{sec:detectors-clean}
 
-Before attacking a detector, I measure how well it works on images that are not changed, called clean images. I use two measures (Section~\ref{sec:metrics}).
+Before a detector is attacked, it is measured on images that are not changed, called clean images, to see how well it works. Two measures are used (Section~\ref{sec:metrics}).
 \begin{itemize}
   \item The accuracy: the fraction of images to which the detector gives the right answer.
   \item The AUC: it measures how well the detector separates real images from fake ones. It is 1 if it separates them perfectly, and 0.5 if it answers at random. If it is below 0.5, the detector finds the fake images more ``real'' than the real ones.
@@ -297,9 +297,9 @@ Average over generators & 0.689 & 0.673 & 0.539 \\
 \end{table}
 
 \begin{itemize}
-  \item The CNN and ResNet-18 work much worse than on CIFAKE: the AUC drops from about 0.99 to 0.69 and 0.67. The crops are very different from the images they learned on: they are larger, they are camera photos, and they come from 9 different generators.
+  \item The CNN and ResNet-18 work much worse than on CIFAKE: the AUC drops from about 0.99 to 0.69 and 0.67. The crops are very different from the images they learned on: they are larger, the real ones are camera photos, and the fake ones come from 9 different generators.
   \item Both do better on Stable Diffusion 1.3 and 1.4. Probably because the fake CIFAKE images were generated by Stable Diffusion 1.4.
-  \item UnivFD works well only on Firefly and DALL$\cdot$E 2. On DALL$\cdot$E 3, Midjourney and GLIDE the AUC is far below 0.5. This does not mean that UnivFD answers at random: that would give 0.5. It means that it gets it backwards: it finds these fake images more real than the real photos. On DALL$\cdot$E 3 the AUC is 0.091: if I take a fake image and a real photo, in 91\% of cases the fake one gets the lower $P(\text{fake})$. A likely explanation is that UnivFD has seen only fake images from ProGAN, while Synthbuster contains mostly diffusion models. This result depends on the published detector, not on my code: my version of UnivFD gives the same result as the authors' one.
+  \item UnivFD works well only on Firefly and DALL$\cdot$E 2. On DALL$\cdot$E 3, Midjourney and GLIDE the AUC is far below 0.5. This does not mean that UnivFD answers at random: that would give 0.5. It means that it gets it backwards: it finds these fake images more real than the real photos. On DALL$\cdot$E 3 the AUC is 0.091: given a fake image and a real photo, in 91\% of cases the fake one gets the lower $P(\text{fake})$. A likely explanation is that UnivFD has seen only fake images from ProGAN, while Synthbuster contains mostly diffusion models. This result depends on the published detector, not on the code of the project: the version used gives the same result as the authors' one.
   \item On average, on these crops, UnivFD is the weakest of the three detectors.
 \end{itemize}
 
@@ -339,7 +339,7 @@ These measures have three limitations.
 \begin{itemize}
   \item Each network was trained only once, with a single seed. With another seed, the numbers would change slightly.
   \item The detector says ``fake'' from 0.5 up. With another threshold the accuracies would change, but not the AUC.
-  \item Of each Synthbuster and RAISE image I evaluate only the central crop (Section~\ref{sec:datasets-pipeline}).
+  \item Of each Synthbuster and RAISE image only the central crop is evaluated (Section~\ref{sec:datasets-pipeline}).
 \end{itemize}
 
 % ---------------------------------------------------------------------------
@@ -348,7 +348,7 @@ These measures have three limitations.
 
 So far the detectors have seen only clean images. The CNN and ResNet-18 have been trained, and the three detectors have been measured. From here on the detectors no longer change: their weights stay fixed. Only the images change.
 
-In the attacks, each recognised fake image is changed very slightly: each pixel can change by at most $\varepsilon$. The goal is that the detector believes it is real. The attacks, the measures and the experiments are explained in Sections~\ref{sec:attacks}, \ref{sec:metrics} and~\ref{sec:experiments}. In short, I will measure:
+In the attacks, each recognised fake image is changed very slightly: each pixel can change by at most $\varepsilon$. The goal is that the detector believes it is real. The attacks, the measures and the experiments are explained in Sections~\ref{sec:attacks}, \ref{sec:metrics} and~\ref{sec:experiments}. In short, the following are measured:
 \begin{itemize}
   \item how many attacked fake images the detector believes are real, for several values of $\varepsilon$;
   \item how similar the attacked image stays to the original;

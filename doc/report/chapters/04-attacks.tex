@@ -19,9 +19,9 @@ Three things to know about my attacks.
 \end{itemize}
 
 \subsubsection{How much the image can change}
-Each pixel has three colours, and each colour has a value between 0 and 255. In my code I divide by 255, so the values go from 0 to 1.
+Each pixel has three colours, and each colour goes from level 0 to level 255. The code divides the levels by 255 (Section~\ref{sec:datasets-cifake}): so the values go from 0 to 1, and one level is worth $1/255$.
 
-The attack has a budget, called $\varepsilon$: no colour of any pixel can change by more than $\varepsilon$. The largest budget I use is $\varepsilon = 8/255$: a colour that is 120 can become at most 128 or at least 112. Such a small change is hard to notice. In the experiments I also try smaller budgets: $\varepsilon = 1, 2$ and $4$ out of 255.
+The attack has a budget, called $\varepsilon$: no colour of any pixel can change by more than $\varepsilon$. The largest budget I use is $\varepsilon = 8/255$, that is, 8 levels: a colour at level 120 can go up to 128 or down to 112. Such a small change is hard to notice. In the experiments I also try smaller budgets, of 1, 2 and 4 levels: $\varepsilon = 1/255$, $2/255$ and $4/255$.
 
 As a formula, I call $x$ the original image and $x_{\text{adv}}$ the attacked image. There are two rules.
 \begin{enumerate}
@@ -30,7 +30,7 @@ As a formula, I call $x$ the original image and $x_{\text{adv}}$ the attacked im
   \|x_{\text{adv}} - x\|_\infty \le \varepsilon.
   \end{equation}
   The symbol $\|\cdot\|_\infty$ simply means ``the largest change among all the values of the image''.
-  \item Each value stays between 0 and 1, that is, it stays a valid colour.
+  \item Each value stays between 0 and 1, that is, between level 0 and level 255: so it stays a valid colour.
 \end{enumerate}
 All the images that respect rule 1 form the so-called $\varepsilon$-ball: all the images ``close'' to the original, at a distance of at most $\varepsilon$.
 
