@@ -5,31 +5,35 @@
 % ---------------------------------------------------------------------------
 \subsection{Context}
 
-Today, generative models create very realistic images. Often a person cannot tell them apart from a real photo. This is why fake-image detectors exist: neural networks that look at an image and say whether it is real or generated.
+Today, generative models create images so realistic that it is often hard to tell them apart from a real photo. Detectors are used to recognise them: neural networks that receive an image and decide whether it is real or fake, that is, generated.
 
-A detector, however, is a neural network too. Neural networks have a well-known weak point: adversarial attacks~\cite{goodfellow}. An adversarial attack changes an image in an almost invisible way, but enough to make the network wrong. Carlini and Farid~\cite{carlini} showed that this also holds for fake-image detectors. A small change is enough, and a fake image is classified as real.
+Detectors, however, have a weak point: adversarial attacks~\cite{goodfellow}. An adversarial attack applies an almost invisible change to the image, but enough to make the network wrong. As Carlini and Farid~\cite{carlini} showed, in this way a fake image can be classified as real.
 
 % ---------------------------------------------------------------------------
 \subsection{Goal}
 
-The goal of the project is to check how easy it is to fool a fake-image detector. We answer three questions.
+The goal of the project is to find out how easy it is to fool a detector. There are three questions to answer.
 \begin{enumerate}
   \item How large must the change be to fool the detector?
   \item Does an attack built on one detector also fool the others? This is the transfer problem.
-  \item Does the attack survive JPEG compression? Images shared online are often compressed.
+  \item Does the attack survive JPEG compression? This question matters because images shared online are often compressed.
 \end{enumerate}
 
 % ---------------------------------------------------------------------------
-\subsection{What we do}
+\subsection{Overview of the work}
 
+The work is divided into five parts.
 \begin{itemize}
-  \item We implement two attacks from scratch: FGSM~\cite{goodfellow} and PGD~\cite{madry}. FGSM changes the image in a single step. PGD changes it in many small steps, and it is stronger.
-  \item We attack three detectors. We train two of them on CIFAKE~\cite{cifake}: a small CNN and a ResNet-18. The third is UnivFD~\cite{ojha}, already trained by its authors.
-  \item We evaluate UnivFD on fake images from Synthbuster~\cite{synthbuster} and real photos from RAISE-1k~\cite{raise}.
+  \item Attacks. Two attacks are implemented from scratch in PyTorch: FGSM~\cite{goodfellow}, which changes the image in a single step, and PGD~\cite{madry}, which takes many small steps and is stronger. The code was checked against torchattacks~\cite{torchattacks}, a library of attacks for PyTorch: the results match.
+  \item Detectors. Three detectors are attacked. A small CNN and a ResNet-18 are trained in this project. UnivFD~\cite{ojha}, instead, is used as it was published by its authors.
+  \item Datasets. The CNN and ResNet-18 are trained and attacked on CIFAKE~\cite{cifake}, which contains 120,000 images of $32\times32$ pixels, half real and half fake. UnivFD works on larger images, so it needs two other datasets: Synthbuster~\cite{synthbuster}, with 9,000 fake images created by 9 different generators, and RAISE-1k~\cite{raise}, with 1,000 real photos. Of each image of these two datasets, only the central part is used, of $224\times224$ pixels.
+  \item Metrics. Three things are measured: how many fake images are taken for real after the attack (ASR), how well the detector still separates real and fake images (AUC), and how visible the change is (PSNR and WPSNR).
+  \item Experiments. There are three, one for each question. In the first, every detector is attacked with larger and larger changes. In the second, the images attacked on one detector are given to another one, as an attacker would do without knowing the detector to fool. In the third, the attacked images are compressed to JPEG and judged again. As a control, random noise of the same size is also tried in place of the attack.
 \end{itemize}
-In short: when the attacker knows the detector, a small change, of at most $\varepsilon = 8/255$ on each value, is enough to fool all three detectors. Without access to the detector, instead, our attacks do not transfer to UnivFD.
+
+There are three main results. First: if the attacker knows the detector, a very small change, of at most $\varepsilon = 8/255$ on each value, is enough to fool all three detectors. Second: the attacks transfer poorly. Between the CNN and ResNet-18 they succeed in at most 29\% of the cases; towards UnivFD in less than 5\%, that is, less than random noise. Third: JPEG compression is not a reliable defence. On CIFAKE it can erase most of the attack, but on UnivFD the attack survives.
 
 % ---------------------------------------------------------------------------
 \subsection{Structure of the report}
 
-Section~\ref{sec:datasets} describes the datasets and how we prepared them. Section~\ref{sec:detectors} describes the three detectors. Section~\ref{sec:attacks} describes the FGSM and PGD attacks. Section~\ref{sec:metrics} defines the metrics. Section~\ref{sec:experiments} describes the experiments, and Section~\ref{sec:results} reports their results. Section~\ref{sec:discussion} discusses them. Section~\ref{sec:conclusions} concludes and lists the limitations of the work.
+Section~\ref{sec:datasets} describes the datasets and how they were prepared. Section~\ref{sec:detectors} presents the three detectors, and Section~\ref{sec:attacks} the FGSM and PGD attacks. Section~\ref{sec:metrics} defines the metrics. Section~\ref{sec:experiments} describes the experiments, Section~\ref{sec:results} reports their results, and Section~\ref{sec:discussion} discusses them. Section~\ref{sec:conclusions} gives the conclusions and the limitations of the work.

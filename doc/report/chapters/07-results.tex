@@ -2,7 +2,7 @@
 \section{Results}
 \label{sec:results}
 
-In this section we give the results of the four experiments of Section~\ref{sec:experiments}. Here we only describe what we see. The reasons are discussed in Section~\ref{sec:discussion}.
+In this section I give the results of the four experiments of Section~\ref{sec:experiments}. Here I only describe what I see. The reasons are discussed in Section~\ref{sec:discussion}.
 
 In all the figures, the colour tells the detector: blue for the CNN, orange for ResNet-18, green for UnivFD. The line tells the attack: dashed with squares for FGSM, solid with circles for PGD. On the horizontal axis the values of $\varepsilon$ are equally spaced, because each one is twice the previous one.
 
@@ -42,7 +42,7 @@ UnivFD    & FGSM          & 0.953 & 0.945 & 0.905 & 0.784 \\
 \end{tabular}
 \end{table}
 
-What we see:
+What I see:
 \begin{itemize}
   \item All three detectors can be fooled. With PGD and $\varepsilon = 8/255$, the ASR is 1.000 for all of them: every recognised fake image becomes ``real''.
   \item On the CNN and ResNet-18, the ASR grows quickly with $\varepsilon$. With PGD it goes from about 0.2--0.3 at 1/255 to 1.000 at 8/255.
@@ -85,7 +85,7 @@ UnivFD    & FGSM & 0.881 & 0.177 & 0.167 & 0.212 & 0.330 \\
 \end{tabular}
 \end{table}
 
-What we see:
+What I see:
 \begin{itemize}
   \item The AUC drops together with the ASR. With PGD at 8/255 it goes below 0.5 for all three detectors.
   \item On UnivFD, after PGD, the AUC is 0.000 at every $\varepsilon$. Practically every attacked fake image gets a lower $P(\text{fake})$ than every real photo.
@@ -125,7 +125,7 @@ UnivFD    & PSNR  & 50.52 & 45.85 & 40.14 & 34.29 \\
 \end{tabular}
 \end{table}
 
-What we see:
+What I see:
 \begin{itemize}
   \item FGSM is always just above the minimum PSNR: 48.17, 42.16, 36.15 and 30.15~dB for the CNN, and almost the same for the other two. It moves almost every value by the whole $\varepsilon$.
   \item PGD always has a higher PSNR than FGSM, and the gap grows with $\varepsilon$: at 8/255 it is about 3--4~dB. PGD moves many values by less than $\varepsilon$.
@@ -146,7 +146,7 @@ Fig.~\ref{fig:per-generator} gives the ASR of FGSM on UnivFD, one generator at a
 \label{fig:per-generator}
 \end{figure}
 
-What we see:
+What I see:
 \begin{itemize}
   \item On almost every generator, the ASR of FGSM at 8/255 is lower than at 1/255.
   \item The drop is largest on Firefly (from 0.894 to 0.608) and on DALL$\cdot$E 2 (from 0.950 to 0.682). These are also the two generators on which UnivFD works best before the attack (Table~\ref{tab:clean-crops-auc}).
@@ -200,7 +200,7 @@ random noise on UnivFD            & crops  &              & 0.050 & 0.091 & 0.09
 \end{tabular}
 \end{table}
 
-What we see:
+What I see:
 \begin{itemize}
   \item The transfer is always much weaker than the white-box attack. At 8/255 the white-box attacks reach 0.78--1.00. The best transfer reaches 0.29.
   \item Between the CNN and ResNet-18, on CIFAKE, the transfer is weak but real. It grows with $\varepsilon$, and at 8/255 it is about 2 to 6 times the random noise.
@@ -252,14 +252,14 @@ UnivFD    & JPEG alone   & 0.000 & 0.289 & 0.312 & 0.367 \\
 \end{tabular}
 \end{table}
 
-What we see on CIFAKE (CNN and ResNet-18):
+What I see on CIFAKE (CNN and ResNet-18):
 \begin{itemize}
   \item JPEG alone changes almost nothing: at most 3\% of the fake images become ``real'', at quality 50.
   \item JPEG 95 weakens the attacks with a small $\varepsilon$. For example, PGD at 2/255 on the CNN drops from 0.623 to 0.259.
   \item JPEG 75 erases most of the PGD attack. At $\varepsilon = 8/255$ the ASR drops from 1.000 to 0.295 on the CNN and to 0.165 on ResNet-18. With a smaller $\varepsilon$ it drops below 0.05. FGSM resists more: at 8/255 it keeps 0.757 on the CNN and 0.635 on ResNet-18.
   \item JPEG 50, the strongest compression, erases the attacks less than JPEG 75. At small $\varepsilon$ the ASR is even higher than without JPEG: on the CNN, PGD at 1/255 goes from 0.215 to 0.450.
 \end{itemize}
-What we see on the crops (UnivFD):
+What I see on the crops (UnivFD):
 \begin{itemize}
   \item JPEG alone already turns many fake images into ``real'': 29\% at quality 95, 37\% at quality 50. On the clean images, the share of real photos recognised as real stays about the same (from 0.687 to 0.685--0.736).
   \item The attacks survive JPEG well. PGD at 8/255 keeps 0.988 at quality 75 and 0.841 at quality 50.
@@ -279,7 +279,7 @@ Fig.~\ref{fig:examples} shows one fake image for each detector, before and after
 \label{fig:examples}
 \end{figure}
 
-What we see:
+What I see:
 \begin{itemize}
   \item At $\varepsilon = 1/255$ the attacked image cannot be told apart from the original. On UnivFD this is already enough: $P(\text{fake})$ goes from 0.99 to 0.00.
   \item At $\varepsilon = 8/255$ a light grain appears, especially on the small CIFAKE images. All three detectors now give $P(\text{fake}) = 0.00$.

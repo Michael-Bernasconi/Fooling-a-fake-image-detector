@@ -2,28 +2,28 @@
 \section{Attacks}
 \label{sec:attacks}
 
-An attack takes a fake image and changes its pixels very slightly. It has only one goal: the detector must say ``real''. The project uses two attacks, FGSM~\cite{goodfellow} and PGD~\cite{madry}, written by us from scratch. In this section we explain how they work and how we checked that our code is correct.
+An attack takes a fake image and changes its pixels very slightly. It has only one goal: the detector must say ``real''. The project uses two attacks, FGSM~\cite{goodfellow} and PGD~\cite{madry}, written by me from scratch. In this section I explain how they work and how I checked that my code is correct.
 
 % ---------------------------------------------------------------------------
 \subsection{The idea}
 \label{sec:attacks-idea}
 
-\subsubsection{What we want to obtain}
-We start from a fake image that the detector recognises as fake. After the attack, the detector must say that it is real. A person, however, must not see any difference. Carlini and Farid~\cite{carlini} showed that this is possible with fake-image detectors.
+\subsubsection{What I want to obtain}
+I start from a fake image that the detector recognises as fake. After the attack, the detector must say that it is real. A person, however, must not see any difference. Carlini and Farid~\cite{carlini} showed that this is possible with fake-image detectors.
 
-Three things to know about our attacks.
+Three things to know about my attacks.
 \begin{itemize}
-  \item We attack only the fake images. The real images are never touched.
+  \item I attack only the fake images. The real images are never touched.
   \item The attacker knows the detector: all its weights and all its computations. This is called a white-box attack.
   \item In the transfer, the attacked image is then given to another detector, never used by the attacker (Section~\ref{sec:experiments-transfer}).
 \end{itemize}
 
 \subsubsection{How much the image can change}
-Each pixel has three colours, and each colour has a value between 0 and 255. In our code we divide by 255, so the values go from 0 to 1.
+Each pixel has three colours, and each colour has a value between 0 and 255. In my code I divide by 255, so the values go from 0 to 1.
 
-The attack has a budget, called $\varepsilon$: no colour of any pixel can change by more than $\varepsilon$. The largest budget we use is $\varepsilon = 8/255$: a colour that is 120 can become at most 128 or at least 112. Such a small change is hard to notice. In the experiments we also try smaller budgets: $\varepsilon = 1, 2$ and $4$ out of 255.
+The attack has a budget, called $\varepsilon$: no colour of any pixel can change by more than $\varepsilon$. The largest budget I use is $\varepsilon = 8/255$: a colour that is 120 can become at most 128 or at least 112. Such a small change is hard to notice. In the experiments I also try smaller budgets: $\varepsilon = 1, 2$ and $4$ out of 255.
 
-As a formula, we call $x$ the original image and $x_{\text{adv}}$ the attacked image. There are two rules.
+As a formula, I call $x$ the original image and $x_{\text{adv}}$ the attacked image. There are two rules.
 \begin{enumerate}
   \item No value changes by more than $\varepsilon$:
   \begin{equation}
@@ -43,7 +43,7 @@ The loss is a number that measures how far the detector is from saying ``real''.
   \item If the detector is sure that the image is real, the loss is close to zero.
   \item So the attack tries to make the loss go down.
 \end{itemize}
-We use the binary cross-entropy towards the label ``real''. Be careful not to confuse two things: the label ``real'' is $y = 0$, while the logit $z$ of the detector is positive for ``fake'' and negative for ``real'' (Section~\ref{sec:detectors-conventions}). With $y = 0$ the loss is
+I use the binary cross-entropy towards the label ``real''. Be careful not to confuse two things: the label ``real'' is $y = 0$, while the logit $z$ of the detector is positive for ``fake'' and negative for ``real'' (Section~\ref{sec:detectors-conventions}). With $y = 0$ the loss is
 \begin{equation}
 L = -\log\big(1 - \sigma(z)\big) = \log\big(1 + e^{z}\big).
 \end{equation}
@@ -61,12 +61,12 @@ The gradient has an important limit: it describes the loss only around the curre
 
 \subsubsection{Two important points}
 \begin{itemize}
-  \item During training, the gradient is used to change the weights of the network. Here it is the opposite: the weights stay fixed, and we change the pixels of the image.
+  \item During training, the gradient is used to change the weights of the network. Here it is the opposite: the weights stay fixed, and I change the pixels of the image.
   \item The gradient reaches the pixels that the detector receives. For the crops, these are the pixels of the $224\times224$ image, even when the detector shrinks it inside (Section~\ref{sec:detectors-conventions}).
 \end{itemize}
 
 \subsubsection{The detector during the attack}
-During the attack, the detector works exactly as when we measure it. Dropout is off, and BatchNorm uses the values saved during training. So the detector that we attack is exactly the one that then judges the images.
+During the attack, the detector works exactly as when I measure it. Dropout is off, and BatchNorm uses the values saved during training. So the detector that I attack is exactly the one that then judges the images.
 
 The images are attacked in batches, to go faster. But each one is attacked on its own: its change depends only on itself.
 
@@ -119,9 +119,9 @@ where $x_t$ is the image after $t$ steps and $\Pi$ is the projection.
 During the 10 steps, PGD sees 11 images: the starting one and one after each step. The loss usually goes down step after step, but not always: a step can make things a little worse. This is why PGD does not necessarily return the last image. It returns the one with the lowest loss among all 11.
 
 \subsubsection{The settings}
-PGD has four settings. These are the values we use by default. Those used in the experiments are in Section~\ref{sec:experiments-rules}.
+PGD has four settings. These are the values I use by default. Those used in the experiments are in Section~\ref{sec:experiments-rules}.
 \begin{itemize}
-  \item Number of steps: 10. On a test CNN we also tried 50 and 100 steps: the result hardly changes, but the attack is much slower.
+  \item Number of steps: 10. On a test CNN I also tried 50 and 100 steps: the result hardly changes, but the attack is much slower.
   \item Step size, $\alpha$: a quarter of $\varepsilon$. For example, with $\varepsilon = 8/255$ each step moves a value by $2/255$. This is the choice of Madry et al.~\cite{madry}.
   \item Start: random, as in Madry et al.
   \item Returned image: the one with the lowest loss among all 11.
@@ -144,7 +144,7 @@ Returned image         & the one with the lowest loss \\
 \end{tabular}
 \end{table}
 
-Why exactly $\varepsilon/4$? Let us do the computation with $\varepsilon = 8/255$.
+Why exactly $\varepsilon/4$? The computation with $\varepsilon = 8/255$ is the following.
 \begin{itemize}
   \item Each value can stay between 8 levels below and 8 levels above the original. From one end to the other there are therefore 16 levels.
   \item Each step moves the value by 2 levels. In 10 steps it can travel 20 levels in total.
@@ -175,7 +175,7 @@ Strength                              & weaker                    & stronger \\
 \begin{itemize}
   \item The limit is the same: neither of the two can change a value by more than $\varepsilon$.
   \item PGD is slower, because it computes the gradient 10 times instead of once.
-  \item PGD is stronger, because at each step it checks the direction again. So we expect it to fool the detector more often, especially with a large $\varepsilon$.
+  \item PGD is stronger, because at each step it checks the direction again. So I expect it to fool the detector more often, especially with a large $\varepsilon$.
   \item FGSM moves almost every value by the whole $\varepsilon$. PGD often moves it by less. This is why the image of PGD can stay more similar to the original (Section~\ref{sec:metrics-psnr}).
 \end{itemize}
 
@@ -183,45 +183,45 @@ Strength                              & weaker                    & stronger \\
 \subsection{Checks}
 \label{sec:attacks-checks}
 
-An attack written by hand can have hidden errors. For example, with a wrong sign the images still look attacked, but the results are false. This is why we run two checks.
+An attack written by hand can have hidden errors. For example, with a wrong sign the images still look attacked, but the results are false. This is why I run two checks.
 
 \subsubsection{Check 1: the rules after every step}
-After every step we check the two rules: no value changed by more than $\varepsilon$, and all the values between 0 and 1.
+After every step I check the two rules: no value changed by more than $\varepsilon$, and all the values between 0 and 1.
 \begin{itemize}
-  \item In FGSM we check after the only step.
-  \item In PGD we check after the random start and after every step. So, if there is an error, we know in which step it happened.
+  \item In FGSM I check after the only step.
+  \item In PGD I check after the random start and after every step. So, if there is an error, I know in which step it happened.
   \item If a rule is not respected, the program stops with an error. So a wrong result cannot go unnoticed.
   \item The computer makes very small rounding errors. For example, $(x-\varepsilon)-x$ can give $\varepsilon + 0.00000001$ instead of $\varepsilon$. This is why the check accepts a difference of $10^{-6}$.
 \end{itemize}
 
 \subsubsection{Check 2: the comparison with torchattacks}
-Torchattacks~\cite{torchattacks} is a widely used library that already contains FGSM and PGD, written by others. The idea of the check is simple. We give the same task to our code and to torchattacks. If they give the same result, our code is correct.
+Torchattacks~\cite{torchattacks} is a widely used library that already contains FGSM and PGD, written by others. The idea of the check is simple. I give the same task to my code and to torchattacks. If they give the same result, my code is correct.
 
 The same task means:
 \begin{itemize}
-  \item The same detector. We use a small test CNN, trained only for this check (3 epochs, 10,000 CIFAKE images). A real detector is not needed: the attack code is the same for all the detectors, so if it is correct here it is correct everywhere.
+  \item The same detector. I use a small test CNN, trained only for this check (3 epochs, 10,000 CIFAKE images). A real detector is not needed: the attack code is the same for all the detectors, so if it is correct here it is correct everywhere.
   \item The same images: 500 fake CIFAKE images. The CNN recognises 472 of them before the attack.
   \item The same budget: $\varepsilon = 1, 2, 4$ and $8$ out of 255.
-  \item The same loss. Torchattacks wants two numbers from the detector, one for ``real'' and one for ``fake''. Our detectors, instead, give only one, the logit $z$. So we give torchattacks 0 for ``real'' and $z$ for ``fake''. With these two numbers, the loss of torchattacks is equal to ours.
+  \item The same loss. Torchattacks wants two numbers from the detector, one for ``real'' and one for ``fake''. The detectors of the project, instead, give only one, the logit $z$. So I give torchattacks 0 for ``real'' and $z$ for ``fake''. With these two numbers, the loss of torchattacks is equal to mine.
 \end{itemize}
 
-We compare three attacks.
+I compare three attacks.
 \begin{itemize}
   \item FGSM. There is nothing random, so the two codes must give identical results.
   \item PGD without random start, returning the last image, as torchattacks does. Here too there is nothing random: the results must be identical.
-  \item PGD with random start, as we use it in the experiments. We give the two codes the same seed, so they start from the same random point. The only difference is the returned image: our PGD returns the best one, torchattacks the last one. So we expect close results, but not necessarily identical ones.
+  \item PGD with random start, as I use it in the experiments. I give the two codes the same seed, so they start from the same random point. The only difference is the returned image: my PGD returns the best one, torchattacks the last one. So I expect close results, but not necessarily identical ones.
 \end{itemize}
-For each attack we measure the ASR: the fraction of fake images that, after the attack, the CNN believes are real. As always, only the fake images that the CNN recognised before the attack count (Section~\ref{sec:metrics-asr}). Table~\ref{tab:torchattacks} gives the results. Each row is a value of $\varepsilon$. For each attack there are two columns side by side: the ASR of our code and that of torchattacks.
+For each attack I measure the ASR: the fraction of fake images that, after the attack, the CNN believes are real. As always, only the fake images that the CNN recognised before the attack count (Section~\ref{sec:metrics-asr}). Table~\ref{tab:torchattacks} gives the results. Each row is a value of $\varepsilon$. For each attack there are two columns side by side: the ASR of my code and that of torchattacks.
 
 \begin{table}[H]
 \centering
-\caption{ASR of our code and of torchattacks, on the test CNN (500 fake CIFAKE images).}
+\caption{ASR of my code and of torchattacks, on the test CNN (500 fake CIFAKE images).}
 \label{tab:torchattacks}
 \begin{tabular}{lrrrrrr}
 \toprule
  & \multicolumn{2}{c}{FGSM} & \multicolumn{2}{c}{PGD without random start} & \multicolumn{2}{c}{PGD with random start} \\
 \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
-$\varepsilon$ & Ours & Torchattacks & Ours & Torchattacks & Ours & Torchattacks \\
+$\varepsilon$ & Mine & Torchattacks & Mine & Torchattacks & Mine & Torchattacks \\
 \midrule
 1/255 & 0.044 & 0.044 & 0.049 & 0.049 & 0.047 & 0.047 \\
 2/255 & 0.085 & 0.085 & 0.098 & 0.098 & 0.095 & 0.095 \\
@@ -231,22 +231,22 @@ $\varepsilon$ & Ours & Torchattacks & Ours & Torchattacks & Ours & Torchattacks 
 \end{tabular}
 \end{table}
 
-What the table tells us:
+What the table shows:
 \begin{itemize}
-  \item For each attack, the column ``Ours'' and the column ``Torchattacks'' are identical, at every $\varepsilon$. So our FGSM and PGD are correct.
+  \item For each attack, the column ``Mine'' and the column ``Torchattacks'' are identical, at every $\varepsilon$. So my FGSM and PGD are correct.
   \item They are identical also with the random start. The reason: they start from the same point, and on this CNN choosing the best image instead of the last one does not change the ASR.
   \item The rules are always respected, in both codes: no check raised an error.
-  \item The larger $\varepsilon$ is, the more the attack succeeds. And PGD succeeds more often than FGSM. This is exactly what we expected.
+  \item The larger $\varepsilon$ is, the more the attack succeeds. And PGD succeeds more often than FGSM. This is exactly what I expected.
 \end{itemize}
 
-A small note. If we look at the single pixel values, the two codes do not give 100\% identical images. Very few values differ: 4 or 5 out of 1.5 million with FGSM, about 0.3\% with PGD without random start. The cause is the rounding of the computer.
+A small note. Looking at the single pixel values, the two codes do not give 100\% identical images. Very few values differ: 4 or 5 out of 1.5 million with FGSM, about 0.3\% with PGD without random start. The cause is the rounding of the computer.
 \begin{itemize}
   \item The two codes compute the same loss, but with slightly different operations. So their gradients differ by tiny amounts.
   \item When the gradient of a value is almost zero, this tiny difference can change its sign. Then that value goes up by $\varepsilon$ in one code and down by $\varepsilon$ in the other.
   \item They are so few that they do not change the ASR: it is identical in every row.
-  \item With the random start the differing values are a few more, up to 1.6\%. Here, besides the rounding, the returned image also changes: the best one for us, the last one for torchattacks.
+  \item With the random start the differing values are a few more, up to 1.6\%. Here, besides the rounding, the returned image also changes: the best one for my code, the last one for torchattacks.
 \end{itemize}
-A last note. The test CNN is trained again at every run. On the GPU, training is not exactly reproducible, even with the same seed. So the numbers of the table change a little from one run to the next. The outcome, instead, is always the same: our code and torchattacks give identical results.
+A last note. The test CNN is trained again at every run. On the GPU, training is not exactly reproducible, even with the same seed. So the numbers of the table change a little from one run to the next. The outcome, instead, is always the same: my code and torchattacks give identical results.
 
 % ---------------------------------------------------------------------------
 \subsection{Limitations}
@@ -254,8 +254,8 @@ A last note. The test CNN is trained again at every run. On the GPU, training is
 
 These attacks have three limitations.
 \begin{itemize}
-  \item They limit only the largest change of each value ($\varepsilon$). There are attacks that measure the change in other ways, but we do not cover them in this work.
-  \item They need to know the detector, to compute the gradient. Against an unknown detector we can only try the transfer.
+  \item They limit only the largest change of each value ($\varepsilon$). There are attacks that measure the change in other ways, but I do not cover them in this work.
+  \item They need to know the detector, to compute the gradient. Against an unknown detector I can only try the transfer.
   \item PGD chooses the best image by looking at the loss, not at the final answer of the detector. The two usually go together, but not always.
 \end{itemize}
 
@@ -277,7 +277,7 @@ File & What it does \\
 \midrule
 \texttt{fgsm.py}                 & FGSM, the loss, the gradient and the check of the rules \\
 \texttt{pgd.py}                  & PGD: random start, steps, projection, best image \\
-\texttt{compare\_torchattacks.py} & compares our attacks with torchattacks (Table~\ref{tab:torchattacks}) \\
+\texttt{compare\_torchattacks.py} & compares my attacks with torchattacks (Table~\ref{tab:torchattacks}) \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -2,7 +2,7 @@
 \section{Discussion}
 \label{sec:discussion}
 
-In this section we explain the results of Section~\ref{sec:results}: what works, what does not, and why. When we are not sure of a reason, we say so.
+In this section I explain the results of Section~\ref{sec:results}: what works, what does not, and why. When I am not sure of a reason, I say so.
 
 % ---------------------------------------------------------------------------
 \subsection{White-box attacks work, and they work because of the gradient}
@@ -10,7 +10,7 @@ In this section we explain the results of Section~\ref{sec:results}: what works,
 
 All three detectors are fooled by small changes. With PGD at $\varepsilon = 8/255$, the largest budget, the ASR is 1.000 on all of them. The PSNR is 33--34~dB: only a light grain appears. So the first answer is clear: when the attacker knows the detector, a small change is enough.
 
-The control with random noise tells us why. A random change of the same size fools the detectors in at most 10\% of the cases. FGSM and PGD, with the same size, fool them almost always. So it is not the size of the change that matters, but its direction. The gradient finds the few directions in which the detector is sensitive. A random change almost never follows them.
+The control with random noise explains why. A random change of the same size fools the detectors in at most 10\% of the cases. FGSM and PGD, with the same size, fool them almost always. So it is not the size of the change that matters, but its direction. The gradient finds the few directions in which the detector is sensitive. A random change almost never follows them.
 
 Goodfellow et al.~\cite{goodfellow} give a simple reason for this. A network behaves almost like a linear function of its input. A change of $\varepsilon$ on one value moves the output very little. But the attack changes all the values at the same time, each one in the right direction. So the small effects add up, and the more values the image has, the larger the total effect.
 
@@ -18,7 +18,7 @@ Goodfellow et al.~\cite{goodfellow} give a simple reason for this. A network beh
 \subsection{Why UnivFD is the easiest to fool}
 \label{sec:discussion-univfd}
 
-UnivFD is fooled by PGD at $\varepsilon = 1/255$, the smallest change possible on an 8-bit image. The CNN and ResNet-18 are fooled in all the cases only at $\varepsilon = 8/255$. We see two likely reasons.
+UnivFD is fooled by PGD at $\varepsilon = 1/255$, the smallest change possible on an 8-bit image. The CNN and ResNet-18 are fooled in all the cases only at $\varepsilon = 8/255$. I see two likely reasons.
 \begin{itemize}
   \item The size of the input. UnivFD looks at $224\times224$ images, that is, 150,528 values. The CNN and ResNet-18 look at $32\times32$ CIFAKE images, that is, 3,072 values: 49 times fewer. Following the linear explanation above, the same $\varepsilon$ gives a much larger total effect on UnivFD.
   \item The structure of the detector. UnivFD decides with a single linear layer, on top of the features of CLIP. CLIP was trained to describe images, not to resist attacks. If the attack moves the features of CLIP a little in the right direction, the linear layer has no way to correct it.
@@ -58,7 +58,7 @@ There is no transfer to UnivFD. The attacks built on the CNN and on ResNet-18 fo
   \item The architectures are different: two small convolutional networks against CLIP, a large vision transformer.
   \item The CNN and ResNet-18 see only a shrunk copy of the crop. So they build the change on that copy, and miss the fine details that UnivFD looks at.
 \end{itemize}
-Why the transfer is even below random noise, we do not know for sure. One possibility is that the change built on the CNN and ResNet-18 is smooth, because it passes through the shrinking of the image. UnivFD seems more sensitive to fine noise, like that of the control, than to smooth changes.
+Why the transfer is even below random noise, I do not know for sure. One possibility is that the change built on the CNN and ResNet-18 is smooth, because it passes through the shrinking of the image. UnivFD seems more sensitive to fine noise, like that of the control, than to smooth changes.
 
 In practice, an attacker who does not know UnivFD cannot fool it with these attacks, built on these detectors. A stronger black-box attack would need a source detector more similar to UnivFD, or several sources together.
 

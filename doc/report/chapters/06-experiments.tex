@@ -2,7 +2,7 @@
 \section{Experiments}
 \label{sec:experiments}
 
-We run three experiments, one for each question of the introduction: the $\varepsilon$ budget, the transfer and the robustness to JPEG. We add a fourth one, a control with random noise. It tells us whether the attacks work because of the gradient, or simply because they change the image. In this section we explain how each experiment is built. The results are in Section~\ref{sec:results}.
+I run three experiments, one for each question of the introduction: the $\varepsilon$ budget, the transfer and the robustness to JPEG. I add a fourth one, a control with random noise. It shows whether the attacks work because of the gradient, or simply because they change the image. In this section I explain how each experiment is built. The results are in Section~\ref{sec:results}.
 
 % ---------------------------------------------------------------------------
 \subsection{Which data for which detector}
@@ -48,8 +48,8 @@ Some rules hold for all the experiments.
   \item Only fake images are attacked. The attack tries to make them classified as real.
   \item The detector says ``fake'' when $P(\text{fake}) \ge 0.5$. The threshold never changes.
   \item Only the fake images that the detector recognised before the attack count (Section~\ref{sec:metrics-asr}). Table~\ref{tab:counted} gives how many they are.
-  \item Before measuring, every attacked image is rounded to 8 bits per channel, as if it were saved as PNG (Section~\ref{sec:metrics-transforms}). After the rounding, we check again that no value moved by more than $\varepsilon$.
-  \item On the crops, the AUC is computed one generator at a time: the 999 real photos against the counted fake images of that generator. Then we take the average over the 9 generators. In this way easy and hard generators are not mixed (Section~\ref{sec:metrics-auc}).
+  \item Before measuring, every attacked image is rounded to 8 bits per channel, as if it were saved as PNG (Section~\ref{sec:metrics-transforms}). After the rounding, I check again that no value moved by more than $\varepsilon$.
+  \item On the crops, the AUC is computed one generator at a time: the 999 real photos against the counted fake images of that generator. Then I take the average over the 9 generators. In this way easy and hard generators are not mixed (Section~\ref{sec:metrics-auc}).
 \end{itemize}
 
 \begin{table}[H]
@@ -92,7 +92,7 @@ JPEG qualities                  & 95, 75, 50 \\
 \subsection{$\varepsilon$ budget}
 \label{sec:experiments-eps}
 
-This experiment answers the first question: how large must the change be? We attack every detector with FGSM and with PGD, for each value of $\varepsilon$. For every value we measure:
+This experiment answers the first question: how large must the change be? I attack every detector with FGSM and with PGD, for each value of $\varepsilon$. For every value I measure:
 \begin{itemize}
   \item how many fake images are taken for real (ASR);
   \item how well the detector still separates real and fake images (AUC);
@@ -104,10 +104,10 @@ The attack is white-box: the attacker knows the detector it attacks.
 \subsection{Transfer}
 \label{sec:experiments-transfer}
 
-This experiment answers the second question: does an attack built on one detector also fool the others? We build the attack on one detector, called the source. Then we give the attacked images to another detector, called the target, and we measure the ASR.
+This experiment answers the second question: does an attack built on one detector also fool the others? I build the attack on one detector, called the source. Then I give the attacked images to another detector, called the target, and I measure the ASR.
 \begin{itemize}
   \item Between the CNN and ResNet-18, the transfer is measured on CIFAKE, in both directions.
-  \item Towards UnivFD, the transfer is measured on the crops. The attacked images are the 3,721 fake crops that UnivFD recognises. We also measure the opposite direction, from UnivFD to the CNN and ResNet-18, on the same images.
+  \item Towards UnivFD, the transfer is measured on the crops. The attacked images are the 3,721 fake crops that UnivFD recognises. I also measure the opposite direction, from UnivFD to the CNN and ResNet-18, on the same images.
   \item For each target, only the attacked images that the target recognised before the attack count. For example, of the 3,721 crops, the CNN recognises 940 and ResNet-18 3,550.
 \end{itemize}
 The results form a source $\rightarrow$ target table. When source and target are the same detector, the attack is white-box.
@@ -116,11 +116,11 @@ The results form a source $\rightarrow$ target table. When source and target are
 \subsection{Robustness to JPEG}
 \label{sec:experiments-jpeg}
 
-This experiment answers the third question: does the attack survive JPEG compression? We compress the attacked images to JPEG, with quality 95, 75 and 50. Then we give them again to the attacked detector, and we measure the ASR.
+This experiment answers the third question: does the attack survive JPEG compression? I compress the attacked images to JPEG, with quality 95, 75 and 50. Then I give them again to the attacked detector, and I measure the ASR.
 \begin{itemize}
-  \item We also compress the clean fake images, without any attack. In this way we see how many fake images JPEG alone turns into ``real''. This is the baseline for the ASR after JPEG.
-  \item On the crops we exclude the Firefly images: they were already JPEG-compressed, so ours would be a second compression. 2,866 of the 3,721 counted fake crops remain.
-  \item CIFAKE is already JPEG (Section~\ref{sec:datasets}). We checked the files: real and fake images were all saved with quality 75. On CIFAKE, therefore, our compression is always the second one.
+  \item I also compress the clean fake images, without any attack. In this way I see how many fake images JPEG alone turns into ``real''. This is the baseline for the ASR after JPEG.
+  \item On the crops I exclude the Firefly images: they were already JPEG-compressed, so mine would be a second compression. 2,866 of the 3,721 counted fake crops remain.
+  \item CIFAKE is already JPEG (Section~\ref{sec:datasets}). I checked the files: real and fake images were all saved with quality 75. On CIFAKE, therefore, my compression is always the second one.
 \end{itemize}
 
 % ---------------------------------------------------------------------------
@@ -129,7 +129,7 @@ This experiment answers the third question: does the attack survive JPEG compres
 
 FGSM changes every value of the image by $+\varepsilon$ or $-\varepsilon$. The sign is chosen with the gradient. In the control, the sign is chosen at random. The size of the change is the same, and only the direction is different.
 \begin{itemize}
-  \item We use the same fake images as in the white-box experiments, and the same rules: rounding to 8 bits, and only the recognised fake images count.
+  \item I use the same fake images as in the white-box experiments, and the same rules: rounding to 8 bits, and only the recognised fake images count.
   \item If random noise fools the detector much less than FGSM and PGD, the success of the attacks really comes from the gradient.
   \item The control is also the reference for the transfer. A transfer attack that fools the target less than random noise does not transfer at all.
 \end{itemize}
