@@ -107,13 +107,15 @@ In short: a small network, written in this project and trained on CIFAKE. The co
 The image goes through the network in four steps.
 \begin{enumerate}
   \item Size. The image is brought to $32\times32$ pixels, as explained in Section~\ref{sec:detectors-conventions}.
-  \item Three convolutional blocks. Each block looks for patterns in the image, then halves it.
-  \begin{itemize}
-    \item To look for patterns it uses two $3\times3$ convolutions. A convolution is a small filter that slides over the whole image and lights up where it finds its pattern: an edge, a texture, a small defect. Each filter produces a map, called a channel.
-    \item After each convolution, BatchNorm brings the values back to a stable scale and ReLU sets the negative values to zero. The first makes training more stable. The second lets the network learn more complex patterns.
-    \item To halve the image it uses max-pooling: of each square of $2\times2$ values, it keeps only the largest.
-  \end{itemize}
-  The three convolutional blocks have, in order, 32, 64 and 128 filters. At each block the filters double and the image is halved. So the first blocks see small details, and the last one sees wider patterns.
+  \item Three convolutional blocks. Each block looks for patterns in the image, then halves it. A block contains two convolutions, so the whole network has $3 \times 2 = 6$ convolutions. Inside each block the operations are always the same, in this order:
+  \begin{enumerate}
+    \item First $3\times3$ convolution. A convolution uses small filters that slide over the whole image. Each filter lights up where it finds its pattern: an edge, a texture, a small defect. Each filter produces a map, called a channel.
+    \item BatchNorm and ReLU. They are not convolutions: they adjust the values that the convolution has produced. BatchNorm brings them back to a stable scale, and this makes training more stable. ReLU sets the negative ones to zero, and this lets the network learn more complex patterns.
+    \item Second $3\times3$ convolution. It works on the maps produced by the first one: so it combines simple patterns into more complex ones.
+    \item BatchNorm and ReLU again, on the result of the second convolution.
+    \item Max-pooling. This is not a convolution either: it halves the height and the width. Of each square of $2\times2$ values, it keeps only the largest. It is done only once, at the end of the block.
+  \end{enumerate}
+  The two convolutions of a block have the same number of filters: 32 in the first block, 64 in the second and 128 in the third. The result of a block is the input of the next one. Each block halves the image and has twice as many filters as the block before it. So the first blocks see small details, and the last one sees wider patterns.
   \item Average. Each of the 128 final maps is reduced to its average. 128 numbers are left, which summarise the image.
   \item Decision. A linear layer turns the 128 numbers into a single number, the logit.
   \begin{itemize}
