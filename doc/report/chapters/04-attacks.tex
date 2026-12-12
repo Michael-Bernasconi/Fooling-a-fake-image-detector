@@ -15,7 +15,7 @@ Three things to know about my attacks.
 \begin{itemize}
   \item I attack only the fake images. The real images are never touched.
   \item The attacker knows the detector: all its weights and all its computations. This is called a white-box attack.
-  \item In the transfer, the attacked image is then given to another detector, never used by the attacker (Section~\ref{sec:experiments-transfer}).
+  \item There is also a second experiment, the transfer. The attack is built on one detector, then the attacked image is given to a different detector. This second detector was never used to build the attack. So we can see whether the attack also works on a detector that the attacker does not know (Section~\ref{sec:experiments-transfer}).
 \end{itemize}
 
 \subsubsection{How much the image can change}
@@ -37,24 +37,36 @@ All the images that respect rule 1 form the so-called $\varepsilon$-ball: all th
 \subsubsection{How the attack knows which pixels to change}
 An image of $224\times224$ pixels, with 3 colours, has about 150,000 values. For each one, the attack must decide whether to raise it or lower it. To decide, it uses two things: the loss and the gradient.
 
-The loss is a number that measures how far the detector is from saying ``real''.
-\begin{itemize}
-  \item If the detector is sure that the image is fake, the loss is large.
-  \item If the detector is sure that the image is real, the loss is close to zero.
-  \item So the attack tries to make the loss go down.
-\end{itemize}
-I use the binary cross-entropy towards the label ``real''. Be careful not to confuse two things: the label ``real'' is $y = 0$, while the logit $z$ of the detector is positive for ``fake'' and negative for ``real'' (Section~\ref{sec:detectors-conventions}). With $y = 0$ the loss is
+The loss is a number that tells how far the detector is from saying ``real''. The more the detector is sure that the image is fake, the larger the loss. The attack tries to make it go down.
+
+As loss I use the binary cross-entropy. It is the most common loss when there are two possible answers, such as ``real'' and ``fake''. It works like this: one answer is fixed, and we look at how much probability the detector gives to that answer. If the probability is high, the loss is low. If the probability is low, the loss is high. In training, the correct answer is fixed. In the attack, instead, I always fix ``real'', which in the code is the label $y = 0$.
+
+The probability of ``real'' is $1 - \sigma(z)$, where $z$ is the logit of the detector (Section~\ref{sec:detectors-conventions}). So the loss is
 \begin{equation}
 L = -\log\big(1 - \sigma(z)\big) = \log\big(1 + e^{z}\big).
 \end{equation}
-It is large when $z$ is very positive (``fake'') and close to zero when $z$ is very negative (``real''). The loss goes down when the logit goes down. So making the loss go down means pushing the detector towards ``real''.
-
-The gradient is one number for each value of the image. It tells how the loss changes if that value increases very slightly.
+Three examples:
 \begin{itemize}
-  \item Positive gradient: if the value goes up, the loss goes up. So it is better to lower it.
-  \item Negative gradient: if the value goes up, the loss goes down. So it is better to raise it.
-  \item Zero gradient: that value, on its own, does not change the loss.
+  \item $z = 3$: the detector says ``fake'' and is sure. The loss is high: 3.05.
+  \item $z = 0$: the detector is undecided. The loss is 0.69.
+  \item $z = -3$: the detector says ``real'' and is sure. The loss is almost zero: 0.05.
 \end{itemize}
+So, to make the loss go down, the attack must make the logit go down, that is, push the detector towards ``real''.
+
+The gradient links the loss to the pixels. The chain is this: the pixel values go into the detector, the detector computes the logit, and the loss is computed from the logit. So, if a value of the image changes, the logit changes, and with it the loss changes.
+
+The gradient tells, for each value of the image, how the loss changes if that value goes up very slightly. So it is one number for each value: for a crop, about 150,000 numbers.
+\begin{itemize}
+  \item Positive gradient: if the value goes up, the loss goes up. To make the loss go down, it is better to lower it.
+  \item Negative gradient: if the value goes up, the loss goes down. To make the loss go down, it is better to raise it.
+  \item Gradient close to zero: that value matters little. Raising it or lowering it changes the loss very little.
+\end{itemize}
+The larger the gradient, positive or negative, the more that value matters.
+
+An example. A value has gradient $+0.5$. If I raise it by $0.01$, the loss goes up by about $0.5 \times 0.01 = 0.005$. If I lower it by $0.01$, the loss goes down by about $0.005$. So the attack lowers it.
+
+In practice, the gradient tells the attack, value by value, whether to raise it or lower it to make the loss go down. And making the loss go down means pushing the detector towards ``real''.
+
 The gradient is computed with the same method as in training, backpropagation: a single backward pass through the network gives the gradient of all the values at once.
 
 The gradient has an important limit: it describes the loss only around the current image. It tells what happens with very small changes. After a larger change, the best direction can be different. The difference between FGSM and PGD comes from this limit.
@@ -197,9 +209,11 @@ After every step I check the two rules: no value changed by more than $\varepsil
 \subsubsection{Check 2: the comparison with torchattacks}
 Torchattacks~\cite{torchattacks} is a widely used library that already contains FGSM and PGD, written by others. The idea of the check is simple. I give the same task to my code and to torchattacks. If they give the same result, my code is correct.
 
+Note that this check is not an experiment. It does not measure how fragile the detectors are: it only verifies that my code is correct. This is why I run it on a single detector, a small test CNN. There is no need to repeat it on the other detectors: FGSM and PGD are the same two functions for all the detectors. They receive the detector, give it the image and read the logit. How the detector is made inside does not change the code of the attack. So, if the code is correct on the test CNN, it is correct on the others too. The real attacks, on the three detectors of the project, are in Section~\ref{sec:results}.
+
 The same task means:
 \begin{itemize}
-  \item The same detector. I use a small test CNN, trained only for this check (3 epochs, 10,000 CIFAKE images). A real detector is not needed: the attack code is the same for all the detectors, so if it is correct here it is correct everywhere.
+  \item The same detector: the test CNN, trained only for this check (3 epochs, 10,000 CIFAKE images).
   \item The same images: 500 fake CIFAKE images. The CNN recognises 472 of them before the attack.
   \item The same budget: $\varepsilon = 1, 2, 4$ and $8$ out of 255.
   \item The same loss. Torchattacks wants two numbers from the detector, one for ``real'' and one for ``fake''. The detectors of the project, instead, give only one, the logit $z$. So I give torchattacks 0 for ``real'' and $z$ for ``fake''. With these two numbers, the loss of torchattacks is equal to mine.
@@ -230,6 +244,10 @@ $\varepsilon$ & Mine & Torchattacks & Mine & Torchattacks & Mine & Torchattacks 
 \bottomrule
 \end{tabular}
 \end{table}
+
+How to read the table. Take the row $\varepsilon = 8/255$ and the FGSM columns. My code has ASR 0.405: it fools the CNN on 40.5\% of the 472 images. Torchattacks also has ASR 0.405. So the two codes fool the CNN the same number of times. The same holds for all the other pairs of columns.
+
+The numbers of the table concern only the test CNN, not the detectors of the project. What matters is not how high the ASR is, but that the two codes give the same ASR.
 
 What the table shows:
 \begin{itemize}

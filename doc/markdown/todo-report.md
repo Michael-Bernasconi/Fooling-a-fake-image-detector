@@ -20,7 +20,7 @@ Checks for every chapter: English, simple short sentences, good punctuation, no 
 - [x] [01-introduction.tex](../report/chapters/01-introduction.tex): context, the 3 questions, what the project does, main results in short, structure of the report
 - [x] [02-datasets.tex](../report/chapters/02-datasets.tex): CIFAKE, Synthbuster, RAISE-1k, the crops; counts (999 real, 9 × 1,000 fakes), Firefly = JPEG quality 95
 - [x] [03-detectors.tex](../report/chapters/03-detectors.tex): the three detectors, clean results (Tables of CIFAKE and of the crops), why each detector is attacked on its data
-- [ ] [04-attacks.tex](../report/chapters/04-attacks.tex): FGSM, PGD, settings, checks with torchattacks
+- [x] [04-attacks.tex](../report/chapters/04-attacks.tex): FGSM, PGD, settings, checks with torchattacks
 - [x] [05-metrics.tex](../report/chapters/05-metrics.tex): ASR, AUC, PSNR / WPSNR, quantisation, JPEG; still open: the "40 dB" rule of thumb has no citation
 - [ ] [06-experiments.tex](../report/chapters/06-experiments.tex): data per experiment, common rules, settings table, counted fakes (9,741 / 9,850 / 3,721), noise control, the five runs
 - [ ] [07-results.tex](../report/chapters/07-results.tex): 7 figures and 6 tables; every number compared with [results.md](../../results/experiments/summary/results.md)
