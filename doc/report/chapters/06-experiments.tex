@@ -2,7 +2,15 @@
 \section{Experiments}
 \label{sec:experiments}
 
-I run three experiments, one for each question of the introduction: the $\varepsilon$ budget, the transfer and the robustness to JPEG. I add a fourth one, a control with random noise. It shows whether the attacks work because of the gradient, or simply because they change the image. In this section I explain how each experiment is built. The results are in Section~\ref{sec:results}.
+The introduction asks three questions. To answer them, I run three experiments, one for each question.
+\begin{enumerate}
+  \item $\varepsilon$ budget. How much must a fake image change to fool the detector? I attack every detector with larger and larger changes.
+  \item Transfer. Does an attack built on one detector also fool the others? I give the images attacked on one detector to a different detector.
+  \item Robustness to JPEG. Does the attack still work after JPEG compression? I compress the attacked images and have them judged again.
+\end{enumerate}
+To these I add a control experiment, with random noise. The noise changes the image as much as the attack, but at random, without using the gradient. If the noise fools the detector much less than the attack, then changing the image is not enough: the change computed by the attack is really needed.
+
+In this section I explain how each experiment is built: on which detectors, on which data and with which rules. The results are in Section~\ref{sec:results}.
 
 % ---------------------------------------------------------------------------
 \subsection{Which data for which detector}
@@ -49,7 +57,7 @@ Some rules hold for all the experiments.
   \item The detector says ``fake'' when $P(\text{fake}) \ge 0.5$. The threshold never changes.
   \item Only the fake images that the detector recognised before the attack count (Section~\ref{sec:metrics-asr}). Table~\ref{tab:counted} gives how many they are.
   \item Before measuring, every attacked image is rounded to 8 bits per channel, as if it were saved as PNG (Section~\ref{sec:metrics-transforms}). After the rounding, I check again that no value moved by more than $\varepsilon$.
-  \item On the crops, the AUC is computed one generator at a time: the 999 real photos against the counted fake images of that generator. Then I take the average over the 9 generators. In this way easy and hard generators are not mixed (Section~\ref{sec:metrics-auc}).
+  \item On the crops, the AUC is computed one generator at a time: the 999 real photos against the counted fake images of that generator. Then I take the average of the 9 values. The reason is that the number of counted fake images changes a lot from one generator to another: for DALL$\cdot$E 3, for example, there are only 4. With a single AUC on all the images together, the generators with many images would count much more than the others. With the average, instead, every generator counts in the same way. In addition, the AUC of each single generator can also be seen (Section~\ref{sec:metrics-auc}).
 \end{itemize}
 
 \begin{table}[H]
