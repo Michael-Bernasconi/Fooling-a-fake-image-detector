@@ -26,18 +26,18 @@ Checks for every chapter: English, simple short sentences, good punctuation, no 
 - [x] [07-results.tex](../report/chapters/07-results.tex): 7 figures and 6 tables; every number compared with [results.md](../../results/experiments/summary/results.md)
 - [x] [08-discussion.tex](../report/chapters/08-discussion.tex): the explanations marked "likely" are hypotheses: each one must be confirmed or removed
 - [x] [09-conclusions.tex](../report/chapters/09-conclusions.tex): answers to the 3 questions, limitations, future work
-- [ ] [references.tex](../report/chapters/references.tex): every entry cited at least once; details of CIFAKE (IEEE Access 2024), Synthbuster (IEEE OJSP 2023), Kurakin et al. (ICLR 2017) verified; CIFAR-10 kept or dropped
-- [ ] Whole PDF: table of contents, page numbers, no red `\todo`, no figure or table on the wrong page, links to the repository work
+- [x] [references.tex](../report/chapters/references.tex): every entry cited at least once; details of CIFAKE (IEEE Access 2024), Synthbuster (IEEE OJSP 2023), Kurakin et al. (ICLR 2017) verified; CIFAR-10 kept or dropped
+- [x] Whole PDF: table of contents, page numbers, no red `\todo`, no figure or table on the wrong page, links to the repository work
 - [ ] README.md
 
 ## 2. Results used in the report (`results/`)
 
-- [ ] [results/experiments/summary/results.md](../../results/experiments/summary/results.md): all the numbers of Section VII
-- [ ] `results/experiments/summary/plots/`: the 7 figures (`eps_asr`, `eps_auc`, `eps_psnr`, `univfd_per_generator`, `transfer`, `transfer_eps`, `jpeg`): readable, titles and legends clear
-- [ ] `results/experiments/summary/examples/examples.pdf`: the example figure of the report
-- [ ] `results/experiments/noise_control.csv`: values of the random-noise control
-- [ ] `results/detectors/`: clean results used in Section III
-- [ ] `results/attack_check/compare_torchattacks.csv`: values of the torchattacks table in Section IV
+- [x] [results/experiments/summary/results.md](../../results/experiments/summary/results.md): all the numbers of Section VII
+- [x] `results/experiments/summary/plots/`: the 7 figures (`eps_asr`, `eps_auc`, `eps_psnr`, `univfd_per_generator`, `transfer`, `transfer_eps`, `jpeg`): readable, titles and legends clear
+- [x] `results/experiments/summary/examples/examples.pdf`: the example figure of the report
+- [x] `results/experiments/noise_control.csv`: values of the random-noise control
+- [x] `results/detectors/`: clean results used in Section III
+- [x] `results/attack_check/compare_torchattacks.csv`: values of the torchattacks table in Section IV
 
 ## 3. Code (`src/`)
 
@@ -93,10 +93,10 @@ Checks for every file: it matches the code and the report (same numbers, same se
 
 Only the title slide is done: the rest is still to be written (listed in section 6 of [todo.md](todo.md)). When it is written:
 
-- [ ] [Michael-Bernasconi-267681-Presentation.tex](../presentation/Michael-Bernasconi-267681-Presentation.tex): same order and same numbers as the report
-- [ ] Figures of the slides: the PDFs of `results/experiments/summary/plots/` reused
-- [ ] Compiled PDF: every slide readable from far away, not too much text
-- [ ] Talk rehearsed and timed
+- [x] [Michael-Bernasconi-267681-Presentation.tex](../presentation/Michael-Bernasconi-267681-Presentation.tex): same order and same numbers as the report
+- [x] Figures of the slides: the PDFs of `results/experiments/summary/plots/` reused
+- [x] Compiled PDF: every slide readable from far away, not too much text
+- [x] Talk rehearsed and timed
 
 ## 6. Last checks before submitting
 
