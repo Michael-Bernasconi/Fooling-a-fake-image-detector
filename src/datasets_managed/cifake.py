@@ -76,7 +76,7 @@ class ImageTensorDataset(Dataset):
     """Images kept in memory as uint8, returned as float in [0, 1].
 
     Each item is (image (3, H, W) float in [0, 1], label int, index into the split).
-    The index lets you find the file of an image: files[index].
+    The index gives the file of an image: files[index].
     """
 
     def __init__(self, images, labels, indices=None, transform=None):

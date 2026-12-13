@@ -1,4 +1,4 @@
-"""Compare my FGSM and PGD (written from scratch) with the torchattacks library.
+"""Compare the FGSM and PGD of this project (written from scratch) with the torchattacks library.
 
 Same model, same images, same eps: the two implementations must give the same ASR.
 
@@ -10,10 +10,10 @@ Same model, same images, same eps: the two implementations must give the same AS
 Three comparisons per eps:
 - FGSM                                   -> deterministic: must match (same pixels);
 - PGD without random start, last iterate -> deterministic: must match (same pixels);
-- PGD with random start                  -> same seed, so the same random start; my version
-  returns the best iterate (torchattacks the last one): ASR close, mine >= theirs.
+- PGD with random start                  -> same seed, so the same random start; this project's
+  version returns the best iterate (torchattacks the last one): ASR close, project >= torchattacks.
 
-My model returns ONE logit (logit > 0 = FAKE) and uses binary cross-entropy.
+The project model returns ONE logit (logit > 0 = FAKE) and uses binary cross-entropy.
 torchattacks wants one logit PER CLASS and uses cross-entropy. The wrapper TwoLogits
 returns [0, z]: then CE([0, z], REAL) = log(1 + e^z) = BCE(z, REAL), the SAME loss,
 so the two attacks follow the same gradient.
@@ -103,22 +103,22 @@ def p_fake(model, x, batch_size=500):
     return torch.cat([torch.sigmoid(model(x[i:i + batch_size])) for i in range(0, len(x), batch_size)]).cpu()
 
 
-def compare(name, model, x, ours, theirs, eps, clean_scores):
+def compare(name, model, x, proj, ta_adv, eps, clean_scores):
     """Check the constraints of both outputs and compare them. Returns one result row."""
-    linf_ours = check_constraints(ours, x, eps)      # raises if violated
-    linf_theirs = check_constraints(theirs, x, eps)  # torchattacks must respect them too
-    asr_ours = attack_success_rate(p_fake(model, ours), clean_scores)
-    asr_theirs = attack_success_rate(p_fake(model, theirs), clean_scores)
-    diff = (ours - theirs).abs()  # pixel-by-pixel difference of the two attacked images
+    linf_proj = check_constraints(proj, x, eps)      # raises if violated
+    linf_ta = check_constraints(ta_adv, x, eps)  # torchattacks must respect them too
+    asr_project = attack_success_rate(p_fake(model, proj), clean_scores)
+    asr_ta = attack_success_rate(p_fake(model, ta_adv), clean_scores)
+    diff = (proj - ta_adv).abs()  # pixel-by-pixel difference of the two attacked images
     # all the values in units of 1/255 where it makes them easier to read
     return {
         "attack": name,
         "eps_255": round(eps * 255, 4),
-        "asr_ours": round(asr_ours, 4),
-        "asr_torchattacks": round(asr_theirs, 4),
-        "asr_diff": round(asr_ours - asr_theirs, 4),
-        "linf_ours_255": round(linf_ours * 255, 4),
-        "linf_torchattacks_255": round(linf_theirs * 255, 4),
+        "asr_project": round(asr_project, 4),
+        "asr_torchattacks": round(asr_ta, 4),
+        "asr_diff": round(asr_project - asr_ta, 4),
+        "linf_project_255": round(linf_proj * 255, 4),
+        "linf_torchattacks_255": round(linf_ta * 255, 4),
         "pixels_different": round((diff > 1e-6).float().mean().item(), 6),
         "max_pixel_diff_255": round(diff.max().item() * 255, 4),
     }
@@ -133,7 +133,7 @@ def main():
     p.add_argument("--eps", type=float, nargs="+", default=[1, 2, 4, 8], help="budgets, in units of 1/255")
     p.add_argument("--steps", type=int, default=10, help="PGD iterations")
     p.add_argument("--asr-tol", type=float, default=0.01,
-                   help="max |ASR ours - ASR torchattacks| for the deterministic comparisons")
+                   help="max |ASR project - ASR torchattacks| for the deterministic comparisons")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--out", default="results/attack_check/compare_torchattacks.csv")
@@ -166,7 +166,7 @@ def main():
     rows = []
     for e in tqdm(a.eps, desc="eps", unit="eps"):
         eps = e / 255
-        alpha = 2.5 * eps / a.steps  # my default, given explicitly to torchattacks
+        alpha = 2.5 * eps / a.steps  # project default, given explicitly to torchattacks
 
         # (a) FGSM: no randomness, the two outputs must be identical
         ta = torchattacks.FGSM(wrapped, eps=eps)
@@ -176,18 +176,18 @@ def main():
         # (b) PGD without random start and returning the last iterate: deterministic, must match
         ta = torchattacks.PGD(wrapped, eps=eps, alpha=alpha, steps=a.steps, random_start=False)
         ta.set_mode_targeted_by_label(quiet=True)
-        ours = pgd(model, x, eps, steps=a.steps, alpha=alpha, random_start=False, keep_best=False)
-        rows.append(compare("PGD no-start last", model, x, ours, ta(x, target), eps, clean))
+        proj = pgd(model, x, eps, steps=a.steps, alpha=alpha, random_start=False, keep_best=False)
+        rows.append(compare("PGD no-start last", model, x, proj, ta(x, target), eps, clean))
 
         # (c) PGD as used in the experiments (random start, best iterate): only for information
         ta = torchattacks.PGD(wrapped, eps=eps, alpha=alpha, steps=a.steps, random_start=True)
         ta.set_mode_targeted_by_label(quiet=True)
         torch.manual_seed(a.seed)  # torchattacks draws its random start from the global RNG
-        ours = pgd(model, x, eps, steps=a.steps, alpha=alpha, random_start=True, seed=a.seed)
-        rows.append(compare("PGD random-start", model, x, ours, ta(x, target), eps, clean))
+        proj = pgd(model, x, eps, steps=a.steps, alpha=alpha, random_start=True, seed=a.seed)
+        rows.append(compare("PGD random-start", model, x, proj, ta(x, target), eps, clean))
 
     # 3. report
-    hdr = f"{'attack':20s} {'eps':>5s} {'ASR ours':>9s} {'ASR TA':>8s} {'diff':>7s} {'Linf':>5s} {'px diff':>8s}  verdict"
+    hdr = f"{'attack':20s} {'eps':>5s} {'ASR proj':>9s} {'ASR TA':>8s} {'diff':>7s} {'Linf':>5s} {'px diff':>8s}  verdict"
     print("\n" + hdr + "\n" + "-" * len(hdr))
     ok = True
     for r in rows:
@@ -199,8 +199,8 @@ def main():
         else:
             verdict, ok = "MISMATCH", False
         r["verdict"] = verdict
-        print(f"{r['attack']:20s} {r['eps_255']:5g} {r['asr_ours']:9.3f} {r['asr_torchattacks']:8.3f} "
-              f"{r['asr_diff']:+7.3f} {r['linf_ours_255']:5.2f} {r['pixels_different']:8.4f}  {verdict}")
+        print(f"{r['attack']:20s} {r['eps_255']:5g} {r['asr_project']:9.3f} {r['asr_torchattacks']:8.3f} "
+              f"{r['asr_diff']:+7.3f} {r['linf_project_255']:5.2f} {r['pixels_different']:8.4f}  {verdict}")
 
     # save the table as CSV (one row per attack and eps)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)

@@ -1,4 +1,4 @@
-attack,eps_255,asr_ours,asr_torchattacks,asr_diff,linf_ours_255,linf_torchattacks_255,pixels_different,max_pixel_diff_255,verdict
+attack,eps_255,asr_project,asr_torchattacks,asr_diff,linf_project_255,linf_torchattacks_255,pixels_different,max_pixel_diff_255,verdict
 FGSM,1.0,0.0445,0.0445,0.0,1.0,1.0,3e-06,2.0,MATCH
 PGD no-start last,1.0,0.0487,0.0487,0.0,1.0,1.0,0.000226,1.5,MATCH
 PGD random-start,1.0,0.0466,0.0466,0.0,1.0,1.0,0.016,1.75,info (best vs last iterate)
