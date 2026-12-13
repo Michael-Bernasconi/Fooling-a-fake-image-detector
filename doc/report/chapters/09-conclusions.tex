@@ -6,19 +6,24 @@
 \subsection{Conclusions}
 \label{sec:conclusions-answers}
 
-I implemented FGSM and PGD from scratch, and I checked them against torchattacks. Then I attacked three fake-image detectors: a small CNN and a ResNet-18, trained by me on CIFAKE, and UnivFD, trained by its authors. Here are the short answers to the three questions of the introduction.
+FGSM and PGD were written from scratch, and compared with torchattacks. Then three fake-image detectors were attacked: a small CNN and a ResNet-18, trained in this project on CIFAKE, and UnivFD, trained by its authors. Here are the short answers to the three questions of the introduction.
 
 \subsubsection{How large must the change be?}
-Small. When the attacker knows the detector, PGD with $\varepsilon = 8/255$, the largest budget, makes all three detectors take 100\% of the fake images for real. UnivFD is fooled in 100\% of the cases already at $\varepsilon = 1/255$, the smallest change possible. Even at $\varepsilon = 8/255$ the change is hard to notice: the PSNR is above 33~dB, and only a light grain appears. Random noise of the same size, instead, fools the detectors in at most 10\% of the cases: the attacks work because they follow the gradient.
+Small. When the attacker knows the detector, PGD with $\varepsilon = 8/255$, the largest budget, makes all three detectors take 100\% of the fake images for real. UnivFD is fooled in 100\% of the cases already at $\varepsilon = 1/255$, the smallest change possible. Even at $\varepsilon = 8/255$ the change is hard to notice: the PSNR is above 33~dB, and only a light grain appears. Random noise of the same size, instead, fools the detectors in at most 10\% of the cases. So the attacks work because they follow the gradient.
 
 \subsubsection{Does an attack built on one detector also fool the others?}
-Only a little, and only between similar detectors. Between the CNN and ResNet-18, trained on the same data, the transfer fools at most 29\% of the fake images. Towards UnivFD there is no transfer: the attacked images fool it less than random noise. FGSM transfers better than PGD.
+Only a little, and only between detectors trained on the same data. Between the CNN and ResNet-18, both trained on CIFAKE, the transfer fools at most 29\% of the fake images. Towards UnivFD there is no transfer: the attacked images fool it less than random noise. FGSM transfers better than PGD.
 
 \subsubsection{Does the attack survive JPEG compression?}
-It depends on the images and on $\varepsilon$. On CIFAKE, JPEG 75 erases most of the PGD attack, because the images were already saved with that quality: with $\varepsilon = 8/255$, the success drops from 100\% to 30\% on the CNN and to 17\% on ResNet-18. On the crops, the attacks on UnivFD survive JPEG well: with $\varepsilon = 8/255$, PGD still fools it in 99\% of the cases after JPEG 75. JPEG is not a good defence for UnivFD: alone, it already makes it miss 29--37\% of the fake images.
+It depends on the images and on $\varepsilon$.
+\begin{itemize}
+  \item On CIFAKE, JPEG 75 erases most of the PGD attack, because the images were already saved with that quality. With $\varepsilon = 8/255$, the success drops from 100\% to 30\% on the CNN, and to 17\% on ResNet-18.
+  \item On the crops, the attacks on UnivFD survive JPEG well. With $\varepsilon = 8/255$, PGD still fools it in 99\% of the cases after JPEG 75.
+  \item JPEG is not a good defence for UnivFD: alone, it already makes it miss 29\% to 37\% of the fake images.
+\end{itemize}
 
 \subsubsection{In short}
-A detector that the attacker knows can be fooled easily, with a small change. The most modern detector of the three, UnivFD, is the easiest to fool. Without access to the detector, however, my attacks do not work: this is the strongest protection I found.
+If the attacker knows the detector, it fools it easily, with an almost invisible change. UnivFD, the most modern detector of the three, is also the easiest to fool. If instead the attacker does not know the detector, these attacks work poorly: between the CNN and ResNet-18 in at most 29\% of the cases, and towards UnivFD less than random noise. So, in this work, the most effective protection is that the attacker does not know the detector.
 
 % ---------------------------------------------------------------------------
 \subsection{Limitations}
@@ -27,7 +32,7 @@ A detector that the attacker knows can be fooled easily, with a small change. Th
 \subsubsection{Data}
 \begin{itemize}
   \item The CIFAKE images are very small ($32\times32$) and all saved as JPEG with quality 75. This explains the result of JPEG 75 on CIFAKE, which would probably not hold on other images.
-  \item Of each Synthbuster and RAISE image I use only the central $224\times224$ crop.
+  \item Of each Synthbuster and RAISE image, only the central $224\times224$ crop is used.
   \item On the crops, only the fake images that UnivFD recognises count: 3,721 out of 9,000. On DALL$\cdot$E 3 only 4 are left, so the result for that generator is not meaningful.
 \end{itemize}
 
@@ -40,12 +45,12 @@ A detector that the attacker knows can be fooled easily, with a small change. Th
 
 \subsubsection{Attacks and measures}
 \begin{itemize}
-  \item I limit only the largest change of each value ($\varepsilon$). Other ways of measuring the change are not covered.
-  \item PGD uses 10 steps and does not stop at the threshold. It makes the score much lower than needed.
-  \item The black-box case is covered only by the transfer, from one source detector at a time. I did not try stronger black-box attacks, for example with several source detectors together.
-  \item The attacks do not take JPEG into account. An attack built to survive compression would probably do better.
-  \item Each experiment was run once, with seed 0. With another seed the numbers could change a little. I expect the conclusions to stay the same, because the differences between attacks, noise and transfer are large.
-  \item I judge how visible the change is only with the PSNR and the WPSNR, not with people.
+  \item The budget $\varepsilon$ limits only the largest change of each value (Section~\ref{sec:attacks-idea}). There are other ways to measure how much an image changes, for example by looking at the sum of all the changes, but they were not tried in this work.
+  \item PGD always takes 10 steps, and it does not stop when the detector already says ``real''. This is why it brings the score much lower than needed, and probably changes the image more than needed.
+  \item The black-box case, in which the attacker does not know the detector, was tried only with the transfer, starting from one source detector at a time. Stronger black-box attacks were not tried, for example attacks built on several detectors together.
+  \item The attacks do not take JPEG into account: they try to fool the detector only on the uncompressed image. An attack designed to survive compression would probably work better after JPEG.
+  \item Each experiment was run with a single seed, 0. The differences between attacks, random noise and transfer, however, are very large: for example, at 8/255 PGD reaches 100\%, while random noise stays below 10\%. Differences this large are unlikely to depend on the seed, so the conclusions are solid. Repeating the experiments with other seeds would make the single numbers even more precise.
+  \item How visible the change is was measured only with two numbers, the PSNR and the WPSNR. People were not asked whether they can see the difference.
 \end{itemize}
 
 % ---------------------------------------------------------------------------
@@ -56,6 +61,6 @@ A detector that the attacker knows can be fooled easily, with a small change. Th
   \item Try stronger black-box attacks against UnivFD: for example, with several source detectors together, or with a source detector based on CLIP.
   \item Build attacks that survive JPEG, by including the compression in the attack.
   \item Stop the attack as soon as the detector says ``real'', to find the smallest change that is enough.
-  \item Test defences, such as training the detector also on attacked images.
+  \item Test defences, for example training the detector also on attacked images.
   \item Repeat the experiments on images never compressed, and on other detectors.
 \end{itemize}
