@@ -487,12 +487,12 @@
   \node[head] at (-2.55,2.55) {Check 2: the same task to torchattacks \rf{15}};
   \node[card,text width=9.0cm,minimum height=4.25cm,anchor=north] at (2.0,2.25) {%
      {\scriptsize test CNN $\cdot$ 500 fake CIFAKE images (472 recognised) $\cdot$ same loss}\\[4pt]
-     {\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{4.5pt}%
+     {\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{4pt}%
      \begin{tabular}{lcccccc}
      \toprule
       & \multicolumn{2}{c}{FGSM} & \multicolumn{2}{c}{PGD, no random start} & \multicolumn{2}{c}{PGD, random start} \\
      \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-     $\varepsilon$ & mine & torchatt. & mine & torchatt. & mine & torchatt. \\
+     $\varepsilon$ & project & torchatt. & project & torchatt. & project & torchatt. \\
      \midrule
      1/255 & 0.044 & 0.044 & 0.049 & 0.049 & 0.047 & 0.047 \\
      2/255 & 0.085 & 0.085 & 0.098 & 0.098 & 0.095 & 0.095 \\
@@ -894,7 +894,7 @@ Returned image & lowest loss of 11 \\
 \end{columns}
 \end{frame}
 
-\begin{frame}{Backup: my code and torchattacks, pixel by pixel}
+\begin{frame}{Backup: project code and torchattacks, pixel by pixel}
 \small
 \begin{itemize}
 \item The ASR is identical in every row, but a few pixel values differ.
