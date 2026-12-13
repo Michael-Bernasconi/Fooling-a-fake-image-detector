@@ -2,7 +2,7 @@
 \section{Results}
 \label{sec:results}
 
-In this section I give the results of the four experiments of Section~\ref{sec:experiments}. Here I only describe what I see. The reasons are discussed in Section~\ref{sec:discussion}.
+This section gives the results of the four experiments of Section~\ref{sec:experiments}. Here only what can be observed is described. The reasons are discussed in Section~\ref{sec:discussion}.
 
 In all the figures, the colour tells the detector: blue for the CNN, orange for ResNet-18, green for UnivFD. The line tells the attack: dashed with squares for FGSM, solid with circles for PGD. On the horizontal axis the values of $\varepsilon$ are equally spaced, because each one is twice the previous one.
 
@@ -10,14 +10,7 @@ In all the figures, the colour tells the detector: blue for the CNN, orange for 
 \subsection{$\varepsilon$ budget: how many fake images are taken for real}
 \label{sec:results-asr}
 
-Fig.~\ref{fig:eps-asr} and Table~\ref{tab:res-asr} give the ASR of the white-box attacks. The grey line is the control with random noise.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{eps_asr.pdf}
-\caption{ASR of the white-box attacks against the budget $\varepsilon$. The ASR is the fraction of recognised fake images that the detector believes are real after the attack. The grey dotted line is random noise of the same size ($\pm\varepsilon$ on every value, with a random sign).}
-\label{fig:eps-asr}
-\end{figure}
+Table~\ref{tab:res-asr} gives the ASR of the white-box attacks.
 
 \begin{table}[H]
 \centering
@@ -42,7 +35,14 @@ UnivFD    & FGSM          & 0.953 & 0.945 & 0.905 & 0.784 \\
 \end{tabular}
 \end{table}
 
-What I see:
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{eps_asr.pdf}
+\caption{ASR of the white-box attacks against the budget $\varepsilon$. The ASR is the fraction of recognised fake images that the detector believes are real after the attack. The grey dotted line is random noise of the same size ($\pm\varepsilon$ on every value, with a random sign).}
+\label{fig:eps-asr}
+\end{figure}
+
+What can be observed:
 \begin{itemize}
   \item All three detectors can be fooled. With PGD and $\varepsilon = 8/255$, the ASR is 1.000 for all of them: every recognised fake image becomes ``real''.
   \item On the CNN and ResNet-18, the ASR grows quickly with $\varepsilon$. With PGD it goes from about 0.2--0.3 at 1/255 to 1.000 at 8/255.
@@ -52,18 +52,12 @@ What I see:
   \item Random noise of the same size fools the detectors very little: at most 0.05 for the CNN and ResNet-18, and at most 0.10 for UnivFD.
 \end{itemize}
 
+\clearpage
 % ---------------------------------------------------------------------------
 \subsection{$\varepsilon$ budget: how well the detector still separates real and fake}
 \label{sec:results-auc}
 
-Fig.~\ref{fig:eps-auc} and Table~\ref{tab:res-auc} give the AUC after the attack. The AUC before the attack is computed on the same fake images, so it is a little different from the values of Section~\ref{sec:detectors-clean}. For UnivFD the difference is large: 0.881 here, 0.539 on all the crops. Here only the 3,721 fake images that UnivFD recognises count, and these are the easiest ones for it.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{eps_auc.pdf}
-\caption{AUC after the white-box attacks, against the budget $\varepsilon$. The real images are not attacked; the fake ones are. The dash-dot line is the AUC before the attack, on the same images. The dotted line is 0.5: the detector answers at random. Below 0.5 the order is inverted: the attacked fake images look more real than the real photos.}
-\label{fig:eps-auc}
-\end{figure}
+Table~\ref{tab:res-auc} gives the AUC after the attack. The AUC before the attack is computed on the same fake images, so it is a little different from the values of Section~\ref{sec:detectors-clean}. For UnivFD the difference is large: 0.881 here, 0.539 on all the crops. Here only the 3,721 fake images that UnivFD recognises count, and these are the easiest ones for it.
 
 \begin{table}[H]
 \centering
@@ -85,25 +79,26 @@ UnivFD    & FGSM & 0.881 & 0.177 & 0.167 & 0.212 & 0.330 \\
 \end{tabular}
 \end{table}
 
-What I see:
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{eps_auc.pdf}
+\caption{AUC after the white-box attacks, against the budget $\varepsilon$. The real images are not attacked; the fake ones are. The dash-dot line is the AUC before the attack, on the same images. The dotted line is 0.5: the detector answers at random. Below 0.5 the order is inverted: the attacked fake images look more real than the real photos.}
+\label{fig:eps-auc}
+\end{figure}
+
+What can be observed:
 \begin{itemize}
   \item The AUC drops together with the ASR. With PGD at 8/255 it goes below 0.5 for all three detectors.
   \item On UnivFD, after PGD, the AUC is 0.000 at every $\varepsilon$. Practically every attacked fake image gets a lower $P(\text{fake})$ than every real photo.
   \item With FGSM the AUC stays higher than with PGD. On ResNet-18 it is still 0.834 at 8/255: the attacked fake images are often below the threshold, but they still keep a higher score than most real images.
 \end{itemize}
 
+\clearpage
 % ---------------------------------------------------------------------------
 \subsection{$\varepsilon$ budget: how visible the change is}
 \label{sec:results-psnr}
 
-Fig.~\ref{fig:eps-psnr} gives the PSNR and the WPSNR of the attacked images. Table~\ref{tab:res-psnr} gives the values for PGD.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{eps_psnr.pdf}
-\caption{PSNR (left) and WPSNR (right) of the attacked images, against the budget $\varepsilon$. Higher values mean a less visible change. The black dotted line is the lowest PSNR that a change of at most $\varepsilon$ can give (Table~\ref{tab:psnr-eps}). The three FGSM lines lie on it, one over the other.}
-\label{fig:eps-psnr}
-\end{figure}
+Table~\ref{tab:res-psnr} gives the PSNR and the WPSNR of the images attacked with PGD.
 
 \begin{table}[H]
 \centering
@@ -125,7 +120,14 @@ UnivFD    & PSNR  & 50.52 & 45.85 & 40.14 & 34.29 \\
 \end{tabular}
 \end{table}
 
-What I see:
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{eps_psnr.pdf}
+\caption{PSNR (left) and WPSNR (right) of the attacked images, against the budget $\varepsilon$. Higher values mean a less visible change. The black dotted line is the lowest PSNR that a change of at most $\varepsilon$ can give (Table~\ref{tab:psnr-eps}). The three FGSM lines lie on it, one over the other.}
+\label{fig:eps-psnr}
+\end{figure}
+
+What can be observed:
 \begin{itemize}
   \item FGSM is always just above the minimum PSNR: 48.17, 42.16, 36.15 and 30.15~dB for the CNN, and almost the same for the other two. It moves almost every value by the whole $\varepsilon$.
   \item PGD always has a higher PSNR than FGSM, and the gap grows with $\varepsilon$: at 8/255 it is about 3--4~dB. PGD moves many values by less than $\varepsilon$.
@@ -133,11 +135,12 @@ What I see:
   \item UnivFD has the highest PSNR. It is fooled with smaller changes than the other two.
 \end{itemize}
 
+\clearpage
 % ---------------------------------------------------------------------------
 \subsection{$\varepsilon$ budget: UnivFD generator by generator}
 \label{sec:results-generators}
 
-Fig.~\ref{fig:per-generator} gives the ASR of FGSM on UnivFD, one generator at a time. PGD is not shown: its ASR is 1.000 on every generator and at every $\varepsilon$.
+PGD is not shown: its ASR is 1.000 on every generator and at every $\varepsilon$.
 
 \begin{figure}[H]
 \centering
@@ -146,32 +149,19 @@ Fig.~\ref{fig:per-generator} gives the ASR of FGSM on UnivFD, one generator at a
 \label{fig:per-generator}
 \end{figure}
 
-What I see:
+What can be observed:
 \begin{itemize}
   \item On almost every generator, the ASR of FGSM at 8/255 is lower than at 1/255.
   \item The drop is largest on Firefly (from 0.894 to 0.608) and on DALL$\cdot$E 2 (from 0.950 to 0.682). These are also the two generators on which UnivFD works best before the attack (Table~\ref{tab:clean-crops-auc}).
   \item On Stable Diffusion 1.3 and 1.4 and on GLIDE, FGSM stays close to 1 at every $\varepsilon$.
 \end{itemize}
 
+\clearpage
 % ---------------------------------------------------------------------------
 \subsection{Transfer}
 \label{sec:results-transfer}
 
-Fig.~\ref{fig:transfer} gives the ASR of every source $\rightarrow$ target pair at $\varepsilon = 8/255$. Fig.~\ref{fig:transfer-eps} and Table~\ref{tab:res-transfer} give the main pairs at every $\varepsilon$, together with the random noise on the target.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.7\linewidth]{transfer.pdf}
-\caption{Transfer at $\varepsilon = 8/255$. Each cell is the ASR on the target (column) of the images attacked on the source (row). Darker cells mean a stronger attack. On the diagonal, in bold, source and target are the same: the attack is white-box. On the crops, the white-box values of the CNN and ResNet-18 are measured on images very different from CIFAKE.}
-\label{fig:transfer}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{transfer_eps.pdf}
-\caption{Transfer against the budget $\varepsilon$, for the four main source $\rightarrow$ target pairs. The colour is that of the source. The grey dotted line is random noise of the same size, given to the target. Note that the vertical axis stops at 0.3.}
-\label{fig:transfer-eps}
-\end{figure}
+Table~\ref{tab:res-transfer} gives the main source $\rightarrow$ target pairs at every $\varepsilon$, together with the random noise on the target.
 
 \begin{table}[H]
 \centering
@@ -200,28 +190,38 @@ random noise on UnivFD            & crops  &              & 0.050 & 0.091 & 0.09
 \end{tabular}
 \end{table}
 
-What I see:
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{transfer.pdf}
+\caption{Transfer at $\varepsilon = 8/255$. The figure has four panels: FGSM at the top and PGD at the bottom, CIFAKE on the left and crops on the right. In each panel, the names on the left are the source, that is, the detector on which the attack is built. The names at the bottom are the target, that is, the detector that judges the attacked image. The number in the cell is the ASR on the target: the darker the cell, the more the attack succeeds. For example, in FGSM on CIFAKE, the cell with row ResNet-18 and column Small CNN is 0.29: the images attacked on ResNet-18 fool the CNN in 29\% of the cases. On the diagonal, in bold, source and target are the same detector: the attack is white-box. On the crops, the CNN and ResNet-18 work poorly even before the attack, because they are trained on CIFAKE. This is why their values on the crops must be read with care.}
+\label{fig:transfer}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{transfer_eps.pdf}
+\caption{Transfer against the budget $\varepsilon$. There is one panel for each of the four main source $\rightarrow$ target pairs. The dashed line with squares is FGSM, the solid line with circles is PGD. The colour is that of the source detector. The grey dotted line with crosses is random noise of the same size, given to the target. Note that the vertical axis only goes up to 0.3.}
+\label{fig:transfer-eps}
+\end{figure}
+
+What can be observed:
 \begin{itemize}
-  \item The transfer is always much weaker than the white-box attack. At 8/255 the white-box attacks reach 0.78--1.00. The best transfer reaches 0.29.
-  \item Between the CNN and ResNet-18, on CIFAKE, the transfer is weak but real. It grows with $\varepsilon$, and at 8/255 it is about 2 to 6 times the random noise.
-  \item In this transfer, FGSM works better than PGD. At 8/255: 0.277 against 0.175 from the CNN, 0.291 against 0.110 from ResNet-18.
-  \item Towards UnivFD there is no transfer. The ASR is below the random noise at every $\varepsilon$, and it goes down when $\varepsilon$ grows.
-  \item The opposite direction does not work either. The images attacked on UnivFD fool the CNN in at most 8\% of the cases, and ResNet-18 almost never.
-  \item On the crops, the transfer from ResNet-18 to the CNN reaches 0.36--0.44. Here, however, both detectors work poorly even before the attack (Section~\ref{sec:detectors-clean}).
+  \item The transfer works much worse than the white-box attack. At $\varepsilon = 8/255$, the white-box attack fools the detector in 78--100\% of the cases. The transfer, in the best case, only in 29\%.
+  \item Between the CNN and ResNet-18, on CIFAKE, the transfer is weak, but it exists. It grows with $\varepsilon$, and at 8/255 it fools the target 2 to 6 times more often than random noise.
+  \item In this case FGSM transfers better than PGD. At 8/255, from the CNN to ResNet-18, the ASR is 0.277 with FGSM and 0.175 with PGD. From ResNet-18 to the CNN it is 0.291 with FGSM and 0.110 with PGD.
+  \item Towards UnivFD the transfer does not work. At every $\varepsilon$, the ASR is lower than that of random noise: the attack fools UnivFD less than a change made at random.
+  \item It does not work in the opposite direction either, from UnivFD to the other two detectors. The images attacked on UnivFD fool the CNN in at most 8\% of the cases, and ResNet-18 almost never.
+  \item On the crops, the transfer from ResNet-18 to the CNN reaches 36--44\%. This value, however, is not reliable: on the crops, both detectors work poorly even before the attack (Section~\ref{sec:detectors-clean}).
 \end{itemize}
 
+\clearpage
 % ---------------------------------------------------------------------------
 \subsection{Robustness to JPEG}
 \label{sec:results-jpeg}
 
-Fig.~\ref{fig:jpeg} gives the ASR after compressing the attacked images to JPEG. Table~\ref{tab:res-jpeg} gives the values for PGD. The row ``JPEG alone'' compresses the clean fake images, without any attack.
+This experiment checks whether the attack still works after JPEG compression. The attacked images are compressed with quality 95, 75 and 50, and then given again to the attacked detector. The lower the quality, the stronger the compression. Table~\ref{tab:res-jpeg} gives the ASR of PGD.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{jpeg.pdf}
-\caption{ASR after JPEG compression of the attacked images, for each detector (columns) and attack (rows). Each line is a value of $\varepsilon$; ``none'' is the ASR without compression. The black dotted line compresses the clean fake images, without attack: it shows how many fake images JPEG alone turns into ``real''. On the crops Firefly is excluded. The CIFAKE images were already saved as JPEG with quality 75.}
-\label{fig:jpeg}
-\end{figure}
+The row ``JPEG alone'' is the reference. Here the fake images are compressed without any attack, and the ones that become ``real'' are counted. In this way one can see how much of the ASR comes from JPEG alone, and how much from the attack.
 
 \begin{table}[H]
 \centering
@@ -252,36 +252,45 @@ UnivFD    & JPEG alone   & 0.000 & 0.289 & 0.312 & 0.367 \\
 \end{tabular}
 \end{table}
 
-What I see on CIFAKE (CNN and ResNet-18):
+\begin{center}
+\includegraphics[width=0.9\linewidth]{jpeg.pdf}
+\end{center}
+
+\clearpage
+\begin{center}
+\captionof{figure}{ASR after JPEG compression of the attacked images. FGSM is at the top and PGD at the bottom, with one column for each detector. On the horizontal axis there is the JPEG quality: ``none'' means no compression, then come 95, 75 and 50. Each coloured line is a value of $\varepsilon$. The black dotted line compresses the fake images without attack: it shows how many fake images JPEG alone makes look real. On the crops Firefly is excluded. The CIFAKE images were already saved as JPEG with quality 75.}
+\label{fig:jpeg}
+\end{center}
+
+What can be observed on CIFAKE (CNN and ResNet-18):
 \begin{itemize}
-  \item JPEG alone changes almost nothing: at most 3\% of the fake images become ``real'', at quality 50.
-  \item JPEG 95 weakens the attacks with a small $\varepsilon$. For example, PGD at 2/255 on the CNN drops from 0.623 to 0.259.
-  \item JPEG 75 erases most of the PGD attack. At $\varepsilon = 8/255$ the ASR drops from 1.000 to 0.295 on the CNN and to 0.165 on ResNet-18. With a smaller $\varepsilon$ it drops below 0.05. FGSM resists more: at 8/255 it keeps 0.757 on the CNN and 0.635 on ResNet-18.
-  \item JPEG 50, the strongest compression, erases the attacks less than JPEG 75. At small $\varepsilon$ the ASR is even higher than without JPEG: on the CNN, PGD at 1/255 goes from 0.215 to 0.450.
+  \item JPEG alone does not fool the detectors. At most 3\% of the fake images become ``real'', with quality 50.
+  \item JPEG 95, the lightest compression, weakens mostly the attacks with a small $\varepsilon$. For example, on the CNN, the ASR of PGD at 2/255 drops from 0.623 to 0.259. At 8/255, instead, it stays almost the same.
+  \item JPEG 75 erases almost all of the PGD attack. With $\varepsilon$ up to 4/255, the ASR drops below 0.05. Even at 8/255 it drops a lot: from 1.000 to 0.295 on the CNN, and from 1.000 to 0.165 on ResNet-18. FGSM resists more: at 8/255 it stays at 0.757 on the CNN and at 0.635 on ResNet-18. Note: 75 is exactly the quality with which the CIFAKE images were already saved.
+  \item JPEG 50 is the strongest compression, but it erases the attack less than JPEG 75. With a small $\varepsilon$, the ASR is even higher than without compression. For example, on the CNN, the ASR of PGD at 1/255 rises from 0.215 to 0.450.
 \end{itemize}
-What I see on the crops (UnivFD):
+What can be observed on the crops (UnivFD):
 \begin{itemize}
-  \item JPEG alone already turns many fake images into ``real'': 29\% at quality 95, 37\% at quality 50. On the clean images, the share of real photos recognised as real stays about the same (from 0.687 to 0.685--0.736).
-  \item The attacks survive JPEG well. PGD at 8/255 keeps 0.988 at quality 75 and 0.841 at quality 50.
-  \item With a small $\varepsilon$ the attack is weakened. At 1/255 and quality 50, PGD keeps 0.465: only 0.10 more than JPEG alone.
+  \item JPEG alone already fools UnivFD. Without any attack, 29\% of the fake images become ``real'' with quality 95, and 37\% with quality 50. On the real photos, instead, JPEG changes little: UnivFD recognises 68.7\% of them as real without compression, and between 68.5\% and 73.6\% after it.
+  \item With a large $\varepsilon$, the attack survives JPEG well. PGD at 8/255 stays at 0.988 with quality 75, and at 0.841 with quality 50.
+  \item With a small $\varepsilon$, the attack is weakened. PGD at 1/255, with quality 50, drops to 0.465: only 0.10 more than JPEG alone, which reaches 0.367.
 \end{itemize}
 
+\clearpage
 % ---------------------------------------------------------------------------
 \subsection{Examples}
 \label{sec:results-examples}
 
-Fig.~\ref{fig:examples} shows one fake image for each detector, before and after PGD.
-
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.9\linewidth]{examples.pdf}
-\caption{One fake image per detector, attacked with PGD. From left to right: the original, the image attacked with $\varepsilon = 1/255$ and with $\varepsilon = 8/255$, and the change at 8/255. The change is amplified so that it can be seen: grey means no change, lighter means a value moved up, darker a value moved down. Under each image, $P(\text{fake})$ is the score of the attacked detector. The CIFAKE images are $32\times32$ pixels and are shown enlarged.}
+\caption{Examples of the PGD attack: one fake image for each detector, one per row. From left to right: the original image, the image attacked with $\varepsilon = 1/255$, the image attacked with $\varepsilon = 8/255$, and the change made by the attack at 8/255. The change is very small, so it is made stronger to be visible. Grey means that the value did not change, light that it went up, dark that it went down. The three colours of a pixel (red, green and blue) change each on its own: this is why many coloured dots can be seen. Under each image there is $P(\text{fake})$, the probability of ``fake'' given by the detector. The first two rows use the same CIFAKE image, shown enlarged.}
 \label{fig:examples}
 \end{figure}
 
-What I see:
+What can be observed:
 \begin{itemize}
-  \item At $\varepsilon = 1/255$ the attacked image cannot be told apart from the original. On UnivFD this is already enough: $P(\text{fake})$ goes from 0.99 to 0.00.
-  \item At $\varepsilon = 8/255$ a light grain appears, especially on the small CIFAKE images. All three detectors now give $P(\text{fake}) = 0.00$.
-  \item The change looks like noise spread over the whole image. On the crop, a few shapes of the image can still be seen in it.
+  \item At $\varepsilon = 1/255$, to the eye the attacked image is the same as the original. For UnivFD this is already enough: $P(\text{fake})$ goes from 0.99 to 0.00. For the CNN and ResNet-18, instead, it is not enough: $P(\text{fake})$ stays at 1.00.
+  \item At $\varepsilon = 8/255$ a light grain can be seen, especially on the CIFAKE images, which are small. Now all three detectors give $P(\text{fake}) = 0.00$.
+  \item The change looks like noise spread over the whole image. In the UnivFD crop, however, a few shapes of the original image can be glimpsed in the noise.
 \end{itemize}
