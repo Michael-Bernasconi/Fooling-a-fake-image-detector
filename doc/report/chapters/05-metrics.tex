@@ -130,10 +130,15 @@ Minimum PSNR (dB)   & 48.13 & 42.11 & 36.09 & 30.07 \\
 \subsubsection{WPSNR}
 The PSNR treats all the errors in the same way. The human eye, however, does not see them all in the same way: it sees some details better and others worse, such as very fine details. The WPSNR (Weighted PSNR) takes this into account.
 \begin{itemize}
-  \item Before computing the error, it filters the difference between the two images with the contrast sensitivity of the eye (CSF, Contrast Sensitivity Function). So the errors that are hard to see weigh less.
+  \item Before computing the mean of the squares, it filters the error with the contrast sensitivity of the eye (CSF, Contrast Sensitivity Function). So the errors that are hard to see weigh less.
   \item It works on a single channel. For colour images the luminance is used, that is, the brightness of the image: $Y = 0.299\,R + 0.587\,G + 0.114\,B$.
-  \item The WPSNR is also measured in dB, and is read like the PSNR: the higher it is, the less the change can be seen.
+  \item The WPSNR is also measured in dB: the higher it is, the less the change can be seen. Its values, however, cannot be compared with those of the PSNR. The filter always reduces the error, so the WPSNR is always higher, and the 40~dB threshold does not apply.
 \end{itemize}
+As a formula, $Y$ and $Y_{\text{adv}}$ are the luminances of the original image and of the attacked one, of $H\times W$ pixels, with values from 0 to 1. $h$ is the CSF filter, of $41\times41$ values, and $*$ is the convolution. The filtered error is $e = h * (Y - Y_{\text{adv}})$. The WPSNR is the PSNR computed on this error:
+\begin{equation}
+\text{WPSNR} = 10 \log_{10} \frac{1}{\text{WMSE}} \quad \text{dB}, \qquad \text{WMSE} = \frac{1}{HW} \sum_{i=1}^{H} \sum_{j=1}^{W} e_{ij}^2.
+\end{equation}
+The WMSE is the MSE of the filtered error.
 
 % ---------------------------------------------------------------------------
 \subsection{What happens to the images after the attack}
