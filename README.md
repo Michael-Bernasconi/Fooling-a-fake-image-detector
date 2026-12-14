@@ -109,9 +109,9 @@ ASR of PGD (fraction of fake images taken for real) and, for comparison, of rand
 - Transfer: the attack transfers poorly. On CIFAKE, between the small CNN and ResNet-18, it fools at most 29% of the images. Towards UnivFD less than 5%, less than random noise: in practice it does not transfer.
 - JPEG: on CIFAKE, compression at quality 75 erases most of the attack: with PGD at ε = 8/255 the success drops from 100% to 30% (small CNN) and to 17% (ResNet-18). On UnivFD the attack survives much better. However, on UnivFD JPEG alone, without any attack, already makes about 30% of the fake images be taken for real.
 
-The complete tables, the plots and the discussion of the results are in the report.
+The complete tables, the plots and the discussion of the results are in the report. All the main tables, in Markdown, are in [results.md](doc/markdown/results.md).
 
-All the plots, as PNG and PDF, are in [results/experiments/summary/plots/](results/experiments/summary/plots/).
+All the plots, as PDF, are in [results/experiments/summary/plots/](results/experiments/summary/plots/).
 
 ## Repository structure
 
@@ -133,9 +133,9 @@ All the plots, as PNG and PDF, are in [results/experiments/summary/plots/](resul
 │   ├── detectors/             #   training and results on clean images
 │   ├── attack_check/          #   comparison with torchattacks
 │   └── experiments/           #   results of the attacks, one folder per run
-│       └── summary/           #   results.md, CSV tables, plots and examples used in the report
+│       └── summary/           #   CSV tables, plots and examples used in the report
 ├── doc/
-│   ├── markdown/              #   technical documentation, one file per topic
+│   ├── markdown/              #   technical documentation, one file per topic, and results.md with all the tables
 │   ├── report/                #   report: LaTeX, one file per chapter in chapters/, and PDF
 │   └── presentation/          #   slides: LaTeX and PDF
 └── requirements.txt           # Python libraries
@@ -153,3 +153,4 @@ The markdown files below give more specific information than this README:
 - [attacks.md](doc/markdown/attacks.md): FGSM, PGD and the comparison with torchattacks
 - [evaluation.md](doc/markdown/evaluation.md): metrics and transformations
 - [experiments.md](doc/markdown/experiments.md): experiments, tables and plots
+- [results.md](doc/markdown/results.md): all the main tables of the results, made by `summarize.py`

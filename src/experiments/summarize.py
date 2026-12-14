@@ -11,13 +11,16 @@ Rules (the same of the report, Sections Metrics and Experiments):
   on the crops one generator at a time, then the mean over the generators;
 - PSNR / WPSNR: mean over the counted fakes.
 
+Output:
+    doc/markdown/results.md   all the main tables, readable, ready to be copied into the report
+
 Output (results/experiments/summary/):
-    results.md        all the main tables, readable, ready to be copied into the report
     tables/           the complete tables as CSV
         eps_budget.csv, eps_budget_per_generator.csv, transfer.csv, jpeg.csv, jpeg_clean.csv
-    plots/            the figures of the report, as PNG (300 dpi) and PDF (vector, for LaTeX)
+    plots/            the figures of the report, as PDF (vector, for LaTeX)
         eps_asr, eps_auc, eps_psnr, transfer, jpeg, univfd_per_generator
-    examples/         examples.png (one image per detector) and one figure per run
+    examples/         examples.pdf (one image per detector) and one figure per run, as PDF;
+                      examples.png also, as the input of doc/presentation/make_problem_figure.py
 """
 import argparse
 import glob
@@ -30,6 +33,8 @@ from PIL import Image
 
 from src.common.metrics import auc
 from src.experiments.run_attacks import ATTACKS, EPS_255, JPEG_QUALITIES, OUT_DIR, THRESHOLD, read_csv, write_csv
+
+RESULTS_MD = "doc/markdown/results.md"  # the tables in Markdown, next to the other documentation
 
 # (detector, dataset) of the white-box runs, in the order used in every table and plot
 WHITE_BOX = [("small_cnn", "cifake"), ("resnet18", "cifake"), ("univfd", "crops")]
@@ -241,9 +246,8 @@ def setup_matplotlib():
 
 
 def save(fig, plots_dir, name):
-    """Save the figure twice: PNG (300 dpi) and PDF (vector, for LaTeX)."""
-    for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(plots_dir, f"{name}.{ext}"), dpi=300)
+    """Save the figure as PDF (vector): LaTeX uses only the PDF files."""
+    fig.savefig(os.path.join(plots_dir, f"{name}.pdf"), dpi=300)
 
 
 def panel_title(det):
@@ -532,8 +536,7 @@ def example_figures(plt, out_dir, ex_dir, runs, cleans):
             axes[0][c].set_title(title, fontsize=8)
         fig.suptitle(f"PGD attack built on {NAMES[source]} ({DATA_NAMES[data]})", fontsize=10)
         fig.tight_layout()
-        for ext in ("png", "pdf"):
-            fig.savefig(os.path.join(ex_dir, f"examples_{source}_{data}.{ext}"), dpi=200)
+        fig.savefig(os.path.join(ex_dir, f"examples_{source}_{data}.pdf"), dpi=200)
         plt.close(fig)
         if (source, data) in WHITE_BOX:
             ok = [n for n in ns if clean and clean[idx[n]][2] >= THRESHOLD]   # detected before the attack
@@ -549,6 +552,7 @@ def example_figures(plt, out_dir, ex_dir, runs, cleans):
             axes[0][c].set_title(title, fontsize=8)
         fig.suptitle("Examples of white-box PGD attacks (one fake image per detector)", fontsize=10)
         fig.tight_layout()
+        # PDF for LaTeX; the PNG is kept only as the input of doc/presentation/make_problem_figure.py
         for ext in ("png", "pdf"):
             fig.savefig(os.path.join(ex_dir, f"examples.{ext}"), dpi=300)
         plt.close(fig)
@@ -575,7 +579,12 @@ def write_results_md(path, table, per_gen, tr, jp, jp_clean, noise, partial_runs
     L = ["# Results of the experiments", "",  # L: the lines of the file
          "Made by `python -m src.experiments.summarize`. Threshold 0.5 on P(fake). The ASR counts only the fakes "
          "the detector recognised before the attack; the AUC compares the real images with the same fakes "
-         "(on the crops: one generator at a time, then the mean).", ""]
+         "(on the crops: one generator at a time, then the mean).", "",
+         "The complete tables as CSV, the figures and the examples are in "
+         "[results/experiments/summary/](../../results/experiments/summary/): "
+         "[tables/](../../results/experiments/summary/tables/), "
+         "[plots/](../../results/experiments/summary/plots/), "
+         "[examples/](../../results/experiments/summary/examples/).", ""]
     if partial_runs:
         L += [f"**Warning:** runs still in progress: {', '.join(partial_runs)}.", ""]
 
@@ -685,6 +694,7 @@ def main():
     # command line options
     p = argparse.ArgumentParser(description="Tables and plots of the experiments")
     p.add_argument("--out-dir", default=OUT_DIR, help="folder with the results of run_attacks.py")
+    p.add_argument("--results-md", default=RESULTS_MD, help="where to write the tables in Markdown")
     a = p.parse_args()
     out = os.path.join(a.out_dir, "summary")
     if os.path.isdir(out):
@@ -711,7 +721,7 @@ def main():
     if not noise:
         print("noise_control.csv not found: run src/experiments/noise_control.py to add the random-noise control")
 
-    # 1. tables (CSV and results.md)
+    # 1. tables (CSV in summary/tables/, Markdown in doc/markdown/results.md)
     table, per_gen = eps_budget(runs, cleans)
     tr = transfer(runs, cleans)
     jp, jp_clean = jpeg_tables(a.out_dir, runs, cleans)
@@ -720,7 +730,7 @@ def main():
         if rows:
             write_csv(os.path.join(tables_dir, name), rows)
     partial = [f"{s} on {d}" for (s, d), r in runs.items() if r[2]]
-    write_results_md(os.path.join(out, "results.md"), table, per_gen, tr, jp, jp_clean, noise, partial)
+    write_results_md(a.results_md, table, per_gen, tr, jp, jp_clean, noise, partial)
 
     # 2. figures
     plt = setup_matplotlib()
@@ -730,7 +740,7 @@ def main():
     plot_jpeg(plt, plots_dir, jp)
     plot_per_generator(plt, plots_dir, per_gen)
     example_figures(plt, a.out_dir, ex_dir, runs, cleans)
-    print(f"\nresults.md, tables/, plots/ and examples/ saved in {out}")
+    print(f"\ntables/, plots/ and examples/ saved in {out}; tables in Markdown in {a.results_md}")
 
 
 if __name__ == "__main__":

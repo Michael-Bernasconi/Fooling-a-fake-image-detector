@@ -66,17 +66,17 @@ Code: [noise_control.py](../../src/experiments/noise_control.py) · results in `
 
 ## `src/experiments/summarize.py`
 
-Reads the results of the attacks and builds tables, plots and examples for the report, in `results/experiments/summary/`.
+Reads the results of the attacks and builds tables, plots and examples for the report. The tables in Markdown go to [results.md](results.md), everything else to `results/experiments/summary/`.
 
 ```bash
 python -m src.experiments.summarize
 ```
 
-- `results.md`: all the main tables, the starting point for writing the report.
+- [results.md](results.md) (in this folder, `doc/markdown/`): all the main tables, the starting point for writing the report.
 - `tables/`: the complete tables as CSV.
-- `plots/`: the figures of the report, as PNG and PDF. The report takes them directly from here.
-- `examples/`: a few original and attacked images.
-- The folder is deleted and rebuilt every time the script runs.
+- `plots/`: the figures of the report, as PDF. The report and the presentation take them directly from here.
+- `examples/`: a few original and attacked images, as PDF. `examples.png` is also kept: it is the input of `doc/presentation/make_problem_figure.py`.
+- The folder `results/experiments/summary/` is deleted and rebuilt every time the script runs. `results.md` is overwritten.
 - It also works while an experiment is still running: it uses the parts already saved.
 
 Main results (ASR, fraction of fakes taken for real):

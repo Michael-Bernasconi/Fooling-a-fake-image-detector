@@ -2,6 +2,8 @@
 
 Made by `python -m src.experiments.summarize`. Threshold 0.5 on P(fake). The ASR counts only the fakes the detector recognised before the attack; the AUC compares the real images with the same fakes (on the crops: one generator at a time, then the mean).
 
+The complete tables as CSV, the figures and the examples are in [results/experiments/summary/](../../results/experiments/summary/): [tables/](../../results/experiments/summary/tables/), [plots/](../../results/experiments/summary/plots/), [examples/](../../results/experiments/summary/examples/).
+
 ## 1. Epsilon budget (white-box)
 
 ### ASR

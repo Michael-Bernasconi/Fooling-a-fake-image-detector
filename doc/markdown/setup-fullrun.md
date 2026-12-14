@@ -216,14 +216,15 @@ python -m src.experiments.noise_control    # ~10 min (almost all for UnivFD)
 python -m src.experiments.summarize
 ```
 
-It reads `results/experiments/` and rebuilds `results/experiments/summary/` from scratch. Details: [experiments.md: Tables and plots](experiments.md#srcexperimentssummarizepy).
+It reads `results/experiments/`, rebuilds `results/experiments/summary/` from scratch and overwrites [results.md](results.md). Details: [experiments.md: Tables and plots](experiments.md#srcexperimentssummarizepy).
 
 ```
+doc/markdown/results.md       # all the main tables, in Markdown
+
 results/experiments/summary/
-├── results.md      # all the main tables, in Markdown
 ├── tables/         # the complete tables, as CSV
-├── plots/          # the figures of the report, as PNG and PDF
-└── examples/       # original and attacked images, as PNG and PDF
+├── plots/          # the figures of the report, as PDF
+└── examples/       # original and attacked images, as PDF (plus examples.png, for the presentation)
 ```
 
 It also works while a run is still in progress: it uses the parts saved so far and says so at the top of `results.md`.
