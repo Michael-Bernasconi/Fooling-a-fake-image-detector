@@ -45,7 +45,7 @@ If the attacker knows the detector, it fools it easily, with an almost invisible
 
 \subsubsection{Attacks and measures}
 \begin{itemize}
-  \item The budget $\varepsilon$ limits only the largest change of each value (Section~\ref{sec:attacks-idea}). There are other ways to measure how much an image changes, for example by looking at the sum of all the changes, but they were not tried in this work.
+  \item The budget $\varepsilon$ limits how much each single value of the image can change ($L_\infty$ norm, Section~\ref{sec:attacks-idea}). It does not limit, however, how many values change: the attack can change all of them, as long as each one changes only a little. There are other ways to limit the change. For example, the $L_2$ norm limits the total change of the image, and the $L_0$ norm limits the number of changed pixels. With these limits the results could be different, but they were not tried in this work.
   \item PGD always takes 10 steps, and it does not stop when the detector already says ``real''. This is why it brings the score much lower than needed, and probably changes the image more than needed.
   \item The black-box case, in which the attacker does not know the detector, was tried only with the transfer, starting from one source detector at a time. Stronger black-box attacks were not tried, for example attacks built on several detectors together.
   \item The attacks do not take JPEG into account: they try to fool the detector only on the uncompressed image. An attack designed to survive compression would probably work better after JPEG.
