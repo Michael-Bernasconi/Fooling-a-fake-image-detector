@@ -8,7 +8,7 @@ The introduction asks three questions. To answer them, three experiments are run
   \item Transfer. Does an attack built on one detector also fool the others? The images attacked on one detector are given to a different detector.
   \item Robustness to JPEG. Does the attack still work after JPEG compression? The attacked images are compressed and judged again.
 \end{enumerate}
-A control experiment, with random noise, is added to these. The noise changes the image as much as the attack, but at random, without using the gradient. If the noise fools the detector much less than the attack, then changing the image is not enough: the change computed by the attack is really needed.
+A control experiment, with random noise, is added to these. The noise raises or lowers every value of the image by exactly $\varepsilon$, the maximum allowed to the attack. The choice between raising and lowering, however, is made at random, without using the gradient. The control shows where the success of the attack comes from. If the noise fools the detector much less than the attack, any change of that size is not enough: the change computed by the attack is really needed.
 
 This section explains how each experiment is built: on which detectors, on which data and with which rules. The results are in Section~\ref{sec:results}.
 
