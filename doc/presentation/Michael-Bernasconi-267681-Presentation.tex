@@ -1,5 +1,6 @@
-% !TEX program = xelatex
-% Compile with XeLaTeX (latexmk reads .latexmkrc in this folder): the Ubuntu fonts need fontspec
+% !TEX program = latexmk
+% latexmk reads .latexmkrc in this folder and runs XeLaTeX (the Ubuntu fonts need fontspec) as many times as needed:
+% after a single run, the title and section slides are out of place
 \documentclass[aspectratio=169,10pt]{beamer}
 \usetheme{metropolis}
 \usepackage{amsmath}
@@ -209,27 +210,26 @@
 \centering
 % A real result: UnivFD row of the examples figure (make_problem_figure.py)
 \begin{tikzpicture}[
-  img/.style={inner sep=0pt,draw=white,line width=1pt,drop shadow={opacity=0.45,shadow xshift=2pt,shadow yshift=-2pt}},
-  tag/.style={text=white,font=\scriptsize\bfseries,rounded corners=2pt,inner sep=3pt},
-  lab/.style={font=\footnotesize\bfseries,text=accentdark},
-  card/.style={draw=accent,fill=accent!8,rounded corners=3pt,line width=0.6pt,text width=3.9cm,minimum height=1.15cm,
-               align=flush center,font=\footnotesize,inner sep=4pt},
-  flow/.style={-{Latex[length=2.5mm]},line width=1.2pt,accentdark}]
-  \node[img] (f) at (-4.9,0.2) {\includegraphics[width=3.0cm]{figures/problem_fake.png}};
+  img/.style={inner sep=0pt},
+  lab/.style={font=\small\bfseries,text=accentdark,anchor=base},
+  tag/.style={text=white,font=\bfseries,rounded corners=3pt,inner sep=5pt,minimum width=4.3cm}]
+  \node[img] (f) at (-4.4,0) {\includegraphics[width=4.0cm]{figures/problem_fake.png}};
+  \node[img] (a) at (4.4,0) {\includegraphics[width=4.0cm]{figures/problem_adv1.png}};
   \detbox{bad}{f}
-  \node[lab,above=0.3cm of f] {fake image (Synthbuster crop)};
-  \node[tag,fill=bad,below=0.3cm of f] {UnivFD: FAKE, $P(\text{fake}) = 0.99$};
-  \node[img] (a) at (0,0.2) {\includegraphics[width=3.0cm]{figures/problem_adv1.png}};
   \detbox{good}{a}
-  \node[lab,above=0.3cm of a] {after the attack};
-  \node[tag,fill=good,below=0.3cm of a] {UnivFD: REAL, $P(\text{fake}) = 0.00$};
-  \draw[flow] ($(f.east)+(0.3,0)$) -- node[above,font=\footnotesize,text=accentdark,align=center]{PGD\\ $\varepsilon = 1/255$} ($(a.west)+(-0.3,0)$);
-  \node[card] at (4.75,1.45) {\textbf{The change}\\ at most \textbf{1 level} out of 255\\ per colour};
-  \node[card] at (4.75,0.1) {\textbf{To the eye}\\ the same image};
-  \node[card,draw=bad!70,fill=bad!6] at (4.75,-1.25) {\textbf{To the detector}\\ the opposite answer};
+  \node[lab] at (-4.4,2.35) {Before: a generated image};
+  \node[lab] at (4.4,2.35) {After the attack};
+  \node[img] (d) at (0,0.25) {\includegraphics[width=2.3cm]{figures/problem_delta1.png}};
+  \node[font=\Large\bfseries,text=accentdark] at (-1.72,0.25) {+};
+  \node[font=\Large\bfseries,text=accentdark] at (1.72,0.25) {=};
+  \node[font=\small\bfseries,text=accentdark,anchor=base] at (0,1.65) {Tiny change};
+  \node[font=\footnotesize,align=center,anchor=north] at (0,-1.0) {at most 1 level out of 255\\[-1pt] {\scriptsize\color{black!60}}};
+  \node[tag,fill=bad] at (-4.4,-2.65) {Detector: 99\% fake};
+  \node[tag,fill=good] at (4.4,-2.65) {Detector: 0\% fake};
 \end{tikzpicture}
 
-\takeaway{Adversarial attacks \rf{1}: an almost invisible change makes a network wrong.\\ Carlini and Farid \rf{3}: this also works on fake-image detectors.}
+\vspace{2pt}
+\takeaway{\textbf{Same image to the eye, opposite answer from the detector.}}
 \end{frame}
 
 \begin{frame}{Goal: three questions}
@@ -287,30 +287,31 @@
 
 \begin{frame}{Data preparation}
 \centering
+% Two lanes (real, fake) that join in the same crop step
 \begin{tikzpicture}[
-  fstep/.style={draw=accent,fill=accent!8,rounded corners=3pt,line width=0.6pt,text width=2.85cm,minimum height=2.7cm,
-                align=flush center,font=\footnotesize,inner sep=4pt,execute at begin node={\hyphenpenalty=10000}},
-  src/.style={draw=gray!70,fill=gray!8,rounded corners=3pt,line width=0.6pt,align=flush center,font=\footnotesize,inner sep=4pt},
-  num/.style={circle,fill=accent,text=white,font=\scriptsize\bfseries,inner sep=1.5pt},
-  flow/.style={-{Latex[length=2.2mm]},accent,line width=1pt}]
-  \node[fstep] (s1) at (-5.1,0) {\textbf{Download}\\[3pt] RAISE CSV\\ 1 link per photo\\[3pt] 1,000 TIFF, 22 GB};
-  \node[fstep] (s2) at (-1.7,0) {\textbf{Convert}\\[3pt] TIFF $\to$ PNG, lossless\\[3pt] 256 Adobe RGB $\to$ sRGB\\[3pt] 1 truncated file\\ $\Rightarrow$ \textbf{999} photos};
-  \node[fstep] (s3) at (1.7,0)  {\textbf{Cut the crops}\\[3pt] center $224\times224$\\ \textbf{no resize}\\[3pt] DALL$\cdot$E 3: RGBA $\to$ RGB\\ Firefly: marked as JPEG};
-  \node[fstep] (s4) at (5.1,0)  {\textbf{Load}\\[3pt] PyTorch tensors\\[3pt] levels / 255\\ $\Rightarrow$ values in $[0,1]$};
-  \foreach \x/\y in {s1/s2,s2/s3,s3/s4} \draw[flow] (\x) -- (\y);
-  \foreach \x/\n in {s1/1,s2/2,s3/3,s4/4} \node[num] at (\x.north west) {\n};
-  % Synthbuster joins at step 3
-  \node[src,text width=5.6cm] (sb) at (-3.4,2.25) {\textbf{Synthbuster}: one ZIP (12 GB), MD5 checked\\ already PNG: no conversion};
-  \draw[flow,gray!80!black] (sb.east) -| (s3.north);
-  % who goes through which steps
-  \draw[accentdark,line width=0.8pt] (-6.55,-1.6) -- (-0.25,-1.6);
-  \node[font=\scriptsize\bfseries,text=accentdark] at (-3.4,-1.85) {RAISE only};
-  \draw[accentdark,line width=0.8pt] (0.25,-1.6) -- (6.55,-1.6);
-  \node[font=\scriptsize\bfseries,text=accentdark] at (3.4,-1.85) {RAISE + Synthbuster: 9,999 crops};
+  box/.style={draw=accent,fill=accent!8,rounded corners=3pt,line width=0.6pt,text width=2.75cm,minimum width=3.05cm,minimum height=1.6cm,
+              align=center,font=\footnotesize,inner sep=3pt},
+  real/.style={box,draw=good,fill=good!9},
+  fake/.style={box,draw=bad!80,fill=bad!6},
+  lane/.style={font=\small\bfseries,anchor=south west,inner sep=0pt},
+  flow/.style={-{Latex[length=2.4mm]},gray!80!black,line width=1.1pt}]
+  \node[real] (r1) at (-5.4,1.25) {\textbf{Download}\\[2pt] 1,000 TIFF photos};
+  \node[real] (r2) at (-1.75,1.25) {\textbf{Convert}\\[2pt] PNG, sRGB colours\\ 1 corrupt: 999 left};
+  \node[fake] (f1) at (-5.4,-1.25) {\textbf{Download}\\[2pt] 9,000 fake images};
+  \node[fake] (f2) at (-1.75,-1.25) {\textbf{No conversion}\\[2pt] already PNG};
+  \node[box] (c) at (2.15,0) {\textbf{Crop}\\[2pt] center $224\times224$\\ never resized};
+  \node[box,fill=accent,text=white] (o) at (5.6,0) {\textbf{9,999 crops}\\[2pt] 999 real\\ 9,000 fake};
+  \node[lane,text=good] at ($(r1.north west)+(0,0.12)$) {RAISE-1k (real)};
+  \node[lane,text=bad] at ($(f1.north west)+(0,0.12)$) {Synthbuster (fake)};
+  \draw[flow] (r1) -- (r2);
+  \draw[flow] (f1) -- (f2);
+  \draw[flow] (r2.east) -- ++(0.35,0) |- ($(c.west)+(0,0.3)$);
+  \draw[flow] (f2.east) -- ++(0.35,0) |- ($(c.west)+(0,-0.3)$);
+  \draw[flow] (c) -- (o);
 \end{tikzpicture}
 
-\vspace{2pt}
-\takeaway{Real and fake have the same format, the same colours and the same size:\\ the detector cannot tell them apart from the file.}
+\vspace{6pt}
+\takeaway{Why: the detector must judge the \textbf{content}, not the file format or the colours.}
 \end{frame}
 
 \begin{frame}{Three detectors}
@@ -435,42 +436,51 @@
 
 \begin{frame}{FGSM and PGD}
 \centering
+% The same map twice: the square holds the allowed changes, the green zone is what the detector calls real.
+% Every step follows the sign of the gradient, so it moves along a diagonal.
 \begin{tikzpicture}[
-  card/.style={draw=accent,fill=accent!8,rounded corners=3pt,line width=0.6pt,text width=7.5cm,
-               align=flush center,font=\footnotesize,inner sep=5pt},
-  pt/.style={circle,inner sep=1.4pt}]
-  % ---- the eps-ball in 2D: a square (L-infinity), split by the decision boundary
-  \begin{scope}
-    \clip (-6.75,-2.1) rectangle (-2.55,2.1);
-    \fill[bad!6] (-6.75,-2.1) rectangle (-2.55,2.1);
-    \fill[good!14] (-6.0,2.3) .. controls (-4.6,1.0) and (-3.6,0.6) .. (-2.3,-1.1) -- (-2.3,2.3) -- cycle;
-    \draw[good!70!black,line width=1pt] (-6.0,2.3) .. controls (-4.6,1.0) and (-3.6,0.6) .. (-2.3,-1.1);
+  panel/.style={draw=accent,fill=accent!5,rounded corners=3pt,line width=0.6pt,minimum width=7.05cm,minimum height=5.05cm},
+  ttl/.style={font=\bfseries,text=accentdark},
+  zone/.style={font=\footnotesize\bfseries},
+  li/.style={font=\footnotesize,anchor=north west,align=left,inner sep=0pt},
+  fml/.style={font=\footnotesize,text=black!75}]
+  \foreach \cx in {-3.7,3.7} {
+    \node[panel] at (\cx,0) {};
+    \begin{scope}[shift={({\cx-1.75},0.15)}]
+      \fill[bad!9] (-1.5,-1.5) rectangle (1.5,1.5);
+      \begin{scope}
+        \clip (-1.5,-1.5) rectangle (1.5,1.5);
+        \fill[good!25] (1.65,0.1) ellipse [x radius=1.15,y radius=0.85];
+      \end{scope}
+      \draw[accentdark,line width=1pt] (-1.5,-1.5) rectangle (1.5,1.5);
+      \node[zone,text=bad,anchor=north west] at (-1.5,1.5) {fake};
+      \node[zone,text=good!80!black] at (1.08,-0.35) {real};
+    \end{scope}
+  }
+  % ---- FGSM: one step to the corner
+  \node[ttl] at (-3.7,2.15) {FGSM: one big step \rf{1}};
+  \begin{scope}[shift={(-5.45,0.15)}]
+    \draw[-{Latex[length=2.6mm]},line width=1.6pt,accentdark] (0,0) -- (1.47,1.47);
+    \fill (0,0) circle (2.4pt) node[below,font=\scriptsize] {image};
   \end{scope}
-  \draw[accent,line width=1.2pt] (-6.75,-2.1) rectangle (-2.55,2.1);
-  \node[font=\footnotesize\bfseries,text=good!70!black,anchor=east] at (-3.35,1.9) {real};
-  \node[font=\footnotesize\bfseries,text=bad] at (-6.25,-1.75) {fake};
-  \node[font=\scriptsize,text=accentdark,anchor=north] at (-4.65,-2.15) {$\varepsilon$-ball ($L_\infty$): a square around $x$};
-  % FGSM: one step, straight to a corner
-  \draw[-{Latex[length=2.4mm]},line width=1.2pt,dashed,accentdark] (-4.65,0) -- (-2.62,2.03);
-  \node[font=\scriptsize\bfseries,text=accentdark,anchor=south east] at (-3.75,1.0) {FGSM};
-  % PGD: random start, then small steps
-  \draw[dotted,gray!70!black,line width=0.8pt] (-4.65,0) -- (-5.1,-0.8);
-  \draw[line width=1.2pt,bad!80!black] (-5.1,-0.8) -- (-4.65,-0.55) -- (-4.25,-0.22) -- (-3.9,0.1) -- (-3.55,0.38) -- (-3.2,0.6);
-  \foreach \p in {(-5.1,-0.8),(-4.65,-0.55),(-4.25,-0.22),(-3.9,0.1),(-3.55,0.38),(-3.2,0.6)} \fill[bad!80!black] \p circle (1.8pt);
-  \draw[-{Latex[length=2.2mm]},line width=1.2pt,bad!80!black] (-3.2,0.6) -- (-2.95,0.78);
-  \node[font=\scriptsize\bfseries,text=bad!80!black,anchor=north west] at (-3.9,-0.05) {PGD};
-  \node[font=\scriptsize,text=gray!30!black,anchor=north] at (-5.1,-0.9) {random start};
-  \fill[black] (-4.65,0) circle (2.2pt) node[left,font=\footnotesize] {$x$};
-  % ---- the two attacks
-  \node[card,minimum height=2.0cm] at (2.75,1.05) {{\small\textbf{FGSM}: one step} \rf{1}\\[4pt]
-     $x_{\text{adv}} = \mathrm{clip}_{[0,1]}\big(x - \varepsilon\cdot\mathrm{sign}(\nabla_x L)\big)$\\[4pt]
-     1 gradient $\cdot$ every value moves by exactly $\varepsilon$ $\cdot$ fast};
-  \node[card,minimum height=2.45cm] at (2.75,-1.35) {{\small\textbf{PGD}: many small steps} \rf{2}\\[4pt]
-     $x_{t+1} = \Pi\big(x_t - \alpha\cdot\mathrm{sign}(\nabla_x L(x_t))\big)$\\[4pt]
-     random start $\cdot$ 10 steps $\cdot$ $\alpha = \varepsilon/4$\\
-     $\Pi$: back into the ball and into $[0,1]$\\
-     returns the lowest-loss image of 11 $\cdot$ $\approx 10\times$ slower};
+  \node[li] at (-3.65,1.45) {\textbf{1 gradient}\\[7pt] every value moves\\ by the whole $\varepsilon$\\[7pt] fast, but it \textbf{can miss}};
+  \node[fml] at (-3.7,-1.95) {$x_{\text{adv}} = \mathrm{clip}_{[0,1]}\big(x - \varepsilon\cdot\mathrm{sign}(\nabla_x L)\big)$};
+  % ---- PGD: random start, then diagonal steps of eps/4
+  \node[ttl] at (3.7,2.15) {PGD: many small steps \rf{2}};
+  \begin{scope}[shift={(1.95,0.15)}]
+    \draw[dotted,line width=1pt,black!60] (0,0) -- (-0.9,-0.6);
+    \draw[line width=1.6pt,accentdark] (-0.9,-0.6) -- ++(0.375,0.375) -- ++(0.375,0.375) -- ++(0.375,0.375) -- ++(0.375,-0.375) -- ++(0.375,0.375);
+    \draw[-{Latex[length=2.2mm]},line width=1.6pt,accentdark] (0.975,0.525) -- (1.33,0.17);
+    \foreach \p in {(-0.9,-0.6),(-0.525,-0.225),(-0.15,0.15),(0.225,0.525),(0.6,0.15),(0.975,0.525)} \fill[accentdark] \p circle (2pt);
+    \fill (0,0) circle (2.4pt);
+    \node[font=\scriptsize,anchor=north,inner sep=0pt] at (0.13,-0.12) {image};
+    \node[font=\scriptsize,anchor=north west,inner sep=0pt] at (-1.35,-0.75) {random start};
+  \end{scope}
+  \node[li] at (3.75,1.45) {\textbf{10 gradients}\\[7pt] steps of $\varepsilon/4$: each one\\ \textbf{corrects} the direction\\[7pt] keeps the best image\\[7pt] stronger, $\approx 10\times$ slower};
+  \node[fml] at (3.7,-1.95) {$x_{t+1} = \Pi\big(x_t - \alpha\cdot\mathrm{sign}(\nabla_x L(x_t))\big)$};
 \end{tikzpicture}
+
+{\scriptsize\color{black!65}Square: all the allowed changes, at most $\varepsilon$ per value $\cdot$ $\Pi$: back into the square and into $[0,1]$ $\cdot$ $\alpha = \varepsilon/4$}
 \end{frame}
 
 \begin{frame}{Is the code correct?}
@@ -640,25 +650,57 @@ Random noise & all three & as above \\
 
 \begin{frame}{Discussion: white-box attacks}
 \centering
-% Four findings as a staircase, read top-left to bottom-right
+% Three questions side by side: question, picture, reason
 \begin{tikzpicture}[
-  card/.style={draw=accent,fill=accent!8,rounded corners=3pt,line width=0.6pt,text width=4.6cm,minimum height=1.3cm,
-               align=flush center,font=\scriptsize,inner sep=4pt,execute at begin node={\hyphenpenalty=10000}},
-  ok/.style={card,draw=good,fill=good!12},
-  ko/.style={card,draw=bad!70,fill=bad!6}]
-  \node[card] (d) at (-4.6,2.15) {{\footnotesize\textbf{Direction, not size}}\\[3pt]
-     random noise of the same size: $\le$ 10\%\\ $\Rightarrow$ the gradient finds the direction};
-  \node[ok] (s) at (-1.55,0.7) {{\footnotesize\textbf{Many small effects add up}} \rf{1}\\[3pt]
-     each value moves a little,\\ all in the right direction};
-  \node[card] (u) at (1.55,-0.75) {{\footnotesize\textbf{UnivFD is the easiest}}\\[3pt]
-     150,528 values against 3,072 ($49\times$)\\ one linear layer on CLIP features};
-  \node[ko] (f) at (4.6,-2.2) {{\footnotesize\textbf{FGSM can get worse with $\varepsilon$}}\\[3pt]
-     one large step: the gradient holds\\ only near the image $\cdot$ PGD: 10 small steps};
-  \draw[-{Latex[length=2.5mm]},line width=1.2pt,accentdark] (s.east) -| (u.north);
+  panel/.style={draw=accent,fill=accent!5,rounded corners=3pt,line width=0.6pt,minimum width=4.5cm,minimum height=5.1cm},
+  q/.style={font=\small\bfseries,text=accentdark,align=center},
+  why/.style={font=\footnotesize,align=center,text width=4.2cm,anchor=north,execute at begin node={\hyphenpenalty=10000}},
+  t/.style={font=\scriptsize,align=center}]
+  \foreach \x in {-4.8,0,4.8} \node[panel] at (\x,0) {};
+
+  % ---- 1: the attack against random noise of the same size (8/255, UnivFD)
+  \node[q] at (-4.8,2.1) {Why do they work?};
+  \node[t,anchor=east] at (-5.3,1.0) {PGD};
+  \node[t,anchor=east] at (-5.3,0.4) {random noise};
+  \fill[uni] (-5.25,0.82) rectangle ++(1.6,0.36);
+  \fill[gray] (-5.25,0.22) rectangle ++(0.133,0.36);
+  \node[t,anchor=west] at (-3.65,1.0) {\textbf{100\%}};
+  \node[t,anchor=west] at (-5.1,0.4) {\textbf{8\%}};
+  \node[t,text=black!60] at (-4.8,-0.2) {UnivFD fooled, same size (8/255)};
+  \node[why] at (-4.8,-0.65) {\textbf{Direction, not size}\\[3pt] The gradient moves every value the right way: many small effects add up \rf{1}};
+
+  % ---- 2: number of values, areas drawn to scale (side 32 against 224)
+  \node[q] at (0,2.1) {Why is UnivFD the easiest?};
+  \fill[uni!35] (-0.35,0.05) rectangle ++(1.68,1.68);
+  \draw[uni,line width=0.7pt] (-0.35,0.05) rectangle ++(1.68,1.68);
+  \fill[cnn] (-1.35,0.05) rectangle ++(0.24,0.24);
+  \node[t] at (0.49,0.89) {$224\times224$\\ \textbf{150,528}\\ values};
+  \node[t,anchor=south] at (-1.23,0.32) {$32\times32$\\ \textbf{3,072}\\ values};
+  \node[t,text=black!60] at (0,-0.2) {image received, to scale};
+  \node[why] at (0,-0.65) {\textbf{49 times more values}\\[3pt] And only one linear layer on CLIP, which was not trained to resist attacks};
+
+  % ---- 3: one large step overshoots, small steps correct the direction
+  \node[q] at (4.8,2.1) {Why does FGSM get worse?};
+  \begin{scope}
+    \clip (3.0,0.05) rectangle (6.6,1.75);
+    \fill[bad!8] (3.0,0.05) rectangle (6.6,1.75);
+    \fill[good!18] (4.55,-0.3) to[bend left=12] (4.35,1.95) -- (5.75,1.95) to[bend left=25] (5.6,-0.3) -- cycle;
+  \end{scope}
+  \draw[gray!60,line width=0.5pt] (3.0,0.05) rectangle (6.6,1.75);
+  \node[t,text=bad,anchor=south west] at (3.0,0.05) {\textbf{fake}};
+  \node[t,text=good,anchor=south] at (5.1,0.05) {\textbf{real}};
+  \node[t,text=bad,anchor=south east] at (6.6,0.05) {\textbf{fake}};
+  \fill (3.45,0.75) circle (1.6pt);
+  \draw[-{Latex[length=1.8mm]},line width=1pt,accentdark,dashed] (3.45,0.75) -- (6.3,1.0);
+  \draw[line width=1pt,bad!85!black,-{Latex[length=1.8mm]}] (3.45,0.75) -- (3.8,0.85) -- (4.1,1.02) -- (4.4,1.2) -- (4.7,1.38) -- (5.0,1.48);
+  \node[t,text=accentdark,anchor=north] at (5.95,0.92) {FGSM};
+  \node[t,text=bad!85!black,anchor=south] at (3.85,1.05) {PGD};
+  \node[t,text=black!60] at (4.8,-0.2) {FGSM on UnivFD: 95\% $\to$ 78\%};
+  \node[why] at (4.8,-0.65) {\textbf{One large step goes too far}\\[3pt] The gradient is reliable only near the image. PGD computes it again at each small step};
 \end{tikzpicture}
 
-\vspace{2pt}
-{\footnotesize AUC far below 0.5: PGD does not stop at the threshold, it pushes $P(\text{fake})$ towards 0.}
+\vspace{-2pt}
+\takeaway{If the attacker knows the detector, a small change is enough.}
 \end{frame}
 
 \begin{frame}{Discussion: transfer}
@@ -696,45 +738,43 @@ Random noise & all three & as above \\
 
 \begin{frame}{Discussion: JPEG}
 \centering
+\vspace{4pt}
+% Measured ASR of PGD at 8/255 after JPEG (backup table), bar height 2.0 cm = 100%
 \begin{tikzpicture}[
-  card/.style={draw=accent,fill=accent!8,rounded corners=3pt,line width=0.6pt,text width=4.6cm,minimum height=1.45cm,
-               align=flush center,font=\footnotesize,inner sep=4pt,execute at begin node={\hyphenpenalty=10000}},
-  ok/.style={card,draw=good,fill=good!12},
-  ko/.style={card,draw=bad!70,fill=bad!6},
-  head/.style={font=\small\bfseries,text=accentdark,anchor=west},
-  rowlab/.style={font=\scriptsize\bfseries,text=accentdark,anchor=east,align=right},
-  note/.style={font=\scriptsize,anchor=west,align=left},
-  orig/.style={circle,fill=accent,inner sep=2pt},
-  adv/.style={circle,fill=bad,inner sep=2pt},
-  jpg/.style={-{Latex[length=1.6mm]},line width=0.9pt,good!60!black}]
-  \node[head] at (-6.95,2.5) {JPEG rounds each $8\times8$ block to a grid};
-  \node[font=\scriptsize,anchor=west] at (-6.95,2.05) {the grid depends on the quality \quad
-     \tikz\node[orig]{}; CIFAKE image \quad \tikz\node[adv]{}; attacked};
-  % ---- row q75
-  \foreach \y/\q/\s/\o in {1.0/75/0.8/-5.4, -0.45/95/0.2/-5.4, -1.9/50/1.6/-4.9} {
-    \draw[gray!70,line width=0.8pt] (-5.5,\y) -- (-1.3,\y);
+  panel/.style={draw=accent,fill=accent!5,rounded corners=3pt,line width=0.6pt,minimum width=7.0cm,minimum height=4.8cm},
+  q/.style={font=\small\bfseries,text=accentdark},
+  val/.style={font=\footnotesize\bfseries,anchor=south,inner sep=2pt},
+  ax/.style={font=\footnotesize,anchor=north},
+  why/.style={font=\footnotesize,align=center,anchor=north}]
+  \foreach \x in {-3.65,3.65} \node[panel] at (\x,0) {};
+  % ---- CIFAKE
+  \node[q] at (-3.65,2.0) {CIFAKE: \textcolor{cnn}{CNN} and \textcolor{res!90!black}{ResNet-18}};
+  \foreach \x/\n/\a/\b in {-5.75/95/100/99, -3.65/75/30/17, -1.55/50/77/59} {
+    \fill[cnn] ({\x-0.72},-0.9) rectangle ++(0.64,{0.020*\a});
+    \fill[res] ({\x+0.08},-0.9) rectangle ++(0.64,{0.020*\b});
+    \node[val] at ({\x-0.4},{-0.9+0.020*\a}) {\a\%};
+    \node[val] at ({\x+0.4},{-0.9+0.020*\b}) {\b\%};
+    \node[ax] at (\x,-0.92) {JPEG \n};
   }
-  \foreach \x in {-5.4,-4.6,...,-1.3} \draw[gray!60!black,line width=0.8pt] (\x,0.85) -- (\x,1.15);
-  \foreach \x in {-5.4,-5.2,...,-1.3} \draw[gray!60!black,line width=0.6pt] (\x,-0.55) -- (\x,-0.35);
-  \foreach \x in {-4.9,-3.3,-1.7} \draw[gray!60!black,line width=0.8pt] (\x,-2.05) -- (\x,-1.75);
-  \node[rowlab] at (-5.65,1.0) {q 75\\ (CIFAKE)};
-  \node[rowlab] at (-5.65,-0.45) {q 95\\ finer};
-  \node[rowlab] at (-5.65,-1.9) {q 50\\ other grid};
-  % points and roundings
-  \foreach \y in {1.0,-0.45,-1.9} { \node[orig] at (-3.8,\y) {}; \node[adv] at (-3.5,\y) {}; }
-  \draw[jpg] (-3.5,1.15) to[bend right=60] (-3.8,1.15);
-  \draw[jpg] (-3.5,-0.3) to[bend left=60] (-3.4,-0.3);
-  \draw[jpg] (-3.5,-1.75) to[bend left=50] (-3.3,-1.75);
-  \node[note] at (-1.15,1.0) {back to the start:\\ \textbf{attack erased}};
-  \node[note] at (-1.15,-0.45) {next point:\\ \textbf{part remains}};
-  \node[note] at (-1.15,-1.9) {somewhere else:\\ \textbf{not erased}};
-  % ---- right: what it means
-  \node[ko] at (4.6,1.4) {\textbf{CIFAKE: JPEG 75 erases the most}\\[2pt] because the images were\\ already saved at quality 75};
-  \node[card] at (4.6,-0.25) {\textbf{JPEG 50, small $\varepsilon$}\\[2pt] attack + JPEG together push\\ fakes over the threshold};
-  \node[ko] at (4.6,-1.9) {\textbf{UnivFD: JPEG is no defence}\\[2pt] alone it misses 29--37\% of fakes\\ 8/255 survives: 99\% after q 75};
+  \draw[gray,line width=0.6pt] (-6.8,-0.9) -- (-0.5,-0.9);
+  \node[why] at (-3.65,-1.45) {\textbf{JPEG 75 undoes most of the attack}\\ the images were already saved at 75};
+  % ---- UnivFD
+  \node[q] at (3.65,2.0) {\textcolor{uni!85!black}{UnivFD}, against \textcolor{gray!80!black}{JPEG without attack}};
+  \foreach \x/\n/\a/\b in {1.55/95/100/29, 3.65/75/99/31, 5.75/50/84/37} {
+    \fill[uni] ({\x-0.72},-0.9) rectangle ++(0.64,{0.020*\a});
+    \fill[gray!70] ({\x+0.08},-0.9) rectangle ++(0.64,{0.020*\b});
+    \node[val] at ({\x-0.4},{-0.9+0.020*\a}) {\a\%};
+    \node[val] at ({\x+0.4},{-0.9+0.020*\b}) {\b\%};
+    \node[ax] at (\x,-0.92) {JPEG \n};
+  }
+  \draw[gray,line width=0.6pt] (0.5,-0.9) -- (6.8,-0.9);
+  \node[why] at (3.65,-1.45) {\textbf{The attack survives}\\ and JPEG alone already fools UnivFD};
 \end{tikzpicture}
 
-\takeaway{On images never compressed, JPEG 75 would probably not erase the attack in the same way.}
+{\scriptsize\color{black!60}Fake images taken for real after JPEG $\cdot$ PGD, $\varepsilon = 8/255$}
+
+\vspace{-4pt}
+\takeaway{\textbf{JPEG is not a reliable defence.}}
 \end{frame}
 
 \begin{frame}{Conclusions}
@@ -796,7 +836,7 @@ Thank you!\\[1em]
 \backuptrue
 \section{Backup slides}
 
-\begin{frame}{Backup: the small CNN}
+\begin{frame}{Backup: the small CNN and the training}
 \centering
 \begin{tikzpicture}[
   blk/.style={draw=cnn,fill=cnn!7,rounded corners=3pt,line width=0.6pt,text width=2.0cm,minimum height=2.3cm,
@@ -819,11 +859,14 @@ Thank you!\\[1em]
   \node[sz,below=3pt of o] {1};
 \end{tikzpicture}
 
-\vspace{8pt}
-\boxrowIII
-{\infobox[cnn]{Small CNN}{287,585 parameters\\ 20 epochs, best 19: val acc 0.972}}
-{\infobox[res]{ResNet-18}{last layer: 2 scores, $z = z_{\text{fake}} - z_{\text{real}}$\\ 10 epochs, best 9: val acc 0.984}}
-{\infobox{Both}{AdamW, cosine schedule\\ batch 128, horizontal flip, seed 0}}
+\vspace{10pt}
+\begin{tikzpicture}[
+  card/.style={rounded corners=3pt,line width=0.6pt,text width=4.1cm,minimum height=1.75cm,
+               align=flush center,font=\footnotesize,inner sep=4pt}]
+  \node[card,draw=cnn,fill=cnn!9] at (-4.6,0) {\textbf{Small CNN}\\[2pt] 287,585 parameters\\ 20 epochs, best: 19\\ validation accuracy 0.972};
+  \node[card,draw=res,fill=res!9] at (0,0) {\textbf{ResNet-18}\\[2pt] 2 scores: $z = z_{\text{fake}} - z_{\text{real}}$\\ 10 epochs, best: 9\\ validation accuracy 0.984};
+  \node[card,draw=accent,fill=accent!9] at (4.6,0) {\textbf{Both}\\[2pt] AdamW, cosine schedule\\ batch 128, seed 0\\ random horizontal flip};
+\end{tikzpicture}
 \end{frame}
 
 \begin{frame}{Backup: clean images on the crops}
@@ -864,7 +907,7 @@ Fakes recognised  & 2,518 & 8,691 & 3,721 \\
 \end{tabular}}
 
 \vspace{8pt}
-\infobox{Opposite errors}{CNN says ``real'' to most crops\\ ResNet-18 says ``fake'' to most crops}
+\infobox{Opposite errors}{CNN says ``real'' to most crops\\ ResNet-18 says ``fake'' to almost all}
 \infobox[bad]{UnivFD: ProGAN vs diffusion}{trained on GAN images, Synthbuster is\\ almost all diffusion models}
 \end{column}
 \end{columns}
@@ -895,23 +938,33 @@ Returned image & lowest loss of 11 \\
 \end{frame}
 
 \begin{frame}{Backup: project code and torchattacks, pixel by pixel}
-\small
-\begin{itemize}
-\item The ASR is identical in every row, but a few pixel values differ.
-\item FGSM: 4 or 5 values out of 1.5 million $\cdot$ PGD without random start: about 0.3\%.
-\item Cause: rounding. The two codes compute the same loss with slightly different operations.
-\item When a gradient is almost zero, the tiny difference can flip its sign: $+\varepsilon$ in one code, $-\varepsilon$ in the other.
-\item PGD with random start: up to 1.6\%, because the returned image also differs (best vs last).
-\item Same loss: torchattacks wants two scores, it gets $(0, z)$; its cross-entropy is then equal to $\log(1+e^{z})$.
-\item The test CNN is trained again at every run: on the GPU the numbers change a little, the outcome does not.
-\end{itemize}
+\begin{columns}[c]
+\begin{column}{0.43\textwidth}
+\centering\small\textbf{Same ASR, a few values differ}\\[4pt]
+{\footnotesize\renewcommand{\arraystretch}{1.35}%
+\begin{tabular}{lr}
+\toprule
+Attack & Values that differ \\
+\midrule
+FGSM                  & 4--5 in 1.5 million \\
+PGD, no random start  & about 0.3\% \\
+PGD, random start     & up to 1.6\% \\
+\bottomrule
+\end{tabular}}
+\end{column}
+\begin{column}{0.52\textwidth}
+\infobox{Rounding}{when a gradient is almost zero, a tiny difference\\ flips its sign: $+\varepsilon$ in one code, $-\varepsilon$ in the other}
+\infobox{Returned image (random start)}{project: the best step $\cdot$ torchattacks: the last one}
+\infobox[gray]{Same loss}{torchattacks wants two scores: it gets $(0, z)$,\\ so its cross-entropy is $\log(1+e^{z})$}
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}{Backup: ASR and AUC tables}
-\begin{columns}[T]
-\begin{column}{0.49\textwidth}
-\centering\small\textbf{ASR}\\[4pt]
-{\footnotesize\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{4pt}%
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.46\textwidth}
+\centering\small\strut\textbf{ASR}\\[4pt]
+{\footnotesize\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3pt}%
 \begin{tabular}{llrrrr}
 \toprule
  & & 1/255 & 2/255 & 4/255 & 8/255 \\
@@ -930,9 +983,9 @@ UnivFD & FGSM  & 0.953 & 0.945 & 0.905 & 0.784 \\
 \bottomrule
 \end{tabular}}
 \end{column}
-\begin{column}{0.49\textwidth}
-\centering\small\textbf{AUC (before: same fake images)}\\[4pt]
-{\footnotesize\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{4pt}%
+\begin{column}{0.53\textwidth}
+\centering\small\strut\textbf{AUC (before: same fake images)}\\[4pt]
+{\footnotesize\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3pt}%
 \begin{tabular}{llrrrrr}
 \toprule
  & & before & 1/255 & 2/255 & 4/255 & 8/255 \\
@@ -955,18 +1008,20 @@ UnivFD & FGSM & 0.881 & 0.177 & 0.167 & 0.212 & 0.330 \\
 \end{frame}
 
 \begin{frame}{Backup: PSNR and transfer tables}
-\begin{columns}[T]
+\begin{columns}[T,totalwidth=\textwidth]
 \begin{column}{0.4\textwidth}
-\centering\small\textbf{PSNR / WPSNR of PGD (dB)}\\[4pt]
-{\footnotesize\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3.5pt}%
+\centering\small\strut\textbf{PSNR / WPSNR of PGD (dB)}\\[4pt]
+{\footnotesize\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{3pt}%
 \begin{tabular}{llrrrr}
 \toprule
  & & 1 & 2 & 4 & 8 \\
 \midrule
 CNN    & PSNR  & 48.47 & 42.78 & 37.43 & 33.03 \\
        & WPSNR & 66.98 & 61.16 & 55.63 & 51.24 \\
+\addlinespace[3pt]
 ResNet & PSNR  & 48.72 & 43.40 & 38.53 & 33.70 \\
        & WPSNR & 65.15 & 59.75 & 55.21 & 50.88 \\
+\addlinespace[3pt]
 UnivFD & PSNR  & 50.52 & 45.85 & 40.14 & 34.29 \\
        & WPSNR & 67.31 & 62.94 & 57.44 & 51.49 \\
 \bottomrule
@@ -974,8 +1029,8 @@ UnivFD & PSNR  & 50.52 & 45.85 & 40.14 & 34.29 \\
 {\scriptsize columns: $\varepsilon$ in levels out of 255}
 \end{column}
 \begin{column}{0.58\textwidth}
-\centering\small\textbf{Transfer: ASR on the target}\\[4pt]
-{\footnotesize\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3.5pt}%
+\centering\small\strut\textbf{Transfer: ASR on the target}\\[4pt]
+{\footnotesize\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{3pt}%
 \begin{tabular}{llrrrr}
 \toprule
 Source $\to$ target & & 1/255 & 2/255 & 4/255 & 8/255 \\
@@ -983,13 +1038,17 @@ Source $\to$ target & & 1/255 & 2/255 & 4/255 & 8/255 \\
 CNN $\to$ ResNet & FGSM  & 0.012 & 0.030 & 0.100 & 0.277 \\
                  & PGD   & 0.012 & 0.032 & 0.088 & 0.175 \\
                  & noise & 0.001 & 0.005 & 0.015 & 0.047 \\
+\addlinespace[3pt]
 ResNet $\to$ CNN & FGSM  & 0.011 & 0.032 & 0.099 & 0.291 \\
                  & PGD   & 0.011 & 0.027 & 0.051 & 0.110 \\
                  & noise & 0.002 & 0.004 & 0.015 & 0.051 \\
+\addlinespace[3pt]
 CNN $\to$ UnivFD & FGSM  & 0.048 & 0.038 & 0.015 & 0.008 \\
                  & PGD   & 0.044 & 0.041 & 0.027 & 0.042 \\
+\addlinespace[3pt]
 ResNet $\to$ UnivFD & FGSM & 0.037 & 0.036 & 0.018 & 0.006 \\
                     & PGD  & 0.028 & 0.027 & 0.022 & 0.017 \\
+\addlinespace[3pt]
 noise on UnivFD  &       & 0.050 & 0.091 & 0.099 & 0.083 \\
 \bottomrule
 \end{tabular}}
@@ -998,34 +1057,39 @@ noise on UnivFD  &       & 0.050 & 0.091 & 0.099 & 0.083 \\
 \end{frame}
 
 \begin{frame}{Backup: JPEG table (PGD)}
-\centering\footnotesize
-{\renewcommand{\arraystretch}{0.92}%
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{0.64\textwidth}
+\centering
+{\scriptsize\renewcommand{\arraystretch}{0.95}\setlength{\tabcolsep}{5pt}%
 \begin{tabular}{llrrrr}
 \toprule
 Detector & Attack & No JPEG & JPEG 95 & JPEG 75 & JPEG 50 \\
 \midrule
 \textcolor{cnn}{\textbf{Small CNN}} & JPEG alone & 0.000 & 0.003 & 0.001 & 0.034 \\
-          & PGD, 1/255 & 0.215 & 0.048 & 0.001 & 0.450 \\
-          & PGD, 2/255 & 0.623 & 0.259 & 0.007 & 0.595 \\
-          & PGD, 4/255 & 0.977 & 0.848 & 0.049 & 0.716 \\
-          & PGD, 8/255 & 1.000 & 1.000 & 0.295 & 0.769 \\
-\addlinespace
+ & PGD, 1/255 & 0.215 & 0.048 & 0.001 & 0.450 \\
+ & PGD, 2/255 & 0.623 & 0.259 & 0.007 & 0.595 \\
+ & PGD, 4/255 & 0.977 & 0.848 & 0.049 & 0.716 \\
+ & PGD, 8/255 & 1.000 & 1.000 & 0.295 & 0.769 \\
+\addlinespace[4pt]
 \textcolor{res}{\textbf{ResNet-18}} & JPEG alone & 0.000 & 0.004 & 0.001 & 0.022 \\
-          & PGD, 1/255 & 0.284 & 0.063 & 0.005 & 0.305 \\
-          & PGD, 2/255 & 0.727 & 0.239 & 0.015 & 0.477 \\
-          & PGD, 4/255 & 0.987 & 0.754 & 0.047 & 0.597 \\
-          & PGD, 8/255 & 1.000 & 0.993 & 0.165 & 0.586 \\
-\addlinespace
+ & PGD, 1/255 & 0.284 & 0.063 & 0.005 & 0.305 \\
+ & PGD, 2/255 & 0.727 & 0.239 & 0.015 & 0.477 \\
+ & PGD, 4/255 & 0.987 & 0.754 & 0.047 & 0.597 \\
+ & PGD, 8/255 & 1.000 & 0.993 & 0.165 & 0.586 \\
+\addlinespace[4pt]
 \textcolor{uni}{\textbf{UnivFD}} & JPEG alone & 0.000 & 0.289 & 0.312 & 0.367 \\
-          & PGD, 1/255 & 1.000 & 0.966 & 0.559 & 0.465 \\
-          & PGD, 2/255 & 1.000 & 0.995 & 0.686 & 0.521 \\
-          & PGD, 4/255 & 1.000 & 1.000 & 0.881 & 0.650 \\
-          & PGD, 8/255 & 1.000 & 1.000 & 0.988 & 0.841 \\
+ & PGD, 1/255 & 1.000 & 0.966 & 0.559 & 0.465 \\
+ & PGD, 2/255 & 1.000 & 0.995 & 0.686 & 0.521 \\
+ & PGD, 4/255 & 1.000 & 1.000 & 0.881 & 0.650 \\
+ & PGD, 8/255 & 1.000 & 1.000 & 0.988 & 0.841 \\
 \bottomrule
 \end{tabular}}
-
-\vspace{2pt}
-{\scriptsize FGSM at 8/255 after JPEG 75: 0.757 (CNN), 0.635 (ResNet-18). UnivFD, real photos recognised: 68.7\% without JPEG, 68.5--73.6\% with it.}
+\end{column}
+\begin{column}{0.33\textwidth}
+\infobox{FGSM at 8/255, JPEG 75}{CNN: 0.757\\ ResNet-18: 0.635}
+\infobox{Real photos, UnivFD}{recognised without JPEG: 68.7\%\\ with JPEG: 68.5--73.6\%}
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}{AI statement}
