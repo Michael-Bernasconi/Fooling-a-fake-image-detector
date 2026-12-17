@@ -24,3 +24,6 @@ __pycache__/
 /doc/**/*.synctex.gz
 /doc/markdown/question.md
 /doc/markdown/glossary.md
+
+# speech for the presentation (private notes)
+/doc/speech/
